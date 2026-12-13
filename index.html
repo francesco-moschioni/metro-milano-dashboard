@@ -1,351 +1,342 @@
-<!doctype html><html><head><meta charset=utf8><meta name="robots" content="noindex"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Panoramica · Metro Milano</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metro Milano: accessibilità — dashboard di lavoro</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aaaakshat/cm-web-fonts@latest/fonts.css">
 <style>
-/* Layout: single reading column; three interactive viz (method map, time series, change map), then repo map and open questions */
-:root{
-  --bg:#fbf8f5; --surface:#ffffff; --fg:#1f1b18; --muted:#6b625b; --line:#e6ddd5;
-  --accent:#e8701a; --accent-soft:#fdeadb; --neg:#b4382c; --pos:#2c7a4b;
-  --display:"Archivo",system-ui,sans-serif; --body:"Source Sans 3",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#181513; --surface:#221e1b; --fg:#f1ebe5; --muted:#a99f96; --line:#3a332d;
-  --accent:#f28a3c; --accent-soft:#3a2617; --neg:#ef7a6c; --pos:#6cc893; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#181513; --surface:#221e1b; --fg:#f1ebe5; --muted:#a99f96; --line:#3a332d;
-  --accent:#f28a3c; --accent-soft:#3a2617; --neg:#ef7a6c; --pos:#6cc893; color-scheme:dark}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55}
-.wrap{max-width:900px;margin:0 auto;padding-block:2.5rem 4rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:3rem}
-h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
-h1{font-size:clamp(1.9rem,5vw,2.7rem);font-weight:800}
-h2{font-size:1.45rem;font-weight:700;display:flex;gap:.6rem;align-items:baseline}
-h2 .n{font-family:var(--mono);font-size:.85rem;color:var(--accent)}
-h3{font-size:1.05rem;font-weight:700}
-p{margin:0;max-width:65ch}
-code{font-family:var(--mono);font-size:.85em}
-.eyebrow{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-section{display:grid;gap:1.1rem;min-width:0}
-header{display:grid;gap:.8rem;border-bottom:3px solid var(--accent);padding-bottom:1.5rem}
-.lede{font-size:1.15rem;color:var(--muted)}
-.steps{margin:0;padding:0;list-style:none;display:grid;counter-reset:s}
-.steps li{counter-increment:s;display:grid;grid-template-columns:2.2rem 1fr;gap:.8rem;padding:.7rem 0;border-bottom:1px solid var(--line)}
-.steps li::before{content:counter(s);font-family:var(--mono);color:var(--bg);background:var(--accent);width:1.7rem;height:1.7rem;border-radius:50%;display:grid;place-items:center;font-size:.85rem}
-.steps .w{display:grid;gap:.2rem;min-width:0}
-.steps .w span{color:var(--muted);font-size:.95rem}
-ol.agenda{margin:0;padding:0;list-style:none;display:grid}
-ol.agenda li{display:grid;grid-template-columns:4.2rem 1fr;gap:.8rem;padding:.6rem 0;border-bottom:1px solid var(--line)}
-ol.agenda .t{font-family:var(--mono);font-size:.85rem;color:var(--accent);padding-top:.15rem}
-.viz{background:var(--surface);border:1px solid var(--line);padding:1rem;display:grid;gap:.8rem;min-width:0}
-.controls{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center;font-size:.95rem}
-.controls label{display:flex;gap:.4rem;align-items:center}
-select{font:inherit;padding:.25rem .4rem;background:var(--bg);color:var(--fg);border:1px solid var(--line);max-width:100%}
-.seg{display:inline-flex;border:1px solid var(--line)}
-.seg button{font:inherit;font-size:.9rem;background:transparent;color:var(--fg);border:0;padding:.3rem .7rem;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
-button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.mapbox{position:relative}
-.mapbox svg{width:100%;height:auto;display:block}
-.readout{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;font-size:.95rem}
-.readout b{font-family:var(--display);font-size:1.3rem;font-variant-numeric:tabular-nums}
-.legend{display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:.82rem;color:var(--muted);align-items:center}
-.legend i{display:inline-block;width:14px;height:14px;margin-right:.3rem;vertical-align:-2px}
-.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);padding:.4rem .6rem;font-size:.85rem;line-height:1.35;box-shadow:0 2px 8px rgba(0,0,0,.15);max-width:240px}
-.note{font-size:.9rem;color:var(--muted)}
-.gtfs-grid{display:grid;gap:.8rem;min-width:0}
-.gfile{border:1px solid var(--line);background:var(--bg);min-width:0}
-.gname{font-family:var(--mono);font-size:.85rem;padding:.4rem .7rem;border-bottom:1px solid var(--line);color:var(--accent);display:flex;flex-wrap:wrap;gap:.2rem .8rem}
-.gname span{font-family:var(--body);color:var(--muted)}
-.gfile pre{margin:0;padding:.6rem .7rem;overflow-x:auto;font-family:var(--mono);font-size:.76rem;line-height:1.5}
-.gnote{font-size:.85rem;color:var(--muted);padding:0 .7rem .5rem}
-.board-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}
-.board{background:#14181f;color:#ffd75e;font-family:var(--mono);padding:.8rem;display:grid;gap:.6rem}
-.bhead{color:#f2f2f2;font-size:.85rem;display:flex;gap:.5rem;align-items:center}
-.mline{background:#0000ee;color:#fff;padding:.05rem .4rem;font-weight:600}
-.bcols{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
-.bdir{color:#cfd6e4;font-size:.78rem;margin-bottom:.3rem}
-.board ul{list-style:none;margin:0;padding:0;display:grid;gap:.15rem;font-size:.95rem;font-variant-numeric:tabular-nums}
-.journey{display:grid;gap:.1rem;align-content:start;border-left:4px solid #0000ee;padding-left:.8rem}
-.jrow{display:grid;grid-template-columns:3.2rem 1fr;gap:.5rem;padding:.15rem 0}
-.jrow b{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums}
-.jrow.dim{color:var(--muted)}
-ol.notes{margin:0;padding-left:1.4rem;display:grid;gap:.35rem;font-size:.92rem;max-width:70ch}
-ol.notes li::marker{font-family:var(--mono);color:var(--accent);font-weight:600}
-.chart svg{width:100%;height:auto;display:block;overflow:visible}
-.chart text{fill:var(--muted);font-family:var(--body);font-size:12px}
-.map{display:grid}
-.map div{display:grid;grid-template-columns:minmax(0,13rem) 1fr;gap:1rem;padding:.6rem 0;border-bottom:1px solid var(--line)}
-.map code{color:var(--accent);overflow-wrap:anywhere}
-.map span{color:var(--muted)}
-.list{margin:0;padding-left:1.2rem;display:grid;gap:.4rem;max-width:65ch}
-.sitenav{display:flex;flex-wrap:wrap;gap:.2rem;border-bottom:1px solid var(--line);font-family:var(--display);font-weight:700;font-size:.95rem;margin-bottom:-1.5rem}
-.sitenav a{color:var(--muted);text-decoration:none;padding:.6rem .9rem;border-bottom:3px solid transparent;margin-bottom:-1px}
-.sitenav a[aria-current]{color:var(--fg);border-color:var(--accent)}
-.decide{background:var(--accent-soft);padding:1.2rem;display:grid;gap:.6rem}
-@media (max-width:560px){ol.agenda li,.map div{grid-template-columns:1fr;gap:.2rem}}
+:root{--navy:#000154;--orange:#fb8c23;--ink:#1b1b1b;--muted:#6b6b6b;--rule:#d9d6cf;--paper:#fdfdfb;--tint:#eeeef6}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Computer Modern Serif","Latin Modern Roman",Georgia,serif;font-size:17px;line-height:1.45}
+.sc{font-variant:small-caps;letter-spacing:.04em}
+header{position:fixed;top:0;left:0;right:0;height:50px;background:var(--navy);color:#fff;display:flex;align-items:center;gap:28px;padding:0 22px;z-index:10}
+header .brand{font-variant:small-caps;letter-spacing:.06em;color:#fff;text-decoration:none;white-space:nowrap}
+.tabs{display:flex;gap:4px}
+.tabs button{font-family:inherit;font-size:14px;background:none;border:1px solid #5a5c9a;color:#c9c9e6;padding:3px 12px;cursor:pointer;font-variant:small-caps;letter-spacing:.04em}
+.tabs button.on{background:#fff;color:var(--navy);border-color:#fff}
+nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+nav a{width:8px;height:8px;border:1px solid #c9c9e6;border-radius:50%;display:block}
+nav a.on{background:var(--orange);border-color:var(--orange)}
+#fc{font-size:13px;white-space:nowrap}
+footer{position:fixed;bottom:0;left:0;right:0;height:22px;display:grid;grid-template-columns:1fr 1fr 1fr 70px;font-size:12px;color:#fff;z-index:10}
+footer div{display:flex;align-items:center;justify-content:center}
+footer div:nth-child(1){background:var(--navy)}footer div:nth-child(2){background:#1d1f6b}footer div:nth-child(3),footer div:nth-child(4){background:#33357f}
+.tab{display:none}.tab.on{display:block}
+section.frame{min-height:100vh;padding:78px 5vw 46px;position:relative;display:flex;flex-direction:column;justify-content:center}
+.fnum{position:absolute;top:62px;right:5vw;color:var(--muted);font-size:13px}
+h1{font-weight:normal;font-size:50px;line-height:1.08;margin:0 0 10px;color:var(--navy)}
+h2{font-weight:normal;font-size:30px;margin:0 0 4px;color:var(--navy)}
+.sub{font-style:italic;font-size:19px;color:var(--orange);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:4vw;align-items:start}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:3vw;align-items:start}
+.abstract{font-size:16px;text-align:justify}
+.num{color:var(--orange);border-bottom:1px dotted var(--orange);cursor:pointer}
+.fig{border:1px solid var(--rule);background:#fff;padding:14px 16px}
+.cap{font-size:13.5px;margin-top:8px;color:#333}
+.cap b{font-weight:bold}
+.ctrl{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:8px;flex-wrap:wrap}
+.ctrl button,.ctrl select,.dl button{font-family:inherit;font-size:13.5px;background:#fff;border:1px solid var(--rule);padding:2px 8px;cursor:pointer}
+.ctrl button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.dl{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.dl button{border-color:var(--orange);color:#a85400}
+.dl button:hover{background:var(--orange);color:#fff}
+input[type=range]{accent-color:var(--orange);width:100%}
+.big{font-size:60px;color:var(--navy);line-height:1}
+svg text{font-family:inherit}
+.reveal{opacity:0;transform:translateY(12px);transition:opacity .7s,transform .7s}
+.frame.seen .reveal{opacity:1;transform:none}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{font-weight:normal;font-variant:small-caps;text-align:left;border-bottom:1px solid var(--ink);padding:3px 7px}
+td{padding:3px 7px;border-bottom:1px solid #eee}
+td.r,th.r{text-align:right}
+.lvl{display:inline-block;width:22px;height:22px;line-height:21px;text-align:center;border:1.5px solid var(--navy);border-radius:50%;font-size:13px;margin-right:6px;color:var(--navy)}
+.lvl.A{background:var(--navy);color:#fff}.lvl.B{background:#5a5c9a;color:#fff;border-color:#5a5c9a}.lvl.C{border-color:var(--orange);color:var(--orange)}.lvl.D{border-style:dashed}
+.note{font-size:13.5px;color:#7a4b00;background:#fff4e8;border-left:3px solid var(--orange);padding:5px 9px;margin-top:8px}
+.box{border-left:3px solid var(--orange);background:var(--tint);padding:12px 16px;font-size:15px}
+.todo{color:var(--muted);font-style:italic}
+.theorem{font-style:italic}.theorem b{font-style:normal;font-variant:small-caps}
+#tip{position:fixed;pointer-events:none;background:#fff;border:1px solid var(--ink);padding:3px 8px;font-size:13px;display:none;z-index:20}
+.gl{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gl h4{margin:6px 0 2px;font-weight:normal;font-variant:small-caps;font-size:14px}
+.gain{color:#b35f00}.loss{color:var(--navy)}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
+@media(max-width:1000px){.grid,.grid2{grid-template-columns:1fr}h1{font-size:36px}}
 </style>
-
-<div class="wrap">
-<nav class="sitenav"><a href="index.html" aria-current="page">1 · Panoramica</a><a href="inventario.html">2 · Fonti disponibili</a><a href="ricerca.html">3 · Sketch di ricerca</a><a href="approfondimenti.html">4 · Approfondimenti</a><a href="risultato1.html">5 · Risultato 1</a></nav>
+</head>
+<body>
 <header>
-  <div class="eyebrow">Tortuga · Giulio, Ewan, Francesco · aggiornato al 13 dicembre 2026</div>
-  <h1>M4, tagli e accessibilità al lavoro a Milano</h1>
-  <p class="lede">Un progetto nato fuori da Tortuga, che proviamo a trasformare in un lavoro Tortuga. Qui c'è com'è fatto oggi. Metodo, findings, framing e prossimi passi sono tutti da rivedere insieme.</p>
+  <a class="brand" href="#">Metro Milano · Tortuga</a>
+  <div class="tabs"><button data-tab="t1" class="on">I · Residenti e lavoro</button><button data-tab="t2">II · Destinazioni per NIL</button></div>
+  <nav id="nav"></nav>
+  <span id="fc"></span>
 </header>
+<div id="tip"></div>
 
-<section>
-  <h2><span class="n">A</span>Meeting 2 · 13 dicembre (30 min)</h2>
-  <ol class="agenda">
-    <li><span class="t">8′</span><span>Risultato 1: la M4 compensa i tagli, anche con il servizio reale (pagina 5)</span></li>
-    <li><span class="t">5′</span><span>La serie nel tempo, ora anche giornaliera 2015–2026</span></li>
-    <li><span class="t">4′</span><span>Dati nuovi (pagina 2)</span></li>
-    <li><span class="t">10′</span><span>Decisioni: taglio del progetto, pesi del lavoro, richieste come Tortuga, compiti</span></li>
-  </ol>
-  <h3>Cosa è cambiato dal 4 dicembre</h3>
-  <ul class="list">
-    <li><b>Risultato 1.</b> A 45 minuti la M4 aggiunge il 7,0% dei posti di lavoro raggiungibili, i tagli al resto della rete ne tolgono il 6,5%. Con il servizio reale (corse soppresse dalla Carta della Mobilità ATM 2024, frequenza M4 del 2025): +7,9% e −6,8%. Robustezza su 12 varianti, Shapley, placebo M5.</li>
-    <li><b>Chi paga i tagli.</b> A 45′ il quintile di reddito più basso perde il 12%, il più alto il 4%.</li>
-    <li><b>Prezzi delle case</b> (esplorativo, pagine 3 e 4). Dal 2015 al 2026 le zone OMI toccate dalla M4 salgono del 48,7%, le altre del 59,1%: la crescita la guida il centro. Tra i quartieri, chi guadagna accesso sale un po' di più, ma la correlazione è debole (0,14). Poche zone e tre semestri: non basta per concludere.</li>
-    <li><b>Serie giornaliera</b> 2015–2026 sulla workstation: circa 1.950 giorni feriali calcolati, ultimo blocco in corso. Ottobre 2026 ha un file orari incompleto (9 mila corse invece di 25 mila): non è un crollo vero.</li>
-    <li><b>Dati nuovi:</b> Mapillary (3 milioni di immagini, solo metadati), OSM storico 2014–2026 per quartiere, luci notturne, prezzi OMI.</li>
-  </ul>
-  <p class="note">Resoconto completo: <code>docs/meetings/2026-12-13_resoconto.md</code>. Le pagine 3 e 4 sono prove esplorative, non risultati.</p>
-</section>
-
-<section>
-  <h2><span class="n">1</span>La domanda</h2>
-  <p>Tra il 2019 e il 2026 Milano ha aperto la M4. Nello stesso periodo bus, tram e frequenze delle altre metro sono cambiati, in buona parte al ribasso. Quanto è cambiato, per chi vive in città, raggiungere il lavoro con i mezzi pubblici? E quanto pesa ciascuna delle due cose?</p>
-  <p class="note">Origine: lavoro Bocconi del 2024 sulle aperture di M4 e M5, rifatto da zero in Python nel 2026.</p>
-</section>
-
-<section>
-  <h2><span class="n">2</span>Come è misurata oggi</h2>
-  <ol class="steps">
-    <li><div class="w"><b>La città a esagoni</b><span>1.738 esagoni H3 (~0,1 km²) con residenti e posti di lavoro (pendolari in entrata, censimento 2011).</span></div></li>
-    <li><div class="w"><b>Le reti</b><span>Orari ufficiali GTFS di più date tra 2015 e 2026; strade da OpenStreetMap.</span></div></li>
-    <li><div class="w"><b>I tempi di viaggio</b><span>r5py: tempo porta a porta tra tutte le coppie di esagoni, lunedì, partenza 7:30–8:30, mediana della finestra.</span></div></li>
-    <li><div class="w"><b>L'indicatore</b><span>Per ogni esagono, i posti di lavoro raggiungibili entro 45 minuti. La sintesi cittadina è la media pesata per residenti.</span></div></li>
-    <li><div class="w"><b>I controfattuali</b><span>Rete 2026 con una sola componente riportata allo stato precedente, per attribuire le variazioni.</span></div></li>
-  </ol>
-
-  <div class="viz" id="gtfs">
-    <h3>Cos'è un file GTFS</h3>
-    <p class="note">GTFS è il formato standard degli orari del trasporto pubblico, nato con Google Maps. È uno zip di tabelle di testo separate da virgole. Qui sotto ci sono righe vere del file ATM di settembre 2026 (166 linee, 4.897 fermate, 175.790 corse; il solo <code>stop_times.txt</code> pesa 438 MB), per una corsa della M4.</p>
-    <div class="gtfs-grid">
-      <div class="gfile"><div class="gname">routes.txt <span>una riga per linea</span></div><pre>route_id,agency_id,route_short_name,route_long_name,…,route_type,…,route_color
-"M4","AMAT_Milan_feed","4","m4 - linea blu",…,"1",…,"0000ee"</pre><div class="gnote"><code>route_type 1</code> = metropolitana</div></div>
-      <div class="gfile"><div class="gname">trips.txt <span>una riga per corsa</span></div><pre>route_id,service_id,trip_id,trip_headsign,…
-"M4","l_10004_20260810","LINATE AEROPORTO___SAN CRISTOFORO_l_20260810_21","san cristoforo",…</pre><div class="gnote">Il <code>service_id</code> dice in quali giorni la corsa esiste</div></div>
-      <div class="gfile"><div class="gname">calendar_dates.txt <span>i giorni di servizio</span></div><pre>service_id,date,exception_type
-"l_10004_20260810","20260928","1"</pre><div class="gnote">Lunedì 28 settembre 2026 la corsa c'è (<code>1</code> = attiva); per questo servizio ci sono 26 date</div></div>
-      <div class="gfile"><div class="gname">stop_times.txt <span>una riga per fermata di ogni corsa</span></div><pre>trip_id,arrival_time,departure_time,stop_id,stop_sequence,…
-"LINATE AEROPORTO___SAN CRISTOFORO_l_20260810_21","07:25:00","07:25:00","LINATE AEROPORTO","1",…
-"LINATE AEROPORTO___SAN CRISTOFORO_l_20260810_21","07:28:10","07:28:10","REPETTI","2",…
-"LINATE AEROPORTO___SAN CRISTOFORO_l_20260810_21","07:29:25","07:29:25","STAZIONE FORLANINI","3",…</pre><div class="gnote">Qui stanno gli orari: è la tabella da cui si calcolano i tempi di viaggio</div></div>
-      <div class="gfile"><div class="gname">stops.txt <span>una riga per fermata</span></div><pre>stop_id,stop_code,stop_name,stop_desc,stop_lat,stop_lon,…
-"LINATE AEROPORTO","","LINATE AEROPORTO","","45.46285013515022","9.277901470319877",…
-"REPETTI","","REPETTI","","45.462009167901606","9.240393317238793",…</pre><div class="gnote">Le coordinate collegano la fermata alle strade e quindi agli esagoni</div></div>
+<main>
+<!-- ======================= SCHEDA I ======================= -->
+<div class="tab on" id="t1">
+<section class="frame" id="a1">
+  <div class="fnum"></div>
+  <div class="grid">
+    <div class="reveal">
+      <h1>Quanto è vicina Milano?<sup style="color:var(--orange);font-size:24px">*</sup></h1>
+      <div class="sub">L'accessibilità coi mezzi pubblici, mese per mese, 2015–2026</div>
+      <div class="sc" style="font-size:15px">Tortuga &nbsp;·&nbsp; <span style="color:var(--muted)">Dashboard di lavoro, dicembre 2026</span></div>
+      <p class="abstract"><b class="sc">Sommario.</b> Ricostruiamo la rete del trasporto pubblico milanese per ogni mese dal 2015 e misuriamo, per ogni esagono della città, cosa si raggiunge in <span class="num" data-go="30">30</span>, <span class="num" data-go="45">45</span> o <span class="num" data-go="60">60</span> minuti. Un residente medio raggiunge oggi in 45 minuti <span class="num" id="absJobs">—</span> posti di lavoro. La M4 da sola ne aggiunge il <span class="num" data-frame="a3" id="absM4">—</span>, ma il resto della rete nel frattempo ne ha tolti il <span class="num" data-frame="a3" id="absResto">—</span>. Nella seconda scheda, le stesse misure per ospedali, scuole e servizi, quartiere per quartiere.</p>
+      <div class="note">Mancano gli orari tra ottobre 2021 e maggio 2024: la serie ha un buco in quel periodo.</div>
     </div>
-    <h3>Come lo vede chi viaggia</h3>
-    <p class="note">Le stesse righe, lette da un'app di navigazione o da un tabellone.</p>
-    <div class="board-wrap">
-      <div class="board" aria-label="Partenze M4 da San Babila">
-        <div class="bhead"><span class="mline">M4</span> San Babila · lunedì 28/09/2026</div>
-        <div class="bcols">
-          <div><div class="bdir">→ San Cristoforo</div><ul><li>07:32</li><li>07:36</li><li>07:40</li><li>07:44</li><li>07:48</li><li>07:52</li><li>07:56</li></ul></div>
-          <div><div class="bdir">→ Linate Aeroporto</div><ul><li>07:33</li><li>07:37</li><li>07:41</li><li>07:45</li><li>07:49</li><li>07:53</li><li>07:57</li></ul></div>
-        </div>
+    <div class="fig reveal">
+      <div class="ctrl">Soglia <button data-min="30">30′</button><button data-min="45" class="on">45′</button><button data-min="60">60′</button>
+        <span style="margin-left:auto">Mese <b id="mlab"></b></span></div>
+      <input type="range" id="mslider" min="0" max="0" value="0">
+      <div style="display:flex;gap:30px;margin:16px 0 4px">
+        <div><div class="big" id="bigJobs">—</div><small class="sc" style="color:var(--muted)">posti di lavoro raggiungibili</small></div>
+        <div><div class="big" style="color:var(--orange)" id="bigRes">—</div><small class="sc" style="color:var(--muted)">residenti raggiungibili</small></div>
       </div>
-      <div class="journey">
-        <div class="jrow"><b>07:25</b><span>Linate Aeroporto</span></div>
-        <div class="jrow"><b>07:28</b><span>Repetti</span></div>
-        <div class="jrow"><b>07:29</b><span>Stazione Forlanini</span></div>
-        <div class="jrow dim"><b>⋮</b><span>altre 17 fermate</span></div>
-        <div class="jrow"><b>07:53</b><span>San Cristoforo</span></div>
-        <div class="note">La corsa del file sopra: 21 fermate, 28 minuti.</div>
-      </div>
+      <button id="play" style="font-family:inherit;margin-top:8px;border:1px solid var(--rule);background:#fff;padding:3px 12px;cursor:pointer">▶ anima 2015 → 2026</button>
+      <div class="cap"><b>Figura 1.</b> Media sugli esagoni pesata per residenti. <i>Note:</i> lavoro = pendolari 2011 per luogo di lavoro, da aggiornare con la stima annuale.</div>
     </div>
-    <p class="note">Nel file la M4 passa a San Babila ogni 4 minuti in punta. È uno dei problemi aperti: negli orari pubblicati la M4 ha circa metà delle corse che ATM dichiara.</p>
   </div>
+</section>
 
-  <div class="viz" id="v1">
-    <h3>Da un esagono: dove arrivo in 45 minuti</h3>
-    <div class="controls">
-      <label for="orig">Partenza dal quartiere</label><select id="orig"></select>
-      <span class="seg" role="group" aria-label="Anno"><button id="y19" aria-pressed="false">dic 2019</button><button id="y26" aria-pressed="true">set 2026</button></span>
-      <span class="seg" role="group" aria-label="Soglia"><button data-t="30" aria-pressed="false">30′</button><button data-t="45" aria-pressed="true">45′</button><button data-t="60" aria-pressed="false">60′</button></span>
+<section class="frame" id="a2">
+  <div class="fnum"></div>
+  <h2 class="reveal">Dieci anni di rete</h2>
+  <div class="sub reveal">Cosa raggiunge un residente medio, mese per mese</div>
+  <div class="fig reveal">
+    <div class="ctrl">Soglia <button data-ts="30">30′</button><button data-ts="45" class="on">45′</button><button data-ts="60">60′</button>
+      <span style="margin-left:14px">Destinazione</span><button data-td="lavoro_2011" class="on">posti di lavoro</button><button data-td="residenti_2011">residenti</button></div>
+    <svg id="ts" viewBox="0 0 900 330" width="100%"></svg>
+    <div class="dl"><button id="tsCsv">Scarica dati (CSV)</button><button id="tsJpg">Scarica grafico (JPG)</button></div>
+    <div class="cap"><b>Figura 2.</b> Serie mensile, lunedì tipo. Linee arancio: aperture della M4.</div>
+  </div>
+</section>
+
+<section class="frame" id="a3">
+  <div class="fnum"></div>
+  <h2 class="reveal">La M4 e il resto della rete</h2>
+  <div class="sub reveal">Dicembre 2019 → settembre 2026, per quintile di reddito</div>
+  <div class="grid">
+    <div class="fig reveal">
+      <div class="ctrl">Soglia <button data-r1="30">30′</button><button data-r1="45" class="on">45′</button><button data-r1="60">60′</button></div>
+      <svg id="r1" viewBox="0 0 520 300" width="100%"></svg>
+      <div class="dl"><button id="r1Csv">Scarica dati (CSV)</button><button id="r1Jpg">Scarica grafico (JPG)</button></div>
+      <div class="cap"><b>Figura 3.</b> Variazione % dei posti di lavoro raggiungibili. <span style="color:var(--orange)">■</span> effetto M4, <span style="color:var(--navy)">■</span> resto della rete.</div>
     </div>
-    <div class="readout" id="r1"></div>
-    <div class="mapbox"><svg id="m1" role="img" aria-label="Mappa dei tempi di viaggio dall'esagono scelto"></svg></div>
-    <div class="legend" id="l1"></div>
-    <p class="note">Per ogni quartiere la partenza è l'esagono più popoloso. Il numero è la somma dei posti di lavoro negli esagoni colorati entro la soglia: per quell'esagono questa è l'accessibilità.</p>
-  </div>
-  <p class="note">Limiti noti: orari programmati e non corse effettive; mancano quasi tutti gli orari 2022–2025; lavoro 2011 e solo dentro il comune; alcuni file GTFS sospetti (M4, M5).</p>
-</section>
-
-<section>
-  <h2><span class="n">3</span>Cosa esce finora</h2>
-  <div class="viz">
-    <h3>La media cittadina nel tempo</h3>
-    <p class="note">Posti di lavoro raggiungibili in 45 minuti, residente medio. Linea: un lunedì al mese con gli orari AMAT 2015–2021. Punti: le date calcolate dopo, con gli orari ATM. Attenzione: AMAT e ATM codificano le fermate in modo diverso, e un cambio di codifica può spostare la media di qualche migliaio di posti (vedi nota 1).</p>
-    <div class="chart" id="c2"></div>
-    <div class="legend"><span><i style="background:var(--accent);height:3px;vertical-align:4px"></i>serie mensile AMAT</span><span><i style="border-radius:50%;background:var(--fg)"></i>date singole ATM</span><span><i style="background:var(--neg);width:3px"></i>mese escluso</span></div>
-    <ol class="notes" id="notes"></ol>
-    <p class="note">Tolti quattro mesi: agosto 2018 e ottobre 2021 (file incompleti), aprile 2021 (mancano i tram), aprile 2020 (orario del lockdown con tempi di percorrenza più corti del 15%). Anche in estate i tempi programmati sono più corti: la media sale senza che il servizio migliori. Dettagli e prove in <code>docs/ANOMALIE_SERIE_MENSILE.md</code>.</p>
-  </div>
-
-  <div class="viz" id="v3">
-    <h3>Da dove si raggiunge più o meno lavoro rispetto al 2019</h3>
-    <p class="note">Ogni esagono è un pezzo di città. Il colore confronta, partendo da lì, i posti di lavoro raggiungibili in 45 minuti con gli orari di dicembre 2019 e con quelli di settembre 2026. Posti di lavoro e strade sono gli stessi nei due anni: cambiano solo bus, tram e metro. Verde: nel 2026 da lì si arriva a più lavoro. Rosso: a meno.</p>
-    <div class="readout" id="r3"></div>
-    <div class="mapbox"><svg id="m3" role="img" aria-label="Mappa della variazione di accessibilità per esagono"></svg><div class="tip" id="tip3" hidden></div></div>
-    <div class="legend" id="l3"></div>
-    <p class="note">I tre numeri sopra la mappa riassumono la città: la media per residente nei due anni e la quota di residenti che vive in esagoni rossi. Passa sopra un esagono per vedere quartiere, valori dei due anni e residenti. Le linee colorate sono il tracciato metro di oggi, per orientarsi.</p>
-  </div>
-  <p class="note">Altri risultati preliminari (controfattuali per M4, M2, M5, linee di superficie; reddito; prezzi delle case) sono in <code>docs/01_PROGETTO_E_RISULTATI.md</code>: li guardiamo insieme.</p>
-</section>
-
-<section>
-  <h2><span class="n">4</span>L'ambiente</h2>
-  <p>Tutto sta nella repo GitHub <code>atm-od-tortuga</code>. Per leggere i risultati non serve Python: sono CSV.</p>
-  <div class="map">
-    <div><code>docs/00_ABSTRACT.md</code><span>Il progetto in una pagina</span></div>
-    <div><code>docs/01_PROGETTO_E_RISULTATI.md</code><span>Metodo, numeri chiave, cautele</span></div>
-    <div><code>docs/02_SETUP.md</code><span>Come installare e rifare i calcoli</span></div>
-    <div><code>docs/03_PIPELINE.md</code><span>Ogni script, in ordine</span></div>
-    <div><code>docs/04_DATI.md</code><span>Le fonti</span></div>
-    <div><code>src/01_download … 09_report</code><span>Pipeline in 9 stadi: download, pulizia, griglia, reti, routing, esposizione, outcome, stima, report</span></div>
-    <div><code>results/tables/</code><span>Serie mensile, attribuzione per linea, robustezza, Shapley</span></div>
+    <div class="reveal">
+      <p class="theorem"><b>Risultato 1.</b> La M4 aumenta l'accessibilità al lavoro in tutti i quintili, ma nei quartieri più poveri il resto della rete ne toglie di più di quanto la M4 aggiunga.</p>
+      <table id="r1t"></table>
+    </div>
   </div>
 </section>
+<!-- mappe lavoro e residenti generate qui -->
+<div id="t1maps"></div>
 
-<section class="decide">
-  <h2><span class="n">5</span>Domande aperte, da decidere insieme</h2>
-  <ul class="list">
-    <li>Taglio del progetto: M4 contro tagli (Risultato 1), serie lunga 2015–2026, oppure salari e lavori migliori raggiungibili?</li>
-    <li>Pesi del lavoro dopo il 2011: restiamo sul censimento 2011 o passiamo a una misura con concorrenza tra lavoratori?</li>
-    <li>Richieste ufficiali come Tortuga (ATM corse effettive, AMAT, Centro Studi PIM, PoliS): chi le firma e quando?</li>
-    <li>Chi fa cosa, e data del prossimo meeting.</li>
-  </ul>
-  <p><b>Come lavoriamo:</b> ci sentiamo nel gruppo, con un meeting ogni 10 giorni circa.</p>
+<section class="frame" id="a9">
+  <div class="fnum"></div>
+  <h2 class="reveal">Come lo misuriamo</h2>
+  <div class="grid reveal">
+    <ol style="font-size:16px">
+      <li>Orari GTFS di ATM dal 2015 (archivio AMAT e Mobility Database); per ogni mese il lunedì con più corse.</li>
+      <li>Tempi porta a porta a piedi + mezzi, partenze 7:30–8:30, mediana; massimo 75 minuti.</li>
+      <li>Griglia di 1.738 esagoni H3 (risoluzione 9) sul Comune; 88 NIL.</li>
+      <li>Accessibilità cumulativa: somma delle destinazioni entro 30, 45, 60 minuti. Città e NIL: media sugli esagoni pesata per residenti 2023.</li>
+    </ol>
+    <div class="box">I tempi di viaggio sono calcolati una volta sola: una nuova destinazione si aggiunge in pochi minuti. Il catalogo delle fonti è in <i>docs/CATALOGO_DESTINAZIONI.md</i>.</div>
+  </div>
 </section>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/h3-js@4.1.0/dist/h3-js.umd.js"></script>
+<!-- ======================= SCHEDA II ======================= -->
+<div class="tab" id="t2">
+<section class="frame" id="b0">
+  <div class="fnum"></div>
+  <h2 class="reveal">Cosa si raggiunge, quartiere per quartiere</h2>
+  <div class="sub reveal">Destinazioni ordinate da quella più sicura a quella meno sicura</div>
+  <div class="fig reveal">
+    <table id="outTable"></table>
+    <div class="cap"><b>Tabella 1.</b> Livello: <span class="lvl A">A</span>osservato ogni anno · <span class="lvl B">B</span>osservato, ma fermo o con pochi anni · <span class="lvl C">C</span>stima · <span class="lvl D">D</span>fotografia di oggi: cambia solo la rete. Clicca una riga per andare alla mappa.</div>
+  </div>
+</section>
+<div id="t2maps"></div>
+</div>
+</main>
+
+<footer><div>Tortuga</div><div>Quanto è vicina Milano?</div><div>Dicembre 2026</div><div id="fpage"></div></footer>
+
+<script src="data.js"></script>
 <script>
-const MONTHLY=[["201501",425997],["201502",426288],["201503",416528],["201504",416604],["201505",427294],["201506",426853],["201507",436473],["201508",435148],["201509",432321],["201510",433236],["201511",433827],["201512",433827],["201601",433346],["201602",433808],["201603",433980],["201604",432206],["201605",432115],["201606",432071],["201607",433212],["201608",434139],["201609",430504],["201610",431153],["201611",427637],["201612",427862],["201701",427291],["201702",427276],["201703",426636],["201704",426636],["201705",426467],["201706",426057],["201707",429367],["201708",427314],["201709",427137],["201710",426310],["201711",426309],["201712",426244],["201801",426301],["201802",426029],["201803",426029],["201804",424600],["201805",426169],["201806",423968],["201807",428326],["201809",422078],["201810",425048],["201811",424739],["201812",424510],["201901",424966],["201902",424254],["201903",424188],["201904",423941],["201905",424757],["201906",422641],["201907",425790],["201908",419445],["201909",419354],["201910",422490],["201911",422619],["201912",422724],["202001",422727],["202002",423213],["202003",421345],["202008",418670],["202009",420056],["202010",420024],["202011",420105],["202012",419173],["202101",420016],["202102",420016],["202103",420151],["202105",419411],["202106",420449],["202107",424438],["202108",421094],["202109",420480]];
-const EXCL=[["201808"],["202004"],["202104"],["202110"]];
-const NOTES=[["201503","Marzo 2015, −9.800. Orari identici a febbraio; cambia la codifica delle fermate (interscambi divisi per linea, fermate spostate). Con le coordinate di febbraio si recupera metà: in parte artefatto."],
-["201505","Maggio 2015, +10.700. Apre la M5 da Garibaldi a San Siro (29 aprile). Cambiamento reale."],
-["201507","Le estati salgono: meno corse, ma tempi di percorrenza programmati più corti. Luglio 2015 con i tempi di giugno torna al livello di giugno."],
-["201611","Novembre 2016, −3.500. Orari quasi uguali; fermate spostate (Bicocca M5 di 460 m). Le coordinate di ottobre recuperano metà."],
-["201907","Luglio 2019, +3.100. Non spiegato: non dipende né dalle fermate né dai tempi di percorrenza."],
-["201909","Agosto–settembre 2019. Orario estivo, M2 limitata in agosto; a settembre M1 e M3 ancora con le corse estive, ripristinate a ottobre."]];
-const POINTS=[["2024-05",414894,"mag 2024 · M4 Linate–San Babila"],["2025-09",429039,"set 2025 · M4 completa"],["2026-09",424666,"set 2026"]];
+// ---------- utilità ----------
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fmt=(n,d=0)=>n==null||isNaN(n)?'—':Number(n).toLocaleString('it-IT',{maximumFractionDigits:d,minimumFractionDigits:d});
+const fmtS=n=>Math.abs(n)>=1000?fmt(n):fmt(n,1);
+const MESI=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+const mlab=m=>MESI[+m.slice(4)-1]+' '+m.slice(0,4);
+const NAVY='#000154', ORANGE='#fb8c23';
+function toggle(sel,b){$$(sel).forEach(x=>x.classList.toggle('on',x===b))}
+function downloadBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function downloadCSV(rows,name){const s=rows.map(r=>r.map(v=>v==null?'':(/[",;\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v)).join(',')).join('\n');downloadBlob(new Blob(['﻿'+s],{type:'text/csv;charset=utf-8'}),name)}
+function svgToJpg(svgEl,name,title,subtitle,source){
+  const vb=svgEl.viewBox.baseVal, W=vb.width, H=vb.height, top=58, bot=30;
+  const inner=svgEl.innerHTML.replace(/class="[^"]*"/g,'');
+  const s=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H+top+bot}" viewBox="0 0 ${W} ${H+top+bot}" font-family="Georgia,serif">
+   <rect width="100%" height="100%" fill="#fff"/><text x="12" y="24" font-size="19" fill="${NAVY}">${title}</text>
+   <text x="12" y="45" font-size="13" font-style="italic" fill="${ORANGE}">${subtitle}</text>
+   <g transform="translate(0,${top})">${inner}</g>
+   <text x="12" y="${H+top+bot-10}" font-size="10.5" fill="#6b6b6b">Fonte: elaborazione Tortuga su ${source}</text></svg>`;
+  const img=new Image(); img.onload=()=>{const c=document.createElement('canvas');c.width=W*2;c.height=(H+top+bot)*2;const x=c.getContext('2d');x.scale(2,2);x.drawImage(img,0,0);c.toBlob(b=>downloadBlob(b,name),'image/jpeg',.93)};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+}
+function countTo(el,v){const s=+(el.dataset.v||0),t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/600);el.textContent=fmt(s+(v-s)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);else el.dataset.v=v})(t0)}
+const tip=$('#tip'); function showTip(e,h){tip.innerHTML=h;tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+10)+'px'} function hideTip(){tip.style.display='none'}
+
+// ---------- serie: linea con buchi ----------
+function lineChart(svg,pts,opt={}){ // pts: [[month,value,clamped]]
+  const W=svg.viewBox.baseVal.width,H=svg.viewBox.baseVal.height,l=opt.l||68,r=14,t=16,b=28;
+  const vs=pts.map(p=>p[1]); let lo=Math.min(...vs),hi=Math.max(...vs); const pad=(hi-lo)*.12||1; lo-=pad; hi+=pad;
+  const m0=pts[0][0], idx=m=>(+m.slice(0,4)-+m0.slice(0,4))*12+(+m.slice(4)-+m0.slice(4)), N=idx(pts.at(-1)[0]);
+  const X=m=>l+(W-l-r)*idx(m)/N, Y=v=>t+(H-t-b)*(1-(v-lo)/(hi-lo));
+  let g='';
+  for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eee"/><text x="${l-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="#6b6b6b">${fmtS(v)}</text>`}
+  for(let y=+m0.slice(0,4);y<=+pts.at(-1)[0].slice(0,4);y++){const m=y+'01'; if(idx(m)>=0) g+=`<text x="${X(m)}" y="${H-8}" font-size="11" text-anchor="middle" fill="#6b6b6b">${y}</text>`}
+  (opt.marks||[]).forEach(([m,lab],k)=>{g+=`<line x1="${X(m)}" x2="${X(m)}" y1="${t}" y2="${H-b}" stroke="${ORANGE}" stroke-dasharray="3 3"/><text x="${X(m)-4}" y="${t+11+k*13}" font-size="10.5" text-anchor="end" fill="${ORANGE}">${lab}</text>`});
+  // segmenti: interrompi se buco > 2 mesi; tratteggio se clamped
+  let seg=[],segs=[];
+  pts.forEach((p,i)=>{ if(i&&(idx(p[0])-idx(pts[i-1][0])>2||(p[2]||0)!==(pts[i-1][2]||0))){segs.push(seg);seg=i&&idx(p[0])-idx(pts[i-1][0])<=2?[pts[i-1]]:[]} seg.push(p)}); segs.push(seg);
+  segs.forEach(s=>{if(s.length<2)return; const cl=s.at(-1)[2]; g+=`<path d="${s.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="${NAVY}" stroke-width="2" ${cl?'stroke-dasharray="5 4" stroke-opacity=".55"':''}/>`});
+  // buco
+  for(let i=1;i<pts.length;i++) if(idx(pts[i][0])-idx(pts[i-1][0])>2){const a=X(pts[i-1][0]),z=X(pts[i][0]);g+=`<rect x="${a}" y="${t}" width="${z-a}" height="${H-t-b}" fill="#f4f4f4"/><text x="${(a+z)/2}" y="${(t+H-b)/2}" font-size="11" text-anchor="middle" fill="#9a9a9a">orari mancanti</text>`}
+  svg.innerHTML=g;
+  $$('#'+svg.id+' path').forEach(p=>{const L=p.getTotalLength();p.style.strokeDasharray=p.getAttribute('stroke-dasharray')||L;if(!p.getAttribute('stroke-dasharray')){p.style.strokeDashoffset=L;p.style.transition='stroke-dashoffset 1.6s ease';requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.strokeDashoffset=0))}});
+}
+
+// ---------- scheda I ----------
+const S=DATA.series, months=S['lavoro_2011_45'].map(d=>d[0]); let thr=45;
+const sl=$('#mslider'); sl.max=months.length-1; sl.value=months.length-1;
+function upd1(){const i=+sl.value;$('#mlab').textContent=mlab(months[i]);const get=d=>{const r=S[`${d}_${thr}`].find(x=>x[0]===months[i]);return r?r[1]:0};countTo($('#bigJobs'),get('lavoro_2011'));countTo($('#bigRes'),get('residenti_2011'))}
+sl.oninput=upd1;
+$$('[data-min]').forEach(b=>b.onclick=()=>{thr=+b.dataset.min;toggle('[data-min]',b);upd1()});
+$$('[data-go]').forEach(s=>s.onclick=()=>$(`[data-min="${s.dataset.go}"]`).click());
+$$('[data-frame]').forEach(s=>s.onclick=()=>document.getElementById(s.dataset.frame).scrollIntoView());
+let timer=null; $('#play').onclick=()=>{if(timer){clearInterval(timer);timer=null;return}sl.value=0;timer=setInterval(()=>{if(+sl.value>=sl.max){clearInterval(timer);timer=null;return}sl.value=+sl.value+1;upd1()},110)};
+upd1();
+$('#absJobs').textContent=fmt(S['lavoro_2011_45'].at(-1)[1]);
+const r45=DATA.r1_city.find(r=>r.minutes===45); $('#absM4').textContent=fmt(r45.m4_pct,2)+'%'; $('#absResto').textContent=fmt(Math.abs(r45.resto_pct),2)+'%';
+
+let ts=45,td='lavoro_2011'; const M4=[['202211','M4 Linate–Dateo'],['202307','San Babila'],['202410','tratta completa']];
+function drawTS(){lineChart($('#ts'),S[`${td}_${ts}`].map(x=>[x[0],x[1],0]),{marks:M4,l:74})}
+$$('[data-ts]').forEach(b=>b.onclick=()=>{ts=+b.dataset.ts;toggle('[data-ts]',b);drawTS()});
+$$('[data-td]').forEach(b=>b.onclick=()=>{td=b.dataset.td;toggle('[data-td]',b);drawTS()});
+$('#tsCsv').onclick=()=>downloadCSV([['mese','destinazione','minuti','valore'],...[30,45,60].flatMap(mi=>['lavoro_2011','residenti_2011'].flatMap(d=>S[`${d}_${mi}`].map(x=>[x[0],d,mi,x[1]])))],'serie_citta.csv');
+$('#tsJpg').onclick=()=>svgToJpg($('#ts'),`serie_${td}_${ts}min.jpg`,td==='lavoro_2011'?'Posti di lavoro raggiungibili':'Residenti raggiungibili',`Residente medio, entro ${ts} minuti coi mezzi pubblici, 2015–2026`,'orari ATM (AMAT, Mobility Database) e ISTAT');
+
+let r1m=45;
+function drawR1(){const q=DATA.r1_quint.filter(r=>r.minutes===r1m),svg=$('#r1'),W=520,H=300,l=110,r=20,t=10,rowH=(H-t-30)/q.length,mx=16,X=v=>l+(W-l-r)*(v+mx)/(2*mx);
+  let g=`<line x1="${X(0)}" x2="${X(0)}" y1="${t}" y2="${H-24}" stroke="#1b1b1b"/>`;[-15,-10,-5,0,5,10,15].forEach(v=>g+=`<text x="${X(v)}" y="${H-8}" font-size="11" text-anchor="middle" fill="#6b6b6b">${v}%</text>`);
+  q.forEach((r,i)=>{const y=t+i*rowH+6,h=rowH/2-6;g+=`<text x="${l-10}" y="${y+h+3}" font-size="13" text-anchor="end">${r.quintile}</text><rect x="${X(0)}" y="${y}" height="${h}" width="${X(r.m4_pct)-X(0)}" fill="${ORANGE}"/><rect x="${X(r.resto_pct)}" y="${y+h+2}" height="${h}" width="${X(0)-X(r.resto_pct)}" fill="${NAVY}"/>`});
+  svg.innerHTML=g;
+  $('#r1t').innerHTML='<tr><th>Quintile</th><th class="r">M4</th><th class="r">Resto</th><th class="r">Netto</th></tr>'+q.map(r=>`<tr><td>${r.quintile}</td><td class="r">+${fmt(r.m4_pct,2)}%</td><td class="r">${fmt(r.resto_pct,2)}%</td><td class="r">${fmt(r.m4_pct+r.resto_pct,2)}%</td></tr>`).join('')}
+$$('[data-r1]').forEach(b=>b.onclick=()=>{r1m=+b.dataset.r1;toggle('[data-r1]',b);drawR1()});
+$('#r1Csv').onclick=()=>downloadCSV([['quintile','minuti','m4_pct','resto_pct','residenti'],...DATA.r1_quint.map(r=>[r.quintile,r.minutes,r.m4_pct,r.resto_pct,r.residents])],'risultato1_quintili.csv');
+$('#r1Jpg').onclick=()=>svgToJpg($('#r1'),`risultato1_${r1m}min.jpg`,'La M4 e il resto della rete',`Variazione % dei posti di lavoro raggiungibili in ${r1m}′, dic. 2019 → set. 2026, per quintile di reddito`,'orari ATM, ISTAT e MEF (IRPEF 2023)');
+
+// ---------- mappe per NIL ----------
+const NILS=DATA.nils; let lo0=99,lo1=0,la0=99,la1=0; NILS.forEach(n=>n[2].forEach(r=>r.forEach(([x,y])=>{lo0=Math.min(lo0,x);lo1=Math.max(lo1,x);la0=Math.min(la0,y);la1=Math.max(la1,y)})));
+const KX=Math.cos(45.46*Math.PI/180), MW=520, MH=Math.round(MW*(la1-la0)/((lo1-lo0)*KX))+10;
+const PX=x=>5+(x-lo0)*KX*(MW-10)/((lo1-lo0)*KX), PY=y=>5+(la1-y)*(MW-10)/((lo1-lo0)*KX);
+const NILPATH=NILS.map(n=>n[2].map(r=>'M'+r.map(([x,y])=>PX(x).toFixed(1)+','+PY(y).toFixed(1)).join('L')+'Z').join(''));
+const mix=(a,b,k)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
+const YEARS=Object.keys(DATA.nil.posti_letto[45]).map(Number);
+const OUT=Object.fromEntries(DATA.outcomes.map(o=>[o.key,o]));
+
+function outcomeFrame(o,id,num){
+  const static_=Object.values(o.clamped).every(v=>v===1)&&!(o.key in {posti_letto:1})&&!o.key.startsWith('scuole');
+  return `<section class="frame" id="${id}" data-out="${o.key}"><div class="fnum"></div>
+  <h2 class="reveal"><span class="lvl ${o.level}">${o.level}</span>${num}. ${o.label}</h2>
+  <div class="sub reveal">${o.unit[0].toUpperCase()+o.unit.slice(1)} raggiungibili coi mezzi pubblici, media del NIL</div>
+  <div class="grid2">
+   <div class="fig reveal">
+    <div class="ctrl">Soglia <button data-k="min" data-v="30">30′</button><button data-k="min" data-v="45" class="on">45′</button><button data-k="min" data-v="60">60′</button>
+      <span style="margin-left:10px">Mostra</span><button data-k="mode" data-v="chg" class="on">variazione</button><button data-k="mode" data-v="lvl">livello</button></div>
+    <div class="ctrl">dal <select data-k="ya"></select> al <select data-k="yb"></select></div>
+    <svg class="map" viewBox="0 0 ${MW} ${MH+44}" width="100%"></svg>
+    <div class="dl"><button data-dl="jpg">Scarica mappa (JPG)</button><button data-dl="csv">Scarica dati per NIL (CSV)</button></div>
+    <div class="cap"><b>Fonte:</b> ${o.source}. ${o.links.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener" style="color:#a85400">${t} ↗</a>`).join(' · ')}</div>
+    <div class="note" data-note></div>
+   </div>
+   <div class="reveal">
+    <div class="fig"><svg class="series" id="s_${o.key}" viewBox="0 0 560 210" width="100%"></svg>
+     <div class="dl"><button data-dl="scsv">Scarica serie (CSV)</button><button data-dl="sjpg">Scarica grafico (JPG)</button></div>
+     <div class="cap">Città, mese per mese. Tratteggio: destinazioni ferme all'ultimo anno disponibile, cambia solo la rete.</div></div>
+    <div class="gl" style="margin-top:12px"><div><h4 class="gain">Hanno guadagnato di più</h4><table data-gain></table></div><div><h4 class="loss">Hanno perso di più</h4><table data-loss></table></div></div>
+   </div>
+  </div></section>`;
+}
+function setupOutcome(sec){
+  const o=OUT[sec.dataset.out], st={min:45,mode:'chg'};
+  const nonCl=YEARS.filter(y=>o.clamped[y]===0); st.ya=nonCl.length?nonCl[0]:YEARS[0]; st.yb=nonCl.length?nonCl.at(-1):YEARS.at(-1);
+  if(st.ya===st.yb){st.ya=YEARS[0];st.yb=YEARS.at(-1)}
+  const sa=sec.querySelector('[data-k=ya]'),sb=sec.querySelector('[data-k=yb]');
+  [sa,sb].forEach(s=>s.innerHTML=YEARS.map(y=>`<option value="${y}">${y}${o.clamped[y]?' *':''}</option>`).join(''));
+  sa.value=st.ya; sb.value=st.yb;
+  const map=sec.querySelector('.map');
+  function values(){const N=DATA.nil[o.key][st.min], A=N[st.ya], B=N[st.yb];
+    return st.mode==='lvl'?B:B.map((b,i)=>A[i]?(b/A[i]-1)*100:null)}
+  function draw(){
+    const v=values(), ok=v.filter(x=>x!=null);
+    let col, legend;
+    if(st.mode==='lvl'){const mx=Math.max(...ok); col=x=>x==null?'#eee':mix('#eef0f8',NAVY,Math.sqrt(x/mx));
+      legend=[0,.25,.5,.75,1].map(k=>[mix('#eef0f8',NAVY,Math.sqrt(k)),fmtS(mx*k)]);}
+    else{const s=[...ok].map(Math.abs).sort((a,b)=>a-b), mx=Math.max(s[Math.floor(s.length*.95)]||1,0.5);
+      col=x=>x==null?'#eee':x>=0?mix('#ffffff',ORANGE,Math.min(1,x/mx)):mix('#ffffff',NAVY,Math.min(1,-x/mx));
+      legend=[-1,-.5,0,.5,1].map(k=>[k>=0?mix('#ffffff',ORANGE,k):mix('#ffffff',NAVY,-k),(k>0?'+':'')+fmt(mx*k,1)+'%'])}
+    let g=NILPATH.map((p,i)=>`<path d="${p}" fill="${col(v[i])}" stroke="#fff" stroke-width=".6" data-i="${i}"/>`).join('');
+    legend.forEach(([c,l],k)=>{g+=`<rect x="${10+k*62}" y="${MH+8}" width="60" height="10" fill="${c}" stroke="#ccc" stroke-width=".4"/><text x="${10+k*62+30}" y="${MH+32}" font-size="11" text-anchor="middle" fill="#444">${l}</text>`});
+    g+=`<text x="${MW-8}" y="${MH+18}" font-size="12" text-anchor="end" fill="#444">${st.mode==='lvl'?'livello '+st.yb:'variazione % '+st.ya+'→'+st.yb}, ${st.min}′</text>`;
+    map.innerHTML=g;
+    map.querySelectorAll('path').forEach(p=>{const i=+p.dataset.i;p.onmousemove=e=>{const N=DATA.nil[o.key][st.min];showTip(e,`<b>${NILS[i][1]}</b><br>${st.ya}: ${fmtS(N[st.ya][i])}<br>${st.yb}: ${fmtS(N[st.yb][i])}<br>variazione: ${N[st.ya][i]?fmt((N[st.yb][i]/N[st.ya][i]-1)*100,1)+'%':'—'}`)};p.onmouseleave=hideTip});
+    // guadagni e perdite
+    const N=DATA.nil[o.key][st.min], ch=NILS.map((n,i)=>[n[1],N[st.ya][i],N[st.yb][i],N[st.ya][i]?(N[st.yb][i]/N[st.ya][i]-1)*100:null]).filter(r=>r[3]!=null).sort((a,b)=>b[3]-a[3]);
+    const rows=a=>'<tr><th>NIL</th><th class="r">var.</th></tr>'+a.map(r=>`<tr><td>${r[0]}</td><td class="r">${r[3]>0?'+':''}${fmt(r[3],1)}%</td></tr>`).join('');
+    sec.querySelector('[data-gain]').innerHTML=rows(ch.slice(0,6)); sec.querySelector('[data-loss]').innerHTML=rows(ch.slice(-6).reverse());
+    const notes=[]; if(o.level==='D'||Object.values(o.clamped).every(x=>x))notes.push("Fotografia di oggi: le destinazioni sono le stesse in tutti gli anni, quindi la variazione misura solo i cambiamenti della rete.");
+    [st.ya,st.yb].forEach(y=>{if(o.clamped[y]&&!(Object.values(o.clamped).every(x=>x)))notes.push(`Anno ${y} (*): destinazioni ferme all'anno disponibile più vicino.`)});
+    if(o.level==='C')notes.push('Stima: posti di lavoro del 2011, da sostituire con la serie annuale (ISTAT CIS 2011 × ASIA).');
+    const nn=sec.querySelector('[data-note]'); nn.style.display=notes.length?'block':'none'; nn.innerHTML=notes.join('<br>');
+    lineChart(sec.querySelector('.series'),DATA.city[o.key][st.min],{l:74});
+  }
+  sec.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{st[b.dataset.k]=b.dataset.k==='min'?+b.dataset.v:b.dataset.v;sec.querySelectorAll(`button[data-k=${b.dataset.k}]`).forEach(x=>x.classList.toggle('on',x===b));draw()});
+  sa.onchange=()=>{st.ya=+sa.value;draw()}; sb.onchange=()=>{st.yb=+sb.value;draw()};
+  sec.querySelector('[data-dl=jpg]').onclick=()=>svgToJpg(map,`mappa_${o.key}_${st.mode}_${st.ya}-${st.yb}_${st.min}min.jpg`,`${o.label}: ${st.mode==='lvl'?'quanti se ne raggiungono, '+st.yb:'variazione '+st.ya+'–'+st.yb}`,`${o.unit[0].toUpperCase()+o.unit.slice(1)} raggiungibili in ${st.min} minuti coi mezzi pubblici, media del NIL`,o.source);
+  sec.querySelector('[data-dl=csv]').onclick=()=>{const rows=[['nil_id','nil','minuti','anno','valore','destinazioni_anno_mancante']];[30,45,60].forEach(mi=>YEARS.forEach(y=>NILS.forEach((n,i)=>rows.push([n[0],n[1],mi,y,DATA.nil[o.key][mi][y][i],o.clamped[y]]))));downloadCSV(rows,`${o.key}_per_nil.csv`)};
+  sec.querySelector('[data-dl=scsv]').onclick=()=>{const rows=[['mese','minuti','valore','destinazioni_anno_mancante']];[30,45,60].forEach(mi=>DATA.city[o.key][mi].forEach(p=>rows.push([p[0],mi,p[1],p[2]])));downloadCSV(rows,`${o.key}_citta_mensile.csv`)};
+  sec.querySelector('[data-dl=sjpg]').onclick=()=>svgToJpg(sec.querySelector('.series'),`serie_${o.key}_${st.min}min.jpg`,`${o.label} raggiungibili`,`Residente medio, entro ${st.min} minuti coi mezzi pubblici`,o.source);
+  draw();
+}
+
+// costruzione frame
+const t1=DATA.outcomes.filter(o=>o.tab===1), t2=DATA.outcomes.filter(o=>o.tab===2);
+$('#t1maps').innerHTML=t1.map((o,i)=>outcomeFrame(o,'m1_'+o.key,i+1)).join('').replace(/<h2 class="reveal">/g,'<h2 class="reveal">');
+$('#t2maps').innerHTML=t2.map((o,i)=>outcomeFrame(o,'m2_'+o.key,i+1)).join('');
+$('#outTable').innerHTML='<tr><th>#</th><th>Destinazione</th><th>Fonte</th><th class="r">Oggi, 45′</th><th class="r">Var. città</th></tr>'+t2.map((o,i)=>{
+  const c=DATA.city[o.key][45], last=c.at(-1)[1], first=c[0][1];
+  return `<tr class="click" data-go2="m2_${o.key}"><td><span class="lvl ${o.level}">${o.level}</span>${i+1}</td><td>${o.label}</td><td style="font-size:13px">${o.source}</td><td class="r">${fmtS(last)}</td><td class="r">${last>=first?'+':''}${fmt((last/first-1)*100,1)}%</td></tr>`}).join('');
+$$('[data-go2]').forEach(r=>r.onclick=()=>document.getElementById(r.dataset.go2).scrollIntoView());
+$$('section[data-out]').forEach(setupOutcome);
+
+// ---------- schede e navigazione ----------
+let cur='t1';
+function frames(){return $$(`#${cur} section.frame`)}
+function buildNav(){const fs=frames();$('#nav').innerHTML=fs.map(f=>`<a href="#${f.id}" data-f="${f.id}" title="${(f.querySelector('h1,h2')||{}).textContent||''}"></a>`).join('');fs.forEach((f,i)=>f.querySelector('.fnum').textContent=`${i+1} / ${fs.length}`)}
+$$('.tabs button').forEach(b=>b.onclick=()=>{cur=b.dataset.tab;toggle('.tabs button',b);$$('.tab').forEach(t=>t.classList.toggle('on',t.id===cur));buildNav();window.scrollTo(0,0)});
+const drawn={};
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const f=e.target,fs=frames(),i=fs.indexOf(f)+1;f.classList.add('seen');
+  $('#fc').textContent=$('#fpage').textContent=`${i} / ${fs.length}`;$$('nav [data-f]').forEach(a=>a.classList.toggle('on',a.dataset.f===f.id));
+  if(!drawn[f.id]){drawn[f.id]=1;if(f.id==='a2')drawTS();if(f.id==='a3')drawR1()}}),{threshold:.35});
+$$('section.frame').forEach(f=>obs.observe(f));
+buildNav();
 </script>
-<script>
-(function(){
-const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const fmt=n=>Math.round(n).toLocaleString('it-IT');
-const SVGNS='http://www.w3.org/2000/svg';
-const el=(t,a,p)=>{const e=document.createElementNS(SVGNS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
-
-/* ---------- time series ---------- */
-document.getElementById('notes').innerHTML=NOTES.map(n=>`<li>${n[1]}</li>`).join('');
-function drawSeries(){
-  const box=document.getElementById('c2');box.innerHTML='';
-  const W=820,H=300,m={l:58,r:16,t:14,b:30};
-  const s=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Serie dei posti di lavoro raggiungibili 2015-2026'},box);
-  const tx=ym=>{const y=+ym.slice(0,4),mo=+ym.slice(ym.length-2);return y+(mo-1)/12};
-  const x0=2015,x1=2027,y0=395000,y1=445000;
-  const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r), Y=v=>m.t+(1-(v-y0)/(y1-y0))*(H-m.t-m.b);
-  for(let v=y0;v<=y1;v+=10000){el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:css('--line')},s);const t=el('text',{x:m.l-8,y:Y(v)+4,'text-anchor':'end'},s);t.textContent=(v/1000)+'k'}
-  for(let y=2015;y<=2026;y++){const t=el('text',{x:X(y+.5),y:H-8,'text-anchor':'middle'},s);t.textContent="'"+String(y).slice(2)}
-  // gap band 2021-10 .. 2024-04
-  el('rect',{x:X(2021.75),y:m.t,width:X(2024.33)-X(2021.75),height:H-m.t-m.b,fill:css('--accent-soft')},s);
-  const g=el('text',{x:(X(2021.75)+X(2024.33))/2,y:m.t+16,'text-anchor':'middle'},s);g.textContent='orari mancanti';
-  const pts=MONTHLY.map(([k,v])=>[X(tx(k)),Y(v)]);
-  // split at removed months so the line doesn't bridge them silently
-  let d='';let prev=null;MONTHLY.forEach(([k],i)=>{const t=tx(k);const gap=prev!==null&&t-prev>0.1;d+=(i===0||gap?'M':'L')+pts[i][0].toFixed(1)+','+pts[i][1].toFixed(1);prev=t});
-  el('path',{d,fill:'none',stroke:css('--accent'),'stroke-width':2},s);
-  // excluded months: tick on the x axis
-  EXCL.forEach(([k])=>{const x=X(tx(k));el('line',{x1:x,x2:x,y1:H-m.b-8,y2:H-m.b,stroke:css('--neg'),'stroke-width':2},s)});
-  // numbered notes on the line
-  NOTES.forEach(([k,txt],i)=>{const r=MONTHLY.find(q=>q[0]===k);if(!r)return;const cx=X(tx(k)),cy=Y(r[1]);
-    const gg=el('g',{},s);el('circle',{cx,cy:cy-16,r:9,fill:css('--fg')},gg);el('line',{x1:cx,x2:cx,y1:cy-7,y2:cy,stroke:css('--fg')},gg);
-    const t=el('text',{x:cx,y:cy-12,'text-anchor':'middle',style:`fill:${css('--bg')};font-weight:600;font-size:11px`},gg);t.textContent=i+1});
-  POINTS.forEach(([k,v,lab])=>{const y=+k.slice(0,4),mo=+k.slice(5);const cx=X(y+(mo-1)/12),cy=Y(v);el('circle',{cx,cy,r:5,fill:css('--fg')},s);const t=el('text',{x:cx-8,y:cy-10,'text-anchor':'end'},s);t.textContent=fmt(v/1000)+'k'});
-}
-
-/* ---------- maps ---------- */
-let D=null,LINES=null,cells=null,proj=null;
-const MCOL={"1":"#d7262c","2":"#2e9e48","3":"#f2c200","4":"#1f4e9c","5":"#8b3f96"};
-function setupGeo(){
-  cells=D.h3.map(h=>h3.cellToBoundary(h)); // [lat,lng]
-  let a=1e9,b=-1e9,c=1e9,e=-1e9;cells.forEach(bd=>bd.forEach(([la,lo])=>{a=Math.min(a,lo);b=Math.max(b,lo);c=Math.min(c,la);e=Math.max(e,la)}));
-  const k=Math.cos((c+e)/2*Math.PI/180),W=800,pad=6;const sx=(W-2*pad)/((b-a)*k);const H=Math.round((e-c)*sx+2*pad);
-  proj={W,H,f:(lo,la)=>[pad+(lo-a)*k*sx,pad+(e-la)*sx]};
-  cells.path=cells.map(bd=>'M'+bd.map(([la,lo])=>proj.f(lo,la).map(v=>v.toFixed(1)).join(',')).join('L')+'Z');
-}
-function baseMap(svg){
-  svg.innerHTML='';svg.setAttribute('viewBox',`0 0 ${proj.W} ${proj.H}`);
-  const g=el('g',{},svg);const paths=cells.path.map((d,i)=>el('path',{d,'data-i':i,stroke:css('--bg'),'stroke-width':.5},g));
-  const lg=el('g',{'pointer-events':'none'},svg);
-  for(const l in LINES)LINES[l].forEach(c=>el('path',{d:'M'+c.map(([lo,la])=>proj.f(lo,la).map(v=>v.toFixed(1)).join(',')).join('L'),fill:'none',stroke:MCOL[l],'stroke-width':2.2,'stroke-linecap':'round',opacity:.9},lg));
-  return paths;
-}
-function legend(id,items){document.getElementById(id).innerHTML=items.map(([c,l])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')+Object.keys(MCOL).map(l=>`<span><i style="background:${MCOL[l]};height:3px;vertical-align:4px"></i>M${l}</span>`).join('')}
-
-/* v1: travel time from one origin */
-const TT={};let v1={o:0,y:'2026',t:45},p1=null;
-const TTC=['#7a2e00','#c2530f','#f08c3a','#f7c38f'];
-function decodeTT(){for(const y in D.tt){const bin=atob(D.tt[y]);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);TT[y]=a}}
-function drawV1(){
-  const n=D.h3.length,row=TT[v1.y].subarray(v1.o*n,(v1.o+1)*n),oi=D.origins[v1.o];let jobs=0,cnt=0;
-  const step=v1.t/3;
-  p1.forEach((p,i)=>{const m=row[i];let f=css('--line');
-    if(m<=v1.t){jobs+=D.jobs[i];cnt++;f=TTC[Math.min(2,Math.floor(m/step))]}
-    if(i===oi)f=css('--fg');p.setAttribute('fill',f)});
-  const other=v1.y==='2026'?'2019':'2026';const ro=TT[other].subarray(v1.o*n,(v1.o+1)*n);let j2=0;for(let i=0;i<n;i++)if(ro[i]<=v1.t)j2+=D.jobs[i];
-  const dd=jobs-j2,sign=v1.y==='2026'?dd:-dd;
-  document.getElementById('r1').innerHTML=`<span>Posti di lavoro raggiungibili<br><b>${fmt(jobs)}</b></span><span>Esagoni raggiunti<br><b>${cnt}</b> su ${n}</span><span>2026 rispetto al 2019<br><b style="color:${sign>=0?css('--pos'):css('--neg')}">${sign>=0?'+':'−'}${fmt(Math.abs(sign))}</b></span>`;
-  legend('l1',[[TTC[0],`fino a ${step}′`],[TTC[1],`${step}–${2*step}′`],[TTC[2],`${2*step}–${v1.t}′`],[css('--line'),'oltre'],[css('--fg'),'partenza']]);
-}
-/* v3: change map */
-const DIV=[[-Infinity,-20,'#8f1d14'],[-20,-10,'#c84a3a'],[-10,-3,'#eba08f'],[-3,3,'#d9d2cb'],[3,10,'#9fd3b1'],[10,20,'#4ea677'],[20,Infinity,'#1d6b43']];
-function drawV3(){
-  const svg=document.getElementById('m3'),p=baseMap(svg),tip=document.getElementById('tip3');
-  let w=0,a=0,b=0,lose=0;
-  p.forEach((el_,i)=>{const ok=D.acc19[i]>0;const pc=ok?(D.acc26[i]/D.acc19[i]-1)*100:0;const c=ok?DIV.find(([lo,hi])=>pc>=lo&&pc<hi):null;el_.setAttribute('fill',c?c[2]:css('--line'));
-    w+=D.pop[i];a+=D.pop[i]*D.acc19[i];b+=D.pop[i]*D.acc26[i];if(pc<0)lose+=D.pop[i];
-    el_.addEventListener('mousemove',ev=>{const r=svg.parentNode.getBoundingClientRect();tip.hidden=false;
-      tip.innerHTML=`<b>${D.nil[i]||'—'}</b><br>2019: ${fmt(D.acc19[i])}<br>2026: ${fmt(D.acc26[i])}<br>${ok?(pc>=0?'+':'')+pc.toFixed(1).replace('.',',')+'%':'nessun lavoro raggiungibile'} ·${fmt(D.pop[i])} residenti`;
-      let x=ev.clientX-r.left+12,y=ev.clientY-r.top+12;if(x>r.width-240)x-=260;tip.style.left=x+'px';tip.style.top=y+'px'});
-    el_.addEventListener('mouseleave',()=>tip.hidden=true)});
-  document.getElementById('r3').innerHTML=`<span>Media pesata 2019<br><b>${fmt(a/w)}</b></span><span>Media pesata 2026<br><b>${fmt(b/w)}</b></span><span>Residenti in esagoni che perdono<br><b>${Math.round(lose/w*100)}%</b></span>`;
-  legend('l3',DIV.map(([lo,hi,c])=>[c,lo===-Infinity?`< −20%`:hi===Infinity?`> +20%`:`${lo>0?'+':''}${lo} / ${hi>0?'+':''}${hi}%`]));
-}
-
-function init(){
-  drawSeries();
-  Promise.all([fetch('viz_metro.json').then(r=>r.json()),fetch('metro_lines.json').then(r=>r.json())]).then(([d,l])=>{
-    D=d;LINES=l;setupGeo();decodeTT();
-    const sel=document.getElementById('orig');
-    const order=D.originNil.map((n,i)=>[n,i]).sort((x,y)=>x[0].localeCompare(y[0],'it'));
-    sel.innerHTML=order.map(([n,i])=>`<option value="${i}">${n}</option>`).join('');
-    const start=order.find(([n])=>/GIAMBELLINO/i.test(n))||order[0];sel.value=start[1];v1.o=start[1];
-    p1=baseMap(document.getElementById('m1'));
-    p1.forEach((p,i)=>p.addEventListener('click',()=>{const k=D.origins.indexOf(i);if(k>=0){v1.o=k;sel.value=k;drawV1()}}));
-    sel.addEventListener('change',()=>{v1.o=+sel.value;drawV1()});
-    const yb=[document.getElementById('y19'),document.getElementById('y26')];
-    yb.forEach(b=>b.addEventListener('click',()=>{v1.y=b.id==='y19'?'2019':'2026';yb.forEach(x=>x.setAttribute('aria-pressed',x===b));drawV1()}));
-    const tb=[...document.querySelectorAll('[data-t]')];
-    tb.forEach(b=>b.addEventListener('click',()=>{v1.t=+b.dataset.t;tb.forEach(x=>x.setAttribute('aria-pressed',x===b));drawV1()}));
-    drawV1();drawV3();
-  }).catch(err=>{document.getElementById('r1').textContent='Dati non caricati: '+err.message});
-}
-init();
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{drawSeries();if(D){p1=null;init()}});
-})();
-</script>
-
-</body></html>
+</body>
+</html>
