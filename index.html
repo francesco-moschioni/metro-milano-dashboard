@@ -16,16 +16,19 @@ header .brand{font-variant:small-caps;letter-spacing:.06em;color:#fff;text-decor
 .tabs{display:flex;gap:4px}
 .tabs button{font-family:inherit;font-size:14px;background:none;border:1px solid #5a5c9a;color:#c9c9e6;padding:3px 12px;cursor:pointer;font-variant:small-caps;letter-spacing:.04em}
 .tabs button.on{background:#fff;color:var(--navy);border-color:#fff}
-nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
-nav a{width:8px;height:8px;border:1px solid #c9c9e6;border-radius:50%;display:block}
-nav a.on{background:var(--orange);border-color:var(--orange)}
+nav{position:fixed;top:50px;left:0;right:0;height:26px;background:#1d1f6b;display:flex;align-items:center;gap:2px;padding:0 16px;z-index:9;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+nav a{color:#9c9ed0;text-decoration:none;font-size:12.5px;font-variant:small-caps;letter-spacing:.03em;padding:2px 8px}
+nav a .n{color:#6f71ad;margin-right:4px}
+nav a:hover{color:#fff}
+nav a.on{color:#fff;border-bottom:2px solid var(--orange)}
+.hspace{flex:1}
 #fc{font-size:13px;white-space:nowrap}
 footer{position:fixed;bottom:0;left:0;right:0;height:22px;display:grid;grid-template-columns:1fr 1fr 1fr 70px;font-size:12px;color:#fff;z-index:10}
 footer div{display:flex;align-items:center;justify-content:center}
 footer div:nth-child(1){background:var(--navy)}footer div:nth-child(2){background:#1d1f6b}footer div:nth-child(3),footer div:nth-child(4){background:#33357f}
 .tab{display:none}.tab.on{display:block}
-section.frame{min-height:100vh;padding:78px 5vw 46px;position:relative;display:flex;flex-direction:column;justify-content:center}
-.fnum{position:absolute;top:62px;right:5vw;color:var(--muted);font-size:13px}
+section.frame{min-height:100vh;padding:100px 5vw 46px;scroll-margin-top:0;position:relative;display:flex;flex-direction:column;justify-content:center}
+.fnum{position:absolute;top:86px;right:5vw;color:var(--muted);font-size:13px}
 h1{font-weight:normal;font-size:50px;line-height:1.08;margin:0 0 10px;color:var(--navy)}
 h2{font-weight:normal;font-size:30px;margin:0 0 4px;color:var(--navy)}
 .sub{font-style:italic;font-size:19px;color:var(--orange);margin-bottom:14px}
@@ -78,9 +81,10 @@ details.why p{margin:6px 0}
 <header>
   <a class="brand" href="#">Metro Milano · Tortuga</a>
   <div class="tabs"><button data-tab="t1" class="on">I · Residenti e lavoro</button><button data-tab="t2">II · Destinazioni per NIL</button></div>
-  <nav id="nav"></nav>
+  <span class="hspace"></span>
   <span id="fc"></span>
 </header>
+<nav id="nav"></nav>
 <div id="tip"></div>
 
 <main>
@@ -134,8 +138,8 @@ details.why p{margin:6px 0}
   <div class="grid">
    <div class="reveal">
     <table id="chgSum"></table>
-    <div class="box" style="margin-top:14px"><b>Metropolitane.</b> Nasce la M4 (472 corse al giorno). M1 e M3 sono invariate. La M5 è più lenta (da capolinea a capolinea da 23,5 a 27,3 minuti) e un po' meno frequente all'ora di punta (da 40 a 36 passaggi); anche la M2 è più lenta. Sono questi tempi di percorrenza, non le frequenze, a pesare: vedi i pezzi più fini sotto ogni destinazione.</div>
-    <div class="note">Settembre 2021 era l'orario rinforzato del Covid, con circa il 5% di corse di superficie in più del 2019: una parte del calo è la fine del rinforzo. Solo 33 cambiamenti su 163 linee sono documentati nella cronologia pubblica della rete.</div>
+    <div class="box" style="margin-top:14px"><b>Metropolitane.</b> Nasce la M4 (472 corse al giorno). M1 e M3 restano quasi uguali (M3: due passaggi in più nell'ora di punta). La M5 è più lenta (da capolinea a capolinea da 23,5 a 27,3 minuti) e un po' meno frequente all'ora di punta (da 40 a 36 passaggi); anche la M2 è più lenta. Sono questi tempi di percorrenza, non le frequenze, a pesare: vedi i pezzi più fini sotto ogni destinazione.</div>
+    <div class="note">Settembre 2021 era l'orario rinforzato del Covid, con circa il 5% di corse di superficie in più del 2019: una parte del calo è la fine del rinforzo. Solo <span id="docN"></span> sono documentati nella cronologia pubblica della rete.</div>
    </div>
    <div class="fig reveal">
     <div class="ctrl">Mostra <button data-chg="cut" class="on">linee tagliate</button><button data-chg="new">nuove e potenziate</button><button data-chg="withdrawn">soppresse</button></div>
@@ -278,10 +282,12 @@ const PX=x=>5+(x-lo0)*KX*(MW-10)/((lo1-lo0)*KX), PY=y=>5+(la1-y)*(MW-10)/((lo1-l
 const NILPATH=NILS.map(n=>n[2].map(r=>'M'+r.map(([x,y])=>PX(x).toFixed(1)+','+PY(y).toFixed(1)).join('L')+'Z').join(''));
 const mix=(a,b,k)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
 const YEARS=Object.keys(DATA.nil.posti_letto[45]).map(Number);
+// variazione %: da 0 a positivo = 'da 0' (guadagno pieno); null se manca un valore
+const pc=(a,b)=>a==null||b==null?null:a===0?(b>0?Infinity:0):(b/a-1)*100;
+const pcT=v=>v==null?'—':v===Infinity?'da 0':(v>0?'+':'')+fmt(v,1)+'%';
 const OUT=Object.fromEntries(DATA.outcomes.map(o=>[o.key,o]));
 
 function outcomeFrame(o,id,num){
-  const static_=Object.values(o.clamped).every(v=>v===1)&&!(o.key in {posti_letto:1})&&!o.key.startsWith('scuole');
   return `<section class="frame" id="${id}" data-out="${o.key}"><div class="fnum"></div>
   <h2 class="reveal"><span class="lvl ${o.level}">${o.level}</span>${num}. ${o.label}</h2>
   <div class="sub reveal">${o.unit[0].toUpperCase()+o.unit.slice(1)} raggiungibili coi mezzi pubblici, media del NIL</div>
@@ -300,6 +306,12 @@ function outcomeFrame(o,id,num){
      <div class="dl"><button data-dl="scsv">Scarica serie (CSV)</button><button data-dl="sjpg">Scarica grafico (JPG)</button></div>
      <div class="cap">Città, mese per mese. Tratteggio: destinazioni ferme all'ultimo anno disponibile, cambia solo la rete.</div></div>
     <div class="gl" style="margin-top:12px"><div><h4 class="gain">Hanno guadagnato di più</h4><table data-gain></table></div><div><h4 class="loss">Hanno perso di più</h4><table data-loss></table></div></div>
+    <div class="fig" style="margin-top:12px">
+     <h4 style="margin:0 0 6px;font-weight:normal;font-variant:small-caps;font-size:15px;color:var(--navy)">Quali linee hanno pesato</h4>
+     <div class="ctrl">Quartiere <select data-nilsel></select> <span style="color:var(--muted);font-size:13px">oppure clicca sulla mappa</span></div>
+     <div data-lineres style="font-size:14.5px"></div>
+     <details class="why"><summary>Come si legge (apri)</summary><p>Per ogni linea di bus, tram o metro cambiata tra settembre 2021 e settembre 2026 abbiamo ricalcolato la rete reale del 2026 con <b>solo quella linea</b> rimessa com'era nel 2021 (stesse corse, stesse fermate), lasciando tutto il resto com'è. La percentuale dice quanto cambierebbe l'accessibilità del quartiere: <span class="loss">+3%</span> accanto a una linea tagliata vuol dire che il taglio è costato il 3% lì; <span class="gain">−2%</span> accanto a una linea nuova vuol dire che quella linea ha aggiunto il 2%. Le destinazioni sono quelle del 2026, quindi qui si misura solo la rete. Gli effetti di linee diverse non si sommano esattamente (le linee si sostituiscono a vicenda).</p></details>
+    </div>
    </div>
   </div>
   <div class="cf reveal">
@@ -351,7 +363,7 @@ function drawDec(svg,d){const W=560,H=250,l=120,r=60,t=12,rows=[['Cambiamento re
     if(i===0)g+=`<line x1="${l-100}" x2="${W-10}" y1="${y+h+5}" y2="${y+h+5}" stroke="#ddd"/>`});
   svg.innerHTML=g}
 function divMap(svg,v,label){const ok=v.filter(x=>x!=null&&isFinite(x)),s=ok.map(Math.abs).sort((a,b)=>a-b),mx=Math.max(s[Math.floor(s.length*.95)]||0,0.5);
-  const col=x=>x==null||!isFinite(x)?'#eee':x>=0?mix('#ffffff',ORANGE,Math.min(1,x/mx)):mix('#ffffff',NAVY,Math.min(1,-x/mx));
+  const col=x=>x==null||Number.isNaN(x)?'#eee':x>=0?mix('#ffffff',ORANGE,Math.min(1,x/mx)):mix('#ffffff',NAVY,Math.min(1,-x/mx));
   let g=NILPATH.map((p,i)=>`<path d="${p}" fill="${col(v[i])}" stroke="#fff" stroke-width=".6" data-i="${i}"/>`).join('');
   [-1,-.5,0,.5,1].forEach((k,j)=>{g+=`<rect x="${10+j*62}" y="${MH+8}" width="60" height="10" fill="${k>=0?mix('#ffffff',ORANGE,k):mix('#ffffff',NAVY,-k)}" stroke="#ccc" stroke-width=".4"/><text x="${10+j*62+30}" y="${MH+32}" font-size="11" text-anchor="middle" fill="#444">${k>0?'+':''}${fmt(mx*k,1)}%</text>`});
   g+=`<text x="${MW-8}" y="${MH+18}" font-size="12" text-anchor="end" fill="#444">${label}</text>`; svg.innerHTML=g}
@@ -366,9 +378,9 @@ function setupCF(sec,o,st){
     res.innerHTML=p.length?`Rete 2026 con <b>${p.join(', ')}</b>: un residente medio raggiungerebbe in ${mi}′ <b>${fmtS(v)}</b> ${o.unit}, contro ${fmtS(real)} nella realtà (<b>${v>=real?'+':''}${fmt((v/real-1)*100,2)}%</b>).`
       :`Realtà, settembre 2026: un residente medio raggiunge in ${mi}′ <b>${fmtS(real)}</b> ${o.unit}. Cambia un pezzo con i bottoni per vedere cosa sarebbe successo.`;
     const R=DATA.cf_nil[o.key][mi]['shap_000|2026'], S=DATA.cf_nil[o.key][mi][`${key()}|${cf.dest}`];
-    const dv=R.map((r,i)=>r&&S[i]!=null?(S[i]/r-1)*100:null);
+    const dv=R.map((r,i)=>pc(r,S[i]));
     divMap(map,dv,p.length?`scenario rispetto alla realtà, ${mi}′`:`nessun cambiamento: scegli uno scenario`);
-    map.querySelectorAll('path').forEach(q=>{const i=+q.dataset.i;q.onmousemove=e=>showTip(e,`<b>${NILS[i][1]}</b><br>realtà: ${fmtS(R[i])}<br>scenario: ${fmtS(S[i])}<br>differenza: ${dv[i]==null?'—':(dv[i]>0?'+':'')+fmt(dv[i],1)+'%'}`);q.onmouseleave=hideTip});
+    map.querySelectorAll('path').forEach(q=>{const i=+q.dataset.i;q.onmousemove=e=>showTip(e,`<b>${NILS[i][1]}</b><br>realtà: ${fmtS(R[i])}<br>scenario: ${fmtS(S[i])}<br>differenza: ${pcT(dv[i])}`);q.onmouseleave=hideTip});
     drawDec(sec.querySelector('.cfdec'),decompose(o.key,mi));
     sec.querySelector('[data-cffine]').innerHTML='<tr><th>Scenario</th><th class="r">'+mi+'′</th><th class="r">vs realtà</th></tr>'+FINE.map(([k,l])=>{const x=cfV(o.key,mi,k,k==='A21'?2021:2026);return x==null?'':`<tr><td>${l}${k==='A21'?' (con destinazioni 2021)':''}</td><td class="r">${fmtS(x)}</td><td class="r">${x>=real?'+':''}${fmt((x/real-1)*100,2)}%</td></tr>`}).join('')}
   sec.querySelectorAll('button[data-cf]').forEach(b=>b.onclick=()=>{const k=b.dataset.cf;cf[k]=k==='dest'?+b.dataset.v:+b.dataset.v;sec.querySelectorAll(`button[data-cf=${k}]`).forEach(x=>x.classList.toggle('on',x===b));draw()});
@@ -379,6 +391,31 @@ function setupCF(sec,o,st){
       Object.entries(DATA.cf_nil[o.key][mi]).forEach(([k,arr])=>{const [r,d]=k.split('|'),b=r.startsWith('shap_')?r.slice(5).split(''):['','',''];arr.forEach((v,i)=>rows.push([r,b[0],b[1],b[2],d,mi,'NIL',NILS[i][0],NILS[i][1],v]))})});
     downloadCSV(rows,`controfattuali_${o.key}.csv`)};
   return draw}
+
+// ---------- quali linee hanno pesato ----------
+const CHG={cut:'tagliata',withdrawn:'soppressa',new:'nuova',increase:'potenziata',stable:'più lenta'};
+const lineName=i=>{const [m,l,c]=DATA.lines[i];return `${m==='metro'?l:(m==='tram'?'Tram ':'Bus ')+l} <span style="color:var(--muted)">(${CHG[c]||c})</span>`};
+function setupLines(sec,o,st){
+  const sel=sec.querySelector('[data-nilsel]'), box=sec.querySelector('[data-lineres]');
+  const ord=NILS.map((n,i)=>[n[1],i]).sort((a,b)=>a[0].localeCompare(b[0],'it'));
+  sel.innerHTML='<option value="-1">tutta la città</option>'+ord.map(([n,i])=>`<option value="${i}">${n}</option>`).join('');
+  function draw(){const i=+sel.value, mi=st.min;
+    if(!DATA.line_city||!DATA.line_city[o.key]){box.textContent='Non disponibile per questa destinazione.';return}
+    let rows, m4=null;
+    if(i<0){const e=DATA.line_city[o.key][mi].map((v,k)=>[k,v]).filter(x=>x[1]!=null&&Math.abs(x[1])>=0.01);
+      rows=[...e.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6),...e.filter(x=>x[1]<0).sort((a,b)=>a[1]-b[1]).slice(0,6)];
+      const a=cfV(o.key,mi,'shap_100',2026),b=cfV(o.key,mi,'shap_000',2026); if(a&&b)m4=(a/b-1)*100}
+    else{rows=DATA.line_nil[o.key][mi][i]||[];
+      const a=DATA.cf_nil[o.key][mi]['shap_100|2026'][i],b=DATA.cf_nil[o.key][mi]['shap_000|2026'][i]; if(b)m4=(a/b-1)*100}
+    const up=rows.filter(r=>r[1]>0), dn=rows.filter(r=>r[1]<0);
+    const li=a=>a.length?'<table>'+a.map(([k,v])=>`<tr><td>${lineName(k)}</td><td class="r ${v>0?'loss':'gain'}">${v>0?'+':''}${fmt(v,2)}%</td></tr>`).join('')+'</table>':'<p style="color:var(--muted)">nessuna sopra lo 0,05%</p>';
+    const where=i<0?'nella città':`a ${NILS[i][1]}`;
+    box.innerHTML=`<div class="gl"><div><h4 class="loss">Cambiamenti che hanno tolto ${where}</h4><div style="font-size:12.5px;color:var(--muted)">guadagno se la linea fosse rimasta come nel 2021</div>${li(up)}</div>
+      <div><h4 class="gain">Cambiamenti che hanno aggiunto ${where}</h4><div style="font-size:12.5px;color:var(--muted)">perdita se la linea fosse rimasta come nel 2021</div>${li(dn)}</div></div>`+
+      (m4!=null?`<p style="margin:8px 0 0;font-size:13.5px">Per confronto, togliere la M4 cambierebbe ${where} del <b>${m4>0?'+':''}${fmt(m4,2)}%</b>.</p>`:'');}
+  sel.onchange=draw;
+  return {draw, pick:i=>{sel.value=i;draw()}};
+}
 function setupOutcome(sec){
   const o=OUT[sec.dataset.out], st={min:45,mode:'chg'};
   const nonCl=YEARS.filter(y=>o.clamped[y]===0); st.ya=nonCl.length?nonCl[0]:YEARS[0]; st.yb=nonCl.length?nonCl.at(-1):YEARS.at(-1);
@@ -386,35 +423,36 @@ function setupOutcome(sec){
   const sa=sec.querySelector('[data-k=ya]'),sb=sec.querySelector('[data-k=yb]');
   [sa,sb].forEach(s=>s.innerHTML=YEARS.map(y=>`<option value="${y}">${y}${o.clamped[y]?' *':''}</option>`).join(''));
   sa.value=st.ya; sb.value=st.yb;
-  const map=sec.querySelector('.map'); let drawCF=()=>{};
+  const map=sec.querySelector('.map'); let drawCF=()=>{}, LN=null;
   function values(){const N=DATA.nil[o.key][st.min], A=N[st.ya], B=N[st.yb];
-    return st.mode==='lvl'?B:B.map((b,i)=>A[i]?(b/A[i]-1)*100:null)}
+    return st.mode==='lvl'?B:B.map((b,i)=>pc(A[i],b))}
   function draw(){
     const v=values(), ok=v.filter(x=>x!=null);
     let col, legend;
     if(st.mode==='lvl'){const mx=Math.max(...ok); col=x=>x==null?'#eee':mix('#eef0f8',NAVY,Math.sqrt(x/mx));
       legend=[0,.25,.5,.75,1].map(k=>[mix('#eef0f8',NAVY,Math.sqrt(k)),fmtS(mx*k)]);}
-    else{const s=[...ok].map(Math.abs).sort((a,b)=>a-b), mx=Math.max(s[Math.floor(s.length*.95)]||1,0.5);
+    else{const s=[...ok].filter(isFinite).map(Math.abs).sort((a,b)=>a-b), mx=Math.max(s[Math.floor(s.length*.95)]||1,0.5);
       col=x=>x==null?'#eee':x>=0?mix('#ffffff',ORANGE,Math.min(1,x/mx)):mix('#ffffff',NAVY,Math.min(1,-x/mx));
       legend=[-1,-.5,0,.5,1].map(k=>[k>=0?mix('#ffffff',ORANGE,k):mix('#ffffff',NAVY,-k),(k>0?'+':'')+fmt(mx*k,1)+'%'])}
     let g=NILPATH.map((p,i)=>`<path d="${p}" fill="${col(v[i])}" stroke="#fff" stroke-width=".6" data-i="${i}"/>`).join('');
     legend.forEach(([c,l],k)=>{g+=`<rect x="${10+k*62}" y="${MH+8}" width="60" height="10" fill="${c}" stroke="#ccc" stroke-width=".4"/><text x="${10+k*62+30}" y="${MH+32}" font-size="11" text-anchor="middle" fill="#444">${l}</text>`});
     g+=`<text x="${MW-8}" y="${MH+18}" font-size="12" text-anchor="end" fill="#444">${st.mode==='lvl'?'livello '+st.yb:'variazione % '+st.ya+'→'+st.yb}, ${st.min}′</text>`;
     map.innerHTML=g;
-    map.querySelectorAll('path').forEach(p=>{const i=+p.dataset.i;p.onmousemove=e=>{const N=DATA.nil[o.key][st.min];showTip(e,`<b>${NILS[i][1]}</b><br>${st.ya}: ${fmtS(N[st.ya][i])}<br>${st.yb}: ${fmtS(N[st.yb][i])}<br>variazione: ${N[st.ya][i]?fmt((N[st.yb][i]/N[st.ya][i]-1)*100,1)+'%':'—'}`)};p.onmouseleave=hideTip});
+    map.querySelectorAll('path').forEach(p=>{const i=+p.dataset.i;p.onmousemove=e=>{const N=DATA.nil[o.key][st.min];showTip(e,`<b>${NILS[i][1]}</b><br>${st.ya}: ${fmtS(N[st.ya][i])}<br>${st.yb}: ${fmtS(N[st.yb][i])}<br>variazione: ${pcT(pc(N[st.ya][i],N[st.yb][i]))}`)};p.onmouseleave=hideTip});
     // guadagni e perdite
-    const N=DATA.nil[o.key][st.min], ch=NILS.map((n,i)=>[n[1],N[st.ya][i],N[st.yb][i],N[st.ya][i]?(N[st.yb][i]/N[st.ya][i]-1)*100:null]).filter(r=>r[3]!=null).sort((a,b)=>b[3]-a[3]);
-    const rows=a=>'<tr><th>NIL</th><th class="r">var.</th></tr>'+a.map(r=>`<tr><td>${r[0]}</td><td class="r">${r[3]>0?'+':''}${fmt(r[3],1)}%</td></tr>`).join('');
+    const N=DATA.nil[o.key][st.min], ch=NILS.map((n,i)=>[n[1],N[st.ya][i],N[st.yb][i],pc(N[st.ya][i],N[st.yb][i])]).filter(r=>r[3]!=null).sort((a,b)=>b[3]-a[3]);
+    const rows=a=>'<tr><th>NIL</th><th class="r">var.</th></tr>'+a.map(r=>`<tr><td>${r[0]}</td><td class="r">${pcT(r[3])}</td></tr>`).join('');
     sec.querySelector('[data-gain]').innerHTML=rows(ch.slice(0,6)); sec.querySelector('[data-loss]').innerHTML=rows(ch.slice(-6).reverse());
     const notes=[]; if(o.level==='D'||Object.values(o.clamped).every(x=>x))notes.push("Fotografia di oggi: le destinazioni sono le stesse in tutti gli anni, quindi la variazione misura solo i cambiamenti della rete.");
     [st.ya,st.yb].forEach(y=>{if(o.clamped[y]&&!(Object.values(o.clamped).every(x=>x)))notes.push(`Anno ${y} (*): destinazioni ferme all'anno disponibile più vicino.`)});
     if(o.level==='C')notes.push('Stima: posti di lavoro ISTAT 2011 per sezione, aggiornati ogni anno con ASIA per settore (fino al 2024).');
     const nn=sec.querySelector('[data-note]'); nn.style.display=notes.length?'block':'none'; nn.innerHTML=notes.join('<br>');
     lineChart(sec.querySelector('.series'),DATA.city[o.key][st.min],{l:74});
-    drawCF();
+    drawCF(); if(LN)LN.draw();
+    map.querySelectorAll('path').forEach(q=>{q.style.cursor='pointer';q.onclick=()=>{LN.pick(+q.dataset.i);sec.querySelector('[data-nilsel]').scrollIntoView({block:'nearest',behavior:'smooth'})}});
   }
   sec.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{st[b.dataset.k]=b.dataset.k==='min'?+b.dataset.v:b.dataset.v;sec.querySelectorAll(`button[data-k=${b.dataset.k}]`).forEach(x=>x.classList.toggle('on',x===b));draw()});
-  drawCF=setupCF(sec,o,st);
+  drawCF=setupCF(sec,o,st); LN=setupLines(sec,o,st);
   sa.onchange=()=>{st.ya=+sa.value;draw()}; sb.onchange=()=>{st.yb=+sb.value;draw()};
   sec.querySelector('[data-dl=jpg]').onclick=()=>svgToJpg(map,`mappa_${o.key}_${st.mode}_${st.ya}-${st.yb}_${st.min}min.jpg`,`${o.label}: ${st.mode==='lvl'?'quanti se ne raggiungono, '+st.yb:'variazione '+st.ya+'–'+st.yb}`,`${o.unit[0].toUpperCase()+o.unit.slice(1)} raggiungibili in ${st.min} minuti coi mezzi pubblici, media del NIL`,o.source);
   sec.querySelector('[data-dl=csv]').onclick=()=>{const rows=[['nil_id','nil','minuti','anno','valore','destinazioni_anno_mancante']];[30,45,60].forEach(mi=>YEARS.forEach(y=>NILS.forEach((n,i)=>rows.push([n[0],n[1],mi,y,DATA.nil[o.key][mi][y][i],o.clamped[y]]))));downloadCSV(rows,`${o.key}_per_nil.csv`)};
@@ -426,7 +464,7 @@ function setupOutcome(sec){
 
 // ---------- cosa è cambiato nella rete ----------
 (function(){const L=DATA.linee.filter(r=>r[0]!=='metro'),sum=(a,i)=>a.reduce((s,r)=>s+(+r[i]||0),0),c=t=>L.filter(r=>r[6]===t);
-  const a=sum(L,2),b=sum(L,3);
+  const a=sum(L,2),b=sum(L,3), ch=DATA.linee.filter(r=>r[6]!=='stable'); $('#docN').textContent=`${ch.filter(r=>r[7]).length} dei ${ch.length} cambiamenti di linea`;
   $('#chgSum').innerHTML=`<tr><th>Bus e tram</th><th class="r">2021</th><th class="r">2026</th><th class="r">var.</th></tr>
    <tr><td>Corse in un lunedì</td><td class="r">${fmt(a)}</td><td class="r">${fmt(b)}</td><td class="r">${fmt((b/a-1)*100,1)}%</td></tr>
    ${[['cut','Linee tagliate'],['withdrawn','Linee soppresse'],['new','Linee nuove'],['increase','Linee potenziate'],['stable','Linee stabili']].map(([k,l])=>{const x=c(k);return `<tr><td>${l} (${x.length})</td><td class="r">${fmt(sum(x,2))}</td><td class="r">${fmt(sum(x,3))}</td><td class="r">${sum(x,2)?fmt((sum(x,3)/sum(x,2)-1)*100,1)+'%':'nuove'}</td></tr>`}).join('')}`;
@@ -449,13 +487,16 @@ $$('section[data-out]').forEach(setupOutcome);
 // ---------- schede e navigazione ----------
 let cur='t1';
 function frames(){return $$(`#${cur} section.frame`)}
-function buildNav(){const fs=frames();$('#nav').innerHTML=fs.map(f=>`<a href="#${f.id}" data-f="${f.id}" title="${(f.querySelector('h1,h2')||{}).textContent||''}"></a>`).join('');fs.forEach((f,i)=>f.querySelector('.fnum').textContent=`${i+1} / ${fs.length}`)}
+const SHORT={a1:'Sommario',a3:'M4 e resto della rete',a4:'Cambi di linea',a2:'Serie',a9:'Metodo',b0:'Indice'};
+const shortOf=f=>SHORT[f.id]||(OUT[f.dataset.out]?OUT[f.dataset.out].label.replace(/\s*\(.*$/,''):(f.querySelector('h1,h2')||{}).textContent||f.id);
+function buildNav(){const fs=frames();$('#nav').innerHTML=fs.map((f,i)=>`<a href="#${f.id}" data-f="${f.id}"><span class="n">${i+1}</span>${shortOf(f)}</a>`).join('');fs.forEach((f,i)=>f.querySelector('.fnum').textContent=`${i+1} / ${fs.length}`)}
 $$('.tabs button').forEach(b=>b.onclick=()=>{cur=b.dataset.tab;toggle('.tabs button',b);$$('.tab').forEach(t=>t.classList.toggle('on',t.id===cur));buildNav();window.scrollTo(0,0)});
 const drawn={};
 const obs=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||e.intersectionRect.height<Math.min(window.innerHeight,e.boundingClientRect.height)*.35)return;const f=e.target,fs=frames(),i=fs.indexOf(f)+1;f.classList.add('seen');
-  $('#fc').textContent=$('#fpage').textContent=`${i} / ${fs.length}`;$$('nav [data-f]').forEach(a=>a.classList.toggle('on',a.dataset.f===f.id));
+  $('#fc').textContent=$('#fpage').textContent=`${i} / ${fs.length}`;$$('nav [data-f]').forEach(a=>{a.classList.toggle('on',a.dataset.f===f.id);if(a.dataset.f===f.id)a.scrollIntoView({inline:'nearest',block:'nearest'})});
   if(!drawn[f.id]){drawn[f.id]=1;if(f.id==='a2')drawTS();if(f.id==='a3')drawR1()}}),{threshold:[0,.05,.1,.15,.2,.25,.3,.35,.5,.75,1]});
 $$('section.frame').forEach(f=>obs.observe(f));
+drawTS();drawR1();drawn.a2=drawn.a3=1;
 buildNav();
 </script>
 </body>
