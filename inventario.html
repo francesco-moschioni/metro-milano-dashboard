@@ -116,7 +116,7 @@ function drawList(){
 /* mappa NIL */
 let M={var:null,anno:null,mis:'tot',metro:true},MP={};
 const MC={'1':'#e2231a','2':'#00a650','3':'#f7c600','4':'#0071b9','5':'#9a5ba5'};
-const metroSvg=()=>M.metro?Object.entries(MP).map(([k,d])=>`<path d="${d}" fill="none" stroke="${css('--bg')}" stroke-width="5" stroke-linejoin="round" pointer-events="none"/><path d="${d}" fill="none" stroke="${MC[k]||'#000'}" stroke-width="2.6" stroke-linejoin="round" pointer-events="none"/>`).join('')+Object.entries(MP).map(([k,d])=>{const m=d.match(/M(-?[\d.]+),(-?[\d.]+)/g).flatMap(s=>{const [x,y]=s.slice(1).split(',').map(Number);return x>=0&&x<=600&&y>=0&&y<=536?[[x,y]]:[]});const p=m[0];return p?`<text x="${p[0]+4}" y="${p[1]-4}" font-size="13" font-weight="700" fill="${MC[k]}" stroke="${css('--bg')}" stroke-width="3" paint-order="stroke" pointer-events="none">M${k}</text>`:''}).join(''):'';
+const metroSvg=()=>M.metro?Object.entries(MP).map(([k,d])=>`<path d="${d}" fill="none" stroke="${css('--bg')}" stroke-width="5" stroke-linejoin="round" pointer-events="none"/><path d="${d}" fill="none" stroke="${MC[k]||'#000'}" stroke-width="2.6" stroke-linejoin="round" pointer-events="none"/>`).join('')+Object.entries(MP).map(([k,d])=>{const m=d.match(/[ML](-?[\d.]+),(-?[\d.]+)/g).flatMap(s=>{const [x,y]=s.slice(1).split(',').map(Number);return x>=0&&x<=600&&y>=0&&y<=536?[[x,y]]:[]});const p=m[0];return p?`<text x="${p[0]+4}" y="${p[1]-4}" font-size="13" font-weight="700" fill="${MC[k]}" stroke="${css('--bg')}" stroke-width="3" paint-order="stroke" pointer-events="none">M${k}</text>`:''}).join(''):'';
 function drawMapControls(){
   const vars=[...new Map(V.map(r=>[r.variabile,r.gruppo])).entries()];
   const grp={};vars.forEach(([v,g])=>(grp[g]=grp[g]||[]).push(v));
