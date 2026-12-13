@@ -248,7 +248,7 @@ function lineChart(svg,pts,opt={}){ // pts: [[month,value,clamped]]
 // ---------- scheda I ----------
 const C=DATA.city, months=C.lavoro_stima[45].map(d=>d[0]); let thr=45;
 const sl=$('#mslider'); sl.max=months.length-1; sl.value=months.length-1;
-function upd1(){const i=+sl.value;$('#mlab').textContent=mlab(months[i]);const get=d=>{const r=C[d][thr].find(x=>x[0]===months[i]);return r?r[1]:0};countTo($('#bigJobs'),get('lavoro_stima'));countTo($('#bigRes'),get('residenti_2011'))}
+function upd1(){const i=+sl.value;$('#mlab').textContent=mlab(months[i]);let miss=false;const get=d=>{const s=C[d][thr];let r=s.find(x=>x[0]===months[i]);if(!r){miss=true;r=s.filter(x=>x[0]<months[i]).pop()||s[0]}return r?r[1]:null};const j=get('lavoro_stima'),rs=get('residenti_2011');if(j!=null)countTo($('#bigJobs'),j);if(rs!=null)countTo($('#bigRes'),rs);if(miss)$('#mlab').textContent+=' (mese non calcolato: ultimo valore disponibile)'}
 sl.oninput=upd1;
 $$('[data-min]').forEach(b=>b.onclick=()=>{thr=+b.dataset.min;toggle('[data-min]',b);upd1()});
 $$('[data-go]').forEach(s=>s.onclick=()=>$(`[data-min="${s.dataset.go}"]`).click());
@@ -310,7 +310,7 @@ function outcomeFrame(o,id,num){
      <h4 style="margin:0 0 6px;font-weight:normal;font-variant:small-caps;font-size:15px;color:var(--navy)">Quali linee hanno pesato</h4>
      <div class="ctrl">Quartiere <select data-nilsel></select> <span style="color:var(--muted);font-size:13px">oppure clicca sulla mappa</span></div>
      <div data-lineres style="font-size:14.5px"></div>
-     <details class="why"><summary>Come si legge (apri)</summary><p>Per ogni linea di bus, tram o metro cambiata tra settembre 2021 e settembre 2026 abbiamo ricalcolato la rete reale del 2026 con <b>solo quella linea</b> rimessa com'era nel 2021 (stesse corse, stesse fermate), lasciando tutto il resto com'è. La percentuale dice quanto cambierebbe l'accessibilità del quartiere: <span class="loss">+3%</span> accanto a una linea tagliata vuol dire che il taglio è costato il 3% lì; <span class="gain">−2%</span> accanto a una linea nuova vuol dire che quella linea ha aggiunto il 2%. Le destinazioni sono quelle del 2026, quindi qui si misura solo la rete. Gli effetti di linee diverse non si sommano esattamente (le linee si sostituiscono a vicenda).</p></details>
+     <details class="why"><summary>Come si legge (apri)</summary><p>Per ogni linea di bus, tram o metro cambiata tra settembre 2021 e settembre 2026 abbiamo ricalcolato la rete reale del 2026 con <b>solo quella linea</b> rimessa com'era nel 2021 (stesse corse, stesse fermate), lasciando tutto il resto com'è. La percentuale dice quanto cambierebbe l'accessibilità del quartiere: <span class="loss">+3%</span> accanto a una linea tagliata vuol dire che il taglio è costato il 3% lì; <span class="gain">−2%</span> accanto a una linea nuova vuol dire che quella linea ha aggiunto il 2%. Le destinazioni sono quelle del 2026, quindi qui si misura solo la rete. Gli effetti di linee diverse non si sommano esattamente (le linee si sostituiscono a vicenda).</p><p>"Tagliata" vuol dire meno corse al giorno, ma un taglio può portare anche orari diversi. Per questo una linea tagliata può comparire tra quelle che hanno <i>aggiunto</i>: il tram 5 nel 2026 ha meno corse ma impiega circa due minuti in meno sul tratto verso Niguarda e l'ospedale, e lì conta di più la velocità.</p></details>
     </div>
    </div>
   </div>
