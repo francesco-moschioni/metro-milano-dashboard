@@ -96,21 +96,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
         <div><div class="big" style="color:var(--orange)" id="bigRes">—</div><small class="sc" style="color:var(--muted)">residenti raggiungibili</small></div>
       </div>
       <button id="play" style="font-family:inherit;margin-top:8px;border:1px solid var(--rule);background:#fff;padding:3px 12px;cursor:pointer">▶ anima 2015 → 2026</button>
-      <div class="cap"><b>Figura 1.</b> Media sugli esagoni pesata per residenti. <i>Note:</i> lavoro = pendolari 2011 per luogo di lavoro, da aggiornare con la stima annuale.</div>
+      <div class="cap"><b>Figura 1.</b> Media sugli esagoni pesata per residenti. <i>Note:</i> posti di lavoro stimati per anno (ISTAT 2011 per sezione × ASIA per settore, fino al 2024).</div>
     </div>
-  </div>
-</section>
-
-<section class="frame" id="a2">
-  <div class="fnum"></div>
-  <h2 class="reveal">Dieci anni di rete</h2>
-  <div class="sub reveal">Cosa raggiunge un residente medio, mese per mese</div>
-  <div class="fig reveal">
-    <div class="ctrl">Soglia <button data-ts="30">30′</button><button data-ts="45" class="on">45′</button><button data-ts="60">60′</button>
-      <span style="margin-left:14px">Destinazione</span><button data-td="lavoro_2011" class="on">posti di lavoro</button><button data-td="residenti_2011">residenti</button></div>
-    <svg id="ts" viewBox="0 0 900 330" width="100%"></svg>
-    <div class="dl"><button id="tsCsv">Scarica dati (CSV)</button><button id="tsJpg">Scarica grafico (JPG)</button></div>
-    <div class="cap"><b>Figura 2.</b> Serie mensile, lunedì tipo. Linee arancio: aperture della M4.</div>
   </div>
 </section>
 
@@ -123,14 +110,29 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
       <div class="ctrl">Soglia <button data-r1="30">30′</button><button data-r1="45" class="on">45′</button><button data-r1="60">60′</button></div>
       <svg id="r1" viewBox="0 0 520 300" width="100%"></svg>
       <div class="dl"><button id="r1Csv">Scarica dati (CSV)</button><button id="r1Jpg">Scarica grafico (JPG)</button></div>
-      <div class="cap"><b>Figura 3.</b> Variazione % dei posti di lavoro raggiungibili. <span style="color:var(--orange)">■</span> effetto M4, <span style="color:var(--navy)">■</span> resto della rete.</div>
+      <div class="cap"><b>Figura 2.</b> Variazione % dei posti di lavoro raggiungibili (stima 2024, gli stessi nelle tre reti: cambia solo la rete). <span style="color:var(--orange)">■</span> effetto M4, <span style="color:var(--navy)">■</span> resto della rete.</div>
     </div>
     <div class="reveal">
-      <p class="theorem"><b>Risultato 1.</b> La M4 aumenta l'accessibilità al lavoro in tutti i quintili, ma nei quartieri più poveri il resto della rete ne toglie di più di quanto la M4 aggiunga.</p>
+      <p class="theorem"><b>Il punto.</b> La M4 aumenta l'accessibilità al lavoro in tutti i quintili, ma nei quartieri più poveri il resto della rete ne toglie di più di quanto la M4 aggiunga.</p>
       <table id="r1t"></table>
     </div>
   </div>
 </section>
+
+<section class="frame" id="a2">
+  <div class="fnum"></div>
+  <h2 class="reveal">Dieci anni di rete</h2>
+  <div class="sub reveal">Cosa raggiunge un residente medio, mese per mese</div>
+  <div class="fig reveal">
+    <div class="ctrl">Soglia <button data-ts="30">30′</button><button data-ts="45" class="on">45′</button><button data-ts="60">60′</button>
+      <span style="margin-left:14px">Destinazione</span><button data-td="lavoro_stima" class="on">posti di lavoro</button><button data-td="residenti_2011">residenti</button></div>
+    <svg id="ts" viewBox="0 0 900 330" width="100%"></svg>
+    <div class="dl"><button id="tsCsv">Scarica dati (CSV)</button><button id="tsJpg">Scarica grafico (JPG)</button></div>
+    <div class="cap"><b>Figura 3.</b> Serie mensile, lunedì tipo (agosto 2018: mercoledì 1, il feed non ha il servizio feriale dal 6). Linee arancio: aperture della M4.</div>
+  </div>
+</section>
+
+
 <!-- mappe lavoro e residenti generate qui -->
 <div id="t1maps"></div>
 
@@ -213,34 +215,34 @@ function lineChart(svg,pts,opt={}){ // pts: [[month,value,clamped]]
 }
 
 // ---------- scheda I ----------
-const S=DATA.series, months=S['lavoro_2011_45'].map(d=>d[0]); let thr=45;
+const C=DATA.city, months=C.lavoro_stima[45].map(d=>d[0]); let thr=45;
 const sl=$('#mslider'); sl.max=months.length-1; sl.value=months.length-1;
-function upd1(){const i=+sl.value;$('#mlab').textContent=mlab(months[i]);const get=d=>{const r=S[`${d}_${thr}`].find(x=>x[0]===months[i]);return r?r[1]:0};countTo($('#bigJobs'),get('lavoro_2011'));countTo($('#bigRes'),get('residenti_2011'))}
+function upd1(){const i=+sl.value;$('#mlab').textContent=mlab(months[i]);const get=d=>{const r=C[d][thr].find(x=>x[0]===months[i]);return r?r[1]:0};countTo($('#bigJobs'),get('lavoro_stima'));countTo($('#bigRes'),get('residenti_2011'))}
 sl.oninput=upd1;
 $$('[data-min]').forEach(b=>b.onclick=()=>{thr=+b.dataset.min;toggle('[data-min]',b);upd1()});
 $$('[data-go]').forEach(s=>s.onclick=()=>$(`[data-min="${s.dataset.go}"]`).click());
 $$('[data-frame]').forEach(s=>s.onclick=()=>document.getElementById(s.dataset.frame).scrollIntoView());
 let timer=null; $('#play').onclick=()=>{if(timer){clearInterval(timer);timer=null;return}sl.value=0;timer=setInterval(()=>{if(+sl.value>=sl.max){clearInterval(timer);timer=null;return}sl.value=+sl.value+1;upd1()},110)};
 upd1();
-$('#absJobs').textContent=fmt(S['lavoro_2011_45'].at(-1)[1]);
-const r45=DATA.r1_city.find(r=>r.minutes===45); $('#absM4').textContent=fmt(r45.m4_pct,2)+'%'; $('#absResto').textContent=fmt(Math.abs(r45.resto_pct),2)+'%';
+$('#absJobs').textContent=fmt(C.lavoro_stima[45].at(-1)[1]);
+const r45=DATA.m4_city.find(r=>r.minutes===45); $('#absM4').textContent=fmt(r45.m4_pct,2)+'%'; $('#absResto').textContent=fmt(Math.abs(r45.resto_pct),2)+'%';
 
-let ts=45,td='lavoro_2011'; const M4=[['202211','M4 Linate–Dateo'],['202307','San Babila'],['202410','tratta completa']];
-function drawTS(){lineChart($('#ts'),S[`${td}_${ts}`].map(x=>[x[0],x[1],0]),{marks:M4,l:74})}
+let ts=45,td='lavoro_stima'; const M4=[['202211','M4 Linate–Dateo'],['202307','San Babila'],['202410','tratta completa']];
+function drawTS(){lineChart($('#ts'),C[td][ts],{marks:M4,l:74})}
 $$('[data-ts]').forEach(b=>b.onclick=()=>{ts=+b.dataset.ts;toggle('[data-ts]',b);drawTS()});
 $$('[data-td]').forEach(b=>b.onclick=()=>{td=b.dataset.td;toggle('[data-td]',b);drawTS()});
-$('#tsCsv').onclick=()=>downloadCSV([['mese','destinazione','minuti','valore'],...[30,45,60].flatMap(mi=>['lavoro_2011','residenti_2011'].flatMap(d=>S[`${d}_${mi}`].map(x=>[x[0],d,mi,x[1]])))],'serie_citta.csv');
-$('#tsJpg').onclick=()=>svgToJpg($('#ts'),`serie_${td}_${ts}min.jpg`,td==='lavoro_2011'?'Posti di lavoro raggiungibili':'Residenti raggiungibili',`Residente medio, entro ${ts} minuti coi mezzi pubblici, 2015–2026`,'orari ATM (AMAT, Mobility Database) e ISTAT');
+$('#tsCsv').onclick=()=>downloadCSV([['mese','destinazione','minuti','valore'],...[30,45,60].flatMap(mi=>['lavoro_stima','residenti_2011'].flatMap(d=>C[d][mi].map(x=>[x[0],d,mi,x[1]])))],'serie_citta.csv');
+$('#tsJpg').onclick=()=>svgToJpg($('#ts'),`serie_${td}_${ts}min.jpg`,td==='lavoro_stima'?'Posti di lavoro raggiungibili':'Residenti raggiungibili',`Residente medio, entro ${ts} minuti coi mezzi pubblici, 2015–2026`,'orari ATM (AMAT, Mobility Database) e ISTAT');
 
 let r1m=45;
-function drawR1(){const q=DATA.r1_quint.filter(r=>r.minutes===r1m),svg=$('#r1'),W=520,H=300,l=110,r=20,t=10,rowH=(H-t-30)/q.length,mx=16,X=v=>l+(W-l-r)*(v+mx)/(2*mx);
+function drawR1(){const q=DATA.m4_quint.filter(r=>r.minutes===r1m),svg=$('#r1'),W=520,H=300,l=110,r=20,t=10,rowH=(H-t-30)/q.length,mx=16,X=v=>l+(W-l-r)*(v+mx)/(2*mx);
   let g=`<line x1="${X(0)}" x2="${X(0)}" y1="${t}" y2="${H-24}" stroke="#1b1b1b"/>`;[-15,-10,-5,0,5,10,15].forEach(v=>g+=`<text x="${X(v)}" y="${H-8}" font-size="11" text-anchor="middle" fill="#6b6b6b">${v}%</text>`);
   q.forEach((r,i)=>{const y=t+i*rowH+6,h=rowH/2-6;g+=`<text x="${l-10}" y="${y+h+3}" font-size="13" text-anchor="end">${r.quintile}</text><rect x="${X(0)}" y="${y}" height="${h}" width="${X(r.m4_pct)-X(0)}" fill="${ORANGE}"/><rect x="${X(r.resto_pct)}" y="${y+h+2}" height="${h}" width="${X(0)-X(r.resto_pct)}" fill="${NAVY}"/>`});
   svg.innerHTML=g;
   $('#r1t').innerHTML='<tr><th>Quintile</th><th class="r">M4</th><th class="r">Resto</th><th class="r">Netto</th></tr>'+q.map(r=>`<tr><td>${r.quintile}</td><td class="r">+${fmt(r.m4_pct,2)}%</td><td class="r">${fmt(r.resto_pct,2)}%</td><td class="r">${fmt(r.m4_pct+r.resto_pct,2)}%</td></tr>`).join('')}
 $$('[data-r1]').forEach(b=>b.onclick=()=>{r1m=+b.dataset.r1;toggle('[data-r1]',b);drawR1()});
-$('#r1Csv').onclick=()=>downloadCSV([['quintile','minuti','m4_pct','resto_pct','residenti'],...DATA.r1_quint.map(r=>[r.quintile,r.minutes,r.m4_pct,r.resto_pct,r.residents])],'risultato1_quintili.csv');
-$('#r1Jpg').onclick=()=>svgToJpg($('#r1'),`risultato1_${r1m}min.jpg`,'La M4 e il resto della rete',`Variazione % dei posti di lavoro raggiungibili in ${r1m}′, dic. 2019 → set. 2026, per quintile di reddito`,'orari ATM, ISTAT e MEF (IRPEF 2023)');
+$('#r1Csv').onclick=()=>downloadCSV([['quintile','minuti','m4_pct','resto_pct','residenti'],...DATA.m4_quint.map(r=>[r.quintile,r.minutes,r.m4_pct,r.resto_pct,r.residents])],'m4_rete_quintili.csv');
+$('#r1Jpg').onclick=()=>svgToJpg($('#r1'),`m4_rete_${r1m}min.jpg`,'La M4 e il resto della rete',`Variazione % dei posti di lavoro raggiungibili in ${r1m}′, dic. 2019 → set. 2026, per quintile di reddito`,'orari ATM, ISTAT (CIS 2011, ASIA) e MEF (IRPEF 2023)');
 
 // ---------- mappe per NIL ----------
 const NILS=DATA.nils; let lo0=99,lo1=0,la0=99,la1=0; NILS.forEach(n=>n[2].forEach(r=>r.forEach(([x,y])=>{lo0=Math.min(lo0,x);lo1=Math.max(lo1,x);la0=Math.min(la0,y);la1=Math.max(la1,y)})));
