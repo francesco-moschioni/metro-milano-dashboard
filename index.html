@@ -62,6 +62,15 @@ td.r,th.r{text-align:right}
 .gl h4{margin:6px 0 2px;font-weight:normal;font-variant:small-caps;font-size:14px}
 .gain{color:#b35f00}.loss{color:var(--navy)}
 tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
+.cf{margin-top:26px;border-top:1px solid var(--rule);padding-top:14px}
+.cf h3{font-weight:normal;font-size:23px;color:var(--navy);margin:0 0 6px}
+details.why{font-size:14.5px;margin:4px 0 12px;background:var(--tint);border-left:3px solid var(--navy);padding:6px 12px}
+details.why summary{cursor:pointer;color:var(--navy);font-variant:small-caps;letter-spacing:.03em}
+details.why p{margin:6px 0}
+.ctrl .lab{display:inline-block;width:118px}
+.ctrl button:disabled{opacity:.4;cursor:default}
+.cfres{font-size:15.5px;margin:10px 0 6px}
+.cfres b{color:var(--navy)}
 @media(max-width:1000px){.grid,.grid2{grid-template-columns:1fr}h1{font-size:36px}}
 </style>
 </head>
@@ -116,6 +125,24 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
       <p class="theorem"><b>Il punto.</b> La M4 aumenta l'accessibilità al lavoro in tutti i quintili, ma nei quartieri più poveri il resto della rete ne toglie di più di quanto la M4 aggiunga.</p>
       <table id="r1t"></table>
     </div>
+  </div>
+</section>
+
+<section class="frame" id="a4"><div class="fnum"></div>
+  <h2 class="reveal">Cosa è cambiato nella rete, 2021 → 2026</h2>
+  <div class="sub reveal">Linea per linea, settembre 2021 contro settembre 2026: corse di un lunedì</div>
+  <div class="grid">
+   <div class="reveal">
+    <table id="chgSum"></table>
+    <div class="box" style="margin-top:14px"><b>Metropolitane.</b> Nasce la M4 (472 corse al giorno). M1 e M3 sono invariate. La M5 è più lenta (da capolinea a capolinea da 23,5 a 27,3 minuti) e un po' meno frequente all'ora di punta (da 40 a 36 passaggi); anche la M2 è più lenta. Sono questi tempi di percorrenza, non le frequenze, a pesare: vedi i pezzi più fini sotto ogni destinazione.</div>
+    <div class="note">Settembre 2021 era l'orario rinforzato del Covid, con circa il 5% di corse di superficie in più del 2019: una parte del calo è la fine del rinforzo. Solo 33 cambiamenti su 163 linee sono documentati nella cronologia pubblica della rete.</div>
+   </div>
+   <div class="fig reveal">
+    <div class="ctrl">Mostra <button data-chg="cut" class="on">linee tagliate</button><button data-chg="new">nuove e potenziate</button><button data-chg="withdrawn">soppresse</button></div>
+    <table id="chgT"></table>
+    <div class="dl"><button id="chgCsv">Scarica il registro delle linee (CSV)</button></div>
+    <div class="cap"><b>Tabella.</b> Corse in un lunedì feriale e passaggi nell'ora di punta (7:30–8:30, fermata più servita). <i>Tagliata</i>: frequenza di punta scesa di almeno il 15%. ● = cambiamento documentato nella cronologia.</div>
+   </div>
   </div>
 </section>
 
@@ -274,8 +301,84 @@ function outcomeFrame(o,id,num){
      <div class="cap">Città, mese per mese. Tratteggio: destinazioni ferme all'ultimo anno disponibile, cambia solo la rete.</div></div>
     <div class="gl" style="margin-top:12px"><div><h4 class="gain">Hanno guadagnato di più</h4><table data-gain></table></div><div><h4 class="loss">Hanno perso di più</h4><table data-loss></table></div></div>
    </div>
+  </div>
+  <div class="cf reveal">
+   <h3>Cosa sarebbe successo se…?</h3>
+   <details class="why"><summary>Che cos'è un controfattuale? (apri)</summary>
+<p>Un controfattuale risponde alla domanda <i>«cosa sarebbe successo se…?»</i>. Partiamo dalla rete reale di lunedì 28 settembre 2026 e cambiamo <b>un pezzo alla volta</b>, lasciando tutto il resto com'è: togliamo la M4, rimettiamo l'orario di settembre 2021 di M1, M2, M3 e M5, rimettiamo le corse 2021 di bus e tram, oppure rimettiamo le destinazioni del 2021 (dove c'erano ospedali, scuole, negozi, posti di lavoro). Per ogni combinazione ricalcoliamo i tempi porta a porta (partenze 7:30–8:30) e contiamo cosa si raggiunge. La differenza rispetto alla realtà è l'effetto di quel pezzo.</p>
+<p><b>Cosa non è.</b> Non è una previsione di comportamento: residenti, prezzi e scelte restano quelli veri, cambiano solo gli orari (o le destinazioni). Non dice se un taglio fosse giusto: dice quanta accessibilità è costato.</p>
+<p><b>Perché è cambiata.</b> Il grafico a destra divide il cambiamento reale tra settembre 2021 e settembre 2026 nei pezzi. I pezzi interagiscono (la M4 vale di più se i bus che portano alle sue fermate ci sono ancora), quindi ogni effetto è la media su tutti gli ordini in cui i pezzi si possono aggiungere (valore di Shapley): così la somma torna esattamente. Il <i>residuo</i> è ciò che i tre pezzi della rete non spiegano: strade, fermate spostate, dettagli d'orario.</p>
+<p><b>Attenzione.</b> Settembre 2021 era l'orario rinforzato del Covid (circa il 5% di corse di superficie in più del 2019): una parte dei «tagli» è la fine del rinforzo. Per questo tra i pezzi più fini c'è anche la rete reale di dicembre 2019.</p></details>
+   <div class="grid2">
+    <div class="fig">
+     <div class="ctrl"><span class="lab">M4</span><button data-cf="m4" data-v="0" class="on">c'è</button><button data-cf="m4" data-v="1">non c'è</button></div>
+     <div class="ctrl"><span class="lab">M1, M2, M3, M5</span><button data-cf="metro" data-v="0" class="on">orari 2026</button><button data-cf="metro" data-v="1">orari 2021</button></div>
+     <div class="ctrl"><span class="lab">Bus e tram</span><button data-cf="sup" data-v="0" class="on">corse 2026</button><button data-cf="sup" data-v="1">corse 2021</button></div>
+     <div class="ctrl"><span class="lab">Destinazioni</span><button data-cf="dest" data-v="2026" class="on">2026</button><button data-cf="dest" data-v="2021">2021</button></div>
+     <p class="cfres"></p>
+     <div class="note" data-cfnote style="display:none"></div>
+     <svg class="cfmap" viewBox="0 0 ${MW} ${MH+44}" width="100%"></svg>
+     <div class="dl"><button data-dl="cfjpg">Scarica mappa (JPG)</button><button data-dl="cfcsv">Scarica scenari (CSV)</button></div>
+    </div>
+    <div>
+     <div class="fig"><svg class="cfdec" viewBox="0 0 560 250" width="100%"></svg>
+      <div class="dl"><button data-dl="decjpg">Scarica grafico (JPG)</button></div>
+      <div class="cap">Perché è cambiata: variazione % della città tra settembre 2021 e settembre 2026, divisa nei pezzi (media pesata per residenti, alla soglia scelta sopra). <span style="color:var(--orange)">■</span> aggiunge, <span style="color:var(--navy)">■</span> toglie.</div></div>
+     <details class="why"><summary>Pezzi più fini (apri)</summary><table data-cffine></table>
+      <p style="font-size:13px">Ogni riga: la rete reale 2026 con un solo cambiamento, destinazioni 2026. Scenari costruiti a ottobre 2026 (tag <i>esperimenti-2026-12</i>).</p></details>
+    </div>
+   </div>
   </div></section>`;
 }
+
+// ---------- controfattuali ----------
+const FINE=[['A26_noM4_rev_m4corr','Senza il progetto M4 (M4 e ridisegno dei bus nel suo corridoio)'],['A26_metro21_M5','M5 con l\'orario 2021 (frequenza e tempi)'],['A26_M5run21','M5: solo i tempi di percorrenza del 2021'],['A26_M5freq21','M5: solo la frequenza del 2021'],['A26_metro21_M2','M2 con l\'orario 2021'],['A26_rev_m4corr','Bus e tram del corridoio M4 come nel 2021'],['A26_rev_other','Bus e tram fuori dal corridoio M4 come nel 2021'],['H19','Rete reale di dicembre 2019 (pre-Covid)'],['A21','Rete reale di settembre 2021']];
+const PIECES=[['m4','M4'],['metro','M1–M3, M5 (orari)'],['sup','Bus e tram']];
+function cfV(o,mi,k,d){const c=DATA.cf_city[o]&&DATA.cf_city[o][mi];return c?c[`${k}|${d}`]:null}
+function decompose(o,mi){ // cambiamento reale A21|2021 -> shap_000|2026, in % del 2021
+  const base=cfV(o,mi,'A21',2021), f=S=>cfV(o,mi,'shap_'+[0,1,2].map(i=>S.includes(i)?0:1).join(''),2021);
+  const W=[2/6,1/6,2/6], sh=[0,1,2].map(i=>{const oth=[0,1,2].filter(j=>j!==i);let v=0;
+    [[],[oth[0]],[oth[1]],oth].forEach(S=>{v+=W[S.length]*(f([...S,i])-f(S))});return v});
+  const dest=cfV(o,mi,'shap_000',2026)-cfV(o,mi,'shap_000',2021), res=f([])-base, tot=cfV(o,mi,'shap_000',2026)-base;
+  const P=x=>x/base*100;
+  return {tot:P(tot),parts:[['M4',P(sh[0])],['M1–M3, M5',P(sh[1])],['Bus e tram',P(sh[2])],['Destinazioni',P(dest)],['Residuo',P(res)]]}}
+function drawDec(svg,d){const W=560,H=250,l=120,r=60,t=12,rows=[['Cambiamento reale',d.tot],...d.parts],rh=(H-t-20)/rows.length;
+  const mx=Math.max(1,...rows.map(x=>Math.abs(x[1])))*1.1, X=v=>l+(W-l-r)*(v+mx)/(2*mx);
+  let g=`<line x1="${X(0)}" x2="${X(0)}" y1="${t-4}" y2="${H-16}" stroke="#999" stroke-width=".7"/>`;
+  rows.forEach(([lab,v],i)=>{const y=t+i*rh+4,h=rh-10,c=i===0?'#555':v>=0?ORANGE:NAVY;
+    g+=`<text x="${l-8}" y="${y+h/2+4}" font-size="13" text-anchor="end"${i===0?' font-weight="bold"':''}>${lab}</text><rect x="${Math.min(X(0),X(v))}" y="${y}" width="${Math.abs(X(v)-X(0))}" height="${h}" fill="${c}"/>
+    <text x="${v>=0?X(v)+5:X(v)-5}" y="${y+h/2+4}" font-size="12.5" text-anchor="${v>=0?'start':'end'}">${v>0?'+':''}${fmt(v,2)}%</text>`;
+    if(i===0)g+=`<line x1="${l-100}" x2="${W-10}" y1="${y+h+5}" y2="${y+h+5}" stroke="#ddd"/>`});
+  svg.innerHTML=g}
+function divMap(svg,v,label){const ok=v.filter(x=>x!=null&&isFinite(x)),s=ok.map(Math.abs).sort((a,b)=>a-b),mx=Math.max(s[Math.floor(s.length*.95)]||0,0.5);
+  const col=x=>x==null||!isFinite(x)?'#eee':x>=0?mix('#ffffff',ORANGE,Math.min(1,x/mx)):mix('#ffffff',NAVY,Math.min(1,-x/mx));
+  let g=NILPATH.map((p,i)=>`<path d="${p}" fill="${col(v[i])}" stroke="#fff" stroke-width=".6" data-i="${i}"/>`).join('');
+  [-1,-.5,0,.5,1].forEach((k,j)=>{g+=`<rect x="${10+j*62}" y="${MH+8}" width="60" height="10" fill="${k>=0?mix('#ffffff',ORANGE,k):mix('#ffffff',NAVY,-k)}" stroke="#ccc" stroke-width=".4"/><text x="${10+j*62+30}" y="${MH+32}" font-size="11" text-anchor="middle" fill="#444">${k>0?'+':''}${fmt(mx*k,1)}%</text>`});
+  g+=`<text x="${MW-8}" y="${MH+18}" font-size="12" text-anchor="end" fill="#444">${label}</text>`; svg.innerHTML=g}
+function setupCF(sec,o,st){
+  const cf={m4:0,metro:0,sup:0,dest:2026}, map=sec.querySelector('.cfmap'), res=sec.querySelector('.cfres');
+  const destVaries=[30,45,60].some(mi=>Math.abs((cfV(o.key,mi,'shap_000',2026)||0)-(cfV(o.key,mi,'shap_000',2021)||0))>1e-6);
+  if(!destVaries)sec.querySelectorAll('[data-cf=dest]').forEach(b=>{b.disabled=true;b.title='Fotografia di oggi: le destinazioni sono le stesse nei due anni'});
+  {const n=sec.querySelector('[data-cfnote]'),t={"posti_letto": "Destinazioni 2021: è il picco Covid dei posti letto (8.681, contro 7.890 nel 2019 e 7.445 nel 2023, ultimo anno pubblicato). Il calo «destinazioni» è soprattutto il rientro da quel picco.", "lavoro_stima": "Destinazioni: posti di lavoro stimati per il 2021 e per il 2024 (ultimo anno ASIA), non osservati."}[o.key];if(t){n.textContent=t;n.style.display='block'}}
+  const key=()=>`shap_${cf.m4}${cf.metro}${cf.sup}`, desc=()=>{const p=[];if(cf.m4)p.push('senza M4');if(cf.metro)p.push('M1–M3 e M5 con l\'orario 2021');if(cf.sup)p.push('bus e tram con le corse 2021');if(cf.dest===2021)p.push('destinazioni del 2021');return p};
+  function draw(){const mi=st.min, real=cfV(o.key,mi,'shap_000',2026), v=cfV(o.key,mi,key(),cf.dest), p=desc();
+    if(real==null){res.textContent='Scenari non disponibili per questa destinazione.';return}
+    res.innerHTML=p.length?`Rete 2026 con <b>${p.join(', ')}</b>: un residente medio raggiungerebbe in ${mi}′ <b>${fmtS(v)}</b> ${o.unit}, contro ${fmtS(real)} nella realtà (<b>${v>=real?'+':''}${fmt((v/real-1)*100,2)}%</b>).`
+      :`Realtà, settembre 2026: un residente medio raggiunge in ${mi}′ <b>${fmtS(real)}</b> ${o.unit}. Cambia un pezzo con i bottoni per vedere cosa sarebbe successo.`;
+    const R=DATA.cf_nil[o.key][mi]['shap_000|2026'], S=DATA.cf_nil[o.key][mi][`${key()}|${cf.dest}`];
+    const dv=R.map((r,i)=>r&&S[i]!=null?(S[i]/r-1)*100:null);
+    divMap(map,dv,p.length?`scenario rispetto alla realtà, ${mi}′`:`nessun cambiamento: scegli uno scenario`);
+    map.querySelectorAll('path').forEach(q=>{const i=+q.dataset.i;q.onmousemove=e=>showTip(e,`<b>${NILS[i][1]}</b><br>realtà: ${fmtS(R[i])}<br>scenario: ${fmtS(S[i])}<br>differenza: ${dv[i]==null?'—':(dv[i]>0?'+':'')+fmt(dv[i],1)+'%'}`);q.onmouseleave=hideTip});
+    drawDec(sec.querySelector('.cfdec'),decompose(o.key,mi));
+    sec.querySelector('[data-cffine]').innerHTML='<tr><th>Scenario</th><th class="r">'+mi+'′</th><th class="r">vs realtà</th></tr>'+FINE.map(([k,l])=>{const x=cfV(o.key,mi,k,k==='A21'?2021:2026);return x==null?'':`<tr><td>${l}${k==='A21'?' (con destinazioni 2021)':''}</td><td class="r">${fmtS(x)}</td><td class="r">${x>=real?'+':''}${fmt((x/real-1)*100,2)}%</td></tr>`}).join('')}
+  sec.querySelectorAll('button[data-cf]').forEach(b=>b.onclick=()=>{const k=b.dataset.cf;cf[k]=k==='dest'?+b.dataset.v:+b.dataset.v;sec.querySelectorAll(`button[data-cf=${k}]`).forEach(x=>x.classList.toggle('on',x===b));draw()});
+  sec.querySelector('[data-dl=cfjpg]').onclick=()=>svgToJpg(map,`controfattuale_${o.key}_${key()}_dest${cf.dest}_${st.min}min.jpg`,`${o.label}: rete 2026 ${desc().join(', ')||'(realtà)'}`,`Differenza % rispetto alla realtà di settembre 2026, ${o.unit} raggiungibili in ${st.min} minuti, media del NIL`,'orari ATM (scenari Tortuga) e '+o.source);
+  sec.querySelector('[data-dl=decjpg]').onclick=()=>svgToJpg(sec.querySelector('.cfdec'),`perche_cambiata_${o.key}_${st.min}min.jpg`,`${o.label}: perché è cambiata, 2021 → 2026`,`Variazione % per residente medio, ${st.min} minuti; valori di Shapley tra i pezzi della rete`,'orari ATM (scenari Tortuga) e '+o.source);
+  sec.querySelector('[data-dl=cfcsv]').onclick=()=>{const rows=[['scenario','m4_assente','metro_orari_2021','superficie_2021','destinazioni','minuti','livello','nil_id','nil','valore']];
+    [30,45,60].forEach(mi=>{Object.entries(DATA.cf_city[o.key][mi]).forEach(([k,v])=>{const [r,d]=k.split('|'),b=r.startsWith('shap_')?r.slice(5).split(''):['','',''];rows.push([r,b[0],b[1],b[2],d,mi,'città','','',v])});
+      Object.entries(DATA.cf_nil[o.key][mi]).forEach(([k,arr])=>{const [r,d]=k.split('|'),b=r.startsWith('shap_')?r.slice(5).split(''):['','',''];arr.forEach((v,i)=>rows.push([r,b[0],b[1],b[2],d,mi,'NIL',NILS[i][0],NILS[i][1],v]))})});
+    downloadCSV(rows,`controfattuali_${o.key}.csv`)};
+  return draw}
 function setupOutcome(sec){
   const o=OUT[sec.dataset.out], st={min:45,mode:'chg'};
   const nonCl=YEARS.filter(y=>o.clamped[y]===0); st.ya=nonCl.length?nonCl[0]:YEARS[0]; st.yb=nonCl.length?nonCl.at(-1):YEARS.at(-1);
@@ -283,7 +386,7 @@ function setupOutcome(sec){
   const sa=sec.querySelector('[data-k=ya]'),sb=sec.querySelector('[data-k=yb]');
   [sa,sb].forEach(s=>s.innerHTML=YEARS.map(y=>`<option value="${y}">${y}${o.clamped[y]?' *':''}</option>`).join(''));
   sa.value=st.ya; sb.value=st.yb;
-  const map=sec.querySelector('.map');
+  const map=sec.querySelector('.map'); let drawCF=()=>{};
   function values(){const N=DATA.nil[o.key][st.min], A=N[st.ya], B=N[st.yb];
     return st.mode==='lvl'?B:B.map((b,i)=>A[i]?(b/A[i]-1)*100:null)}
   function draw(){
@@ -305,11 +408,13 @@ function setupOutcome(sec){
     sec.querySelector('[data-gain]').innerHTML=rows(ch.slice(0,6)); sec.querySelector('[data-loss]').innerHTML=rows(ch.slice(-6).reverse());
     const notes=[]; if(o.level==='D'||Object.values(o.clamped).every(x=>x))notes.push("Fotografia di oggi: le destinazioni sono le stesse in tutti gli anni, quindi la variazione misura solo i cambiamenti della rete.");
     [st.ya,st.yb].forEach(y=>{if(o.clamped[y]&&!(Object.values(o.clamped).every(x=>x)))notes.push(`Anno ${y} (*): destinazioni ferme all'anno disponibile più vicino.`)});
-    if(o.level==='C')notes.push('Stima: posti di lavoro del 2011, da sostituire con la serie annuale (ISTAT CIS 2011 × ASIA).');
+    if(o.level==='C')notes.push('Stima: posti di lavoro ISTAT 2011 per sezione, aggiornati ogni anno con ASIA per settore (fino al 2024).');
     const nn=sec.querySelector('[data-note]'); nn.style.display=notes.length?'block':'none'; nn.innerHTML=notes.join('<br>');
     lineChart(sec.querySelector('.series'),DATA.city[o.key][st.min],{l:74});
+    drawCF();
   }
   sec.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{st[b.dataset.k]=b.dataset.k==='min'?+b.dataset.v:b.dataset.v;sec.querySelectorAll(`button[data-k=${b.dataset.k}]`).forEach(x=>x.classList.toggle('on',x===b));draw()});
+  drawCF=setupCF(sec,o,st);
   sa.onchange=()=>{st.ya=+sa.value;draw()}; sb.onchange=()=>{st.yb=+sb.value;draw()};
   sec.querySelector('[data-dl=jpg]').onclick=()=>svgToJpg(map,`mappa_${o.key}_${st.mode}_${st.ya}-${st.yb}_${st.min}min.jpg`,`${o.label}: ${st.mode==='lvl'?'quanti se ne raggiungono, '+st.yb:'variazione '+st.ya+'–'+st.yb}`,`${o.unit[0].toUpperCase()+o.unit.slice(1)} raggiungibili in ${st.min} minuti coi mezzi pubblici, media del NIL`,o.source);
   sec.querySelector('[data-dl=csv]').onclick=()=>{const rows=[['nil_id','nil','minuti','anno','valore','destinazioni_anno_mancante']];[30,45,60].forEach(mi=>YEARS.forEach(y=>NILS.forEach((n,i)=>rows.push([n[0],n[1],mi,y,DATA.nil[o.key][mi][y][i],o.clamped[y]]))));downloadCSV(rows,`${o.key}_per_nil.csv`)};
@@ -317,6 +422,19 @@ function setupOutcome(sec){
   sec.querySelector('[data-dl=sjpg]').onclick=()=>svgToJpg(sec.querySelector('.series'),`serie_${o.key}_${st.min}min.jpg`,`${o.label} raggiungibili`,`Residente medio, entro ${st.min} minuti coi mezzi pubblici`,o.source);
   draw();
 }
+
+
+// ---------- cosa è cambiato nella rete ----------
+(function(){const L=DATA.linee.filter(r=>r[0]!=='metro'),sum=(a,i)=>a.reduce((s,r)=>s+(+r[i]||0),0),c=t=>L.filter(r=>r[6]===t);
+  const a=sum(L,2),b=sum(L,3);
+  $('#chgSum').innerHTML=`<tr><th>Bus e tram</th><th class="r">2021</th><th class="r">2026</th><th class="r">var.</th></tr>
+   <tr><td>Corse in un lunedì</td><td class="r">${fmt(a)}</td><td class="r">${fmt(b)}</td><td class="r">${fmt((b/a-1)*100,1)}%</td></tr>
+   ${[['cut','Linee tagliate'],['withdrawn','Linee soppresse'],['new','Linee nuove'],['increase','Linee potenziate'],['stable','Linee stabili']].map(([k,l])=>{const x=c(k);return `<tr><td>${l} (${x.length})</td><td class="r">${fmt(sum(x,2))}</td><td class="r">${fmt(sum(x,3))}</td><td class="r">${sum(x,2)?fmt((sum(x,3)/sum(x,2)-1)*100,1)+'%':'nuove'}</td></tr>`}).join('')}`;
+  function tab(k){const x=(k==='new'?L.filter(r=>r[6]==='new'||r[6]==='increase'):c(k)).sort((p,q)=>k==='cut'||k==='withdrawn'?(p[3]-p[2])-(q[3]-q[2]):(q[3]-q[2])-(p[3]-p[2])).slice(0,14);
+    $('#chgT').innerHTML='<tr><th>Linea</th><th class="r">corse 2021</th><th class="r">corse 2026</th><th class="r">punta 2021</th><th class="r">punta 2026</th></tr>'+x.map(r=>`<tr><td>${r[0]==='tram'?'Tram':'Bus'} ${r[1]} ${r[7]?'<span title="documentato" style="color:var(--orange)">●</span>':''}</td><td class="r">${fmt(r[2])}</td><td class="r">${fmt(r[3])}</td><td class="r">${fmt(r[4])}</td><td class="r">${fmt(r[5])}</td></tr>`).join('')}
+  $$('[data-chg]').forEach(bt=>bt.onclick=()=>{toggle('[data-chg]',bt);tab(bt.dataset.chg)}); tab('cut');
+  $('#chgCsv').onclick=()=>downloadCSV([['modo','linea','corse_giorno_2021','corse_giorno_2026','freq_punta_2021','freq_punta_2026','cambio','documentato'],...DATA.linee],'registro_linee_2021_2026.csv');
+})();
 
 // costruzione frame
 const t1=DATA.outcomes.filter(o=>o.tab===1), t2=DATA.outcomes.filter(o=>o.tab===2);
@@ -334,9 +452,9 @@ function frames(){return $$(`#${cur} section.frame`)}
 function buildNav(){const fs=frames();$('#nav').innerHTML=fs.map(f=>`<a href="#${f.id}" data-f="${f.id}" title="${(f.querySelector('h1,h2')||{}).textContent||''}"></a>`).join('');fs.forEach((f,i)=>f.querySelector('.fnum').textContent=`${i+1} / ${fs.length}`)}
 $$('.tabs button').forEach(b=>b.onclick=()=>{cur=b.dataset.tab;toggle('.tabs button',b);$$('.tab').forEach(t=>t.classList.toggle('on',t.id===cur));buildNav();window.scrollTo(0,0)});
 const drawn={};
-const obs=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const f=e.target,fs=frames(),i=fs.indexOf(f)+1;f.classList.add('seen');
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||e.intersectionRect.height<Math.min(window.innerHeight,e.boundingClientRect.height)*.35)return;const f=e.target,fs=frames(),i=fs.indexOf(f)+1;f.classList.add('seen');
   $('#fc').textContent=$('#fpage').textContent=`${i} / ${fs.length}`;$$('nav [data-f]').forEach(a=>a.classList.toggle('on',a.dataset.f===f.id));
-  if(!drawn[f.id]){drawn[f.id]=1;if(f.id==='a2')drawTS();if(f.id==='a3')drawR1()}}),{threshold:.35});
+  if(!drawn[f.id]){drawn[f.id]=1;if(f.id==='a2')drawTS();if(f.id==='a3')drawR1()}}),{threshold:[0,.05,.1,.15,.2,.25,.3,.35,.5,.75,1]});
 $$('section.frame').forEach(f=>obs.observe(f));
 buildNav();
 </script>
