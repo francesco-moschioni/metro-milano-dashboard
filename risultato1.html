@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Risultato 1 · Metro Milano</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="site.css">
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:1rem}
+.rows{display:grid;gap:.35rem}
+.row{display:grid;grid-template-columns:minmax(0,8.5rem) 1fr 4.8rem;gap:.6rem;align-items:center;font-size:.9rem}
+.row .bar{height:16px;background:var(--line);position:relative}.row .bar i{display:block;height:100%;position:absolute;top:0}
+.row b{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.big{font-family:var(--display);font-size:1.3rem;font-weight:700;max-width:60ch;text-wrap:balance}
+.qa{display:grid;grid-template-columns:8rem 1fr;gap:.5rem 1rem;font-size:.95rem;margin:0}
+.qa dt{font-family:var(--display);font-weight:700;color:var(--accent)}.qa dd{margin:0;max-width:68ch}
+td.num,th.num{text-align:right}
+.refs{margin:0;padding-left:1.2rem;display:grid;gap:.45rem;font-size:.92rem;max-width:72ch}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;text-align:center}
+.flow div{background:var(--surface);border:1px solid var(--line);padding:.7rem .4rem}
+.flow b{display:block;font-family:var(--display);font-size:clamp(1.1rem,3.5vw,1.6rem);font-variant-numeric:tabular-nums}
+.flow span{font-size:.82rem;color:var(--muted)}
+@media(max-width:600px){.qa{grid-template-columns:1fr}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:minmax(0,6rem) 1fr 4.2rem}}
+</style></head><body>
+<div class="wrap">
+<nav class="sitenav"><a href="index.html">1 · Panoramica</a><a href="inventario.html">2 · Fonti disponibili</a><a href="ricerca.html">3 · Sketch di ricerca</a><a href="approfondimenti.html">4 · Approfondimenti</a><a href="risultato1.html" aria-current="page">5 · Risultato 1</a></nav>
+<header>
+  <h1>La M4 restituisce quello che i tagli hanno tolto, ma a residenti diversi</h1>
+  <p class="lede" id="lede">Tra dicembre 2019 e settembre 2026 il resto della rete ha tolto al residente medio circa il 6,5% dei posti di lavoro raggiungibili in 45 minuti; la M4 ne ha aggiunti circa il 7%. In media la città è in pari. Ma circa mezzo milione di residenti ha avuto solo i tagli, e sono più lontani dal centro e più poveri.</p>
+</header>
+
+<section>
+  <div class="flow" id="flow"></div>
+  <p class="note">Posti di lavoro raggiungibili con i mezzi in 45′, media pesata per residenti, lunedì, partenza 7:30–8:30, mediana della finestra. Posti di lavoro e residenti: censimento 2011, fermi nei tre scenari.</p>
+</section>
+
+<section>
+  <h2><span class="n">1</span>Come è costruito</h2>
+  <dl class="qa">
+    <dt>Tre reti</dt><dd>Orari GTFS del 16 dicembre 2019 (AMAT), del 28 settembre 2026 (ATM), e la stessa rete 2026 senza M4. Effetto M4 = 2026 − 2026 senza M4. Effetto del resto della rete = 2026 senza M4 − 2019: tagli e redesign di bus e tram, orari M1–M3, M5.</dd>
+    <dt>Variante "progetto M4"</dt><dd>Toglie anche il ridisegno dei bus attorno alla M4 (le linee del corridoio tornano al 2021): <span id="proj"></span>. Il messaggio non cambia.</dd>
+    <dt>Ordine</dt><dd>La scomposizione toglie la M4 dalla rete 2026. L'altro ordine (aggiungere la M4 alla rete 2019) è nella sezione 2b: la media dei due (Shapley) dà quasi lo stesso risultato.</dd>
+  </dl>
+</section>
+
+<section>
+  <h2><span class="n">2</span>Regge a giorni, orari, percentili e soglie</h2>
+  <div class="two">
+    <div class="viz"><h3>Le 12 varianti a 45′</h3><div class="rows" id="var"></div><p class="note">5 giorni feriali, 4 fasce orarie (7:30, 12:00, 17:30, 21:00), 3 percentili della finestra di partenza (25°, 50°, 75°).</p></div>
+    <div class="viz"><h3>Al variare della soglia</h3><div class="chart" id="soglie"></div><div class="legend"><span><i style="background:var(--pos);height:3px;vertical-align:4px"></i>M4</span><span><i style="background:var(--neg);height:3px;vertical-align:4px"></i>resto della rete</span><span><i style="background:var(--fg);height:3px;vertical-align:4px"></i>netto</span></div><p class="note">Con soglie corte entrambi gli effetti sono più grandi; da 55′ in su il netto è zero. Con un decadimento esponenziale (dimezzamento a 20′ o 30′) il netto resta positivo e piccolo.</p></div>
+  </div>
+  <p class="note" id="rangeTxt"></p>
+</section>
+
+<section>
+  <h2><span class="n">2b</span>L'ordine non conta, e i tagli valgono quanto una linea metro</h2>
+  <p class="big" id="shBig"></p>
+  <div class="viz"><div class="scroll"><table><thead><tr><th>Soglia</th><th class="num">M4 tolta dal 2026</th><th class="num">M4 aggiunta al 2019</th><th class="num">M4 (Shapley)</th><th class="num">Resto della rete (Shapley)</th><th class="num">M5 nel 2015</th></tr></thead><tbody id="shT"></tbody></table></div>
+  <p class="note">Quarta rete costruita sulla workstation: orari del 16/12/2019 con le corse M4 del 28/09/2026 trapiantate (stesse fermate e tempi). Shapley = media dei due ordini. M5: rete di novembre 2015 con e senza M5, stessa procedura, effetto rispetto alla rete senza M5.</p></div>
+  <p class="note" id="shTxt"></p>
+</section>
+
+<section>
+  <h2><span class="n">2c</span>Controlli esterni</h2>
+  <div class="viz"><h3>Con posti di lavoro più recenti del 2011 (45′)</h3><div class="scroll"><table><thead><tr><th>Peso del lavoro</th><th class="num">M4</th><th class="num">Resto della rete</th><th class="num">Netto</th></tr></thead><tbody><tr><td>Addetti 2011 (base)</td><td class="num">+7,0%</td><td class="num">−6,5%</td><td class="num">+0,5%</td></tr><tr><td>2011 riscalati sugli arrivi OD 2016</td><td class="num">+6,8%</td><td class="num">−6,8%</td><td class="num">−0,0%</td></tr><tr><td>2011 × crescita relativa OSM uffici+negozi</td><td class="num">+8,0%</td><td class="num">−7,0%</td><td class="num">+0,9%</td></tr><tr><td>2011 × crescita volume GHSL</td><td class="num">+7,0%</td><td class="num">−6,5%</td><td class="num">+0,5%</td></tr><tr><td>Luoghi Foursquare aperti</td><td class="num">+7,5%</td><td class="num">−6,4%</td><td class="num">+1,1%</td></tr></tbody></table></div>
+  <p class="note">Il risultato regge con ogni peso; il netto oscilla tra 0 e +1%, quindi va detto "circa zero". Il quintile più povero perde sempre di più (netto tra −8,5% e −9,5%).</p></div>
+  <div class="viz"><h3>Con residenti più recenti del 2011 (peso di popolazione)</h3><div class="scroll"><table><thead><tr><th>Peso dei residenti</th><th class="num">M4 30′</th><th class="num">M4 45′</th><th class="num">Resto 45′</th><th class="num">Netto 45′</th><th class="num">Netto 60′</th><th class="num">Quintile più povero 45′ (M4 / resto)</th></tr></thead><tbody><tr><td>Censimento 2011 per esagono (base)</td><td class="num">+12,4%</td><td class="num">+7,0%</td><td class="num">−6,5%</td><td class="num">+0,5%</td><td class="num">−0,0%</td><td class="num">+3,0% / −12,2%</td></tr><tr><td>2011 riscalati sui residenti ISTAT 2021 per NIL</td><td class="num">+12,2%</td><td class="num">+7,0%</td><td class="num">−6,5%</td><td class="num">+0,5%</td><td class="num">−0,0%</td><td class="num">+3,0% / −12,3%</td></tr><tr><td>2011 riscalati sui residenti ISTAT 2023 per NIL</td><td class="num">+12,3%</td><td class="num">+7,0%</td><td class="num">−6,5%</td><td class="num">+0,5%</td><td class="num">−0,0%</td><td class="num">+3,0% / −12,2%</td></tr></tbody></table></div>
+  <p class="note">Dentro ogni quartiere (NIL) la popolazione degli esagoni è riscalata perché il totale sia uguale ai residenti del censimento permanente 2021 o 2023 (1,35 e 1,37 milioni); la distribuzione tra esagoni dello stesso quartiere resta quella del 2011. Le variazioni sono sotto 0,2 punti: lo spostamento di residenti tra quartieri dal 2011 non cambia il risultato. Calcolo: <code>risultato1/pesi_pop_nil.py</code>.</p></div>
+  <dl class="qa">
+    <dt>Tagli veri</dt><dd>Nei nostri orari 2019→2026 le corse feriali dei bus calano del 7,4% e quelle dei tram del 10,9%. La Carta della Mobilità ATM riporta −11,6% di corse di superficie effettuate tra 2020 e 2024, contro −11,3% nei nostri orari 2021→2024. In più la quota di corse programmate effettivamente svolte scende dal 98,5% al 95,7% per i bus (carenza di autisti): l'effetto dei tagli è probabilmente un po' sottostimato.</dd>
+    <dt>M4 sottostimata</dt><dd>Il GTFS di settembre 2026 ha 472 corse M4 al giorno contro 832 in quello di settembre 2025. Sulla rete 2025, con la M4 a frequenza piena, la M4 vale +7,8% invece di +7,0%: l'effetto M4 della pagina è un limite inferiore.</dd>
+    <dt>Variante servizio reale</dt><dd>Togliendo dagli orari 2026 le corse non svolte (bus 95,7%, tram 98,1%; 3 estrazioni casuali) e usando la M4 con le corse 2025, a 45′ la M4 vale +7,9% e il resto della rete −6,8%: netto +1,1%. Il quintile più povero resta quello che guadagna meno dalla M4 (+3,7%) e perde di più dal resto (−12,8%).</dd>
+    <dt>Commercio</dt><dd>Un event study su OpenStreetMap 2014–2026 (21 stazioni M4 contro 64 stazioni M1–M3) non trova un aumento di negozi e locali dopo le aperture: +0,05 log (errore standard 0,10). Esito debole, quasi nullo.</dd>
+  </dl>
+  <p class="note">Rapporti completi: <code>docs/spesa/E1_osm_m4_eventstudy.md</code>, <code>E2_pesi_lavoro_recenti.md</code>, <code>E3_tagli_gtfs_vs_servizio_reale.md</code>.</p>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Dove: esiti robusti per esagono</h2>
+  <div class="viz">
+    <div class="mapbox"><svg id="map" role="img" aria-label="Mappa degli esagoni per esito"></svg><div class="tip" id="tip" hidden></div></div>
+    <div class="legend" id="leg"></div>
+    <p class="note">Un esagono ha "solo tagli" se in almeno 9 delle 12 varianti il resto della rete gli toglie più del 3% e la M4 non gli dà più del 3%; "M4 compensa" se valgono entrambe le cose; "incerto" se le varianti non concordano. Passa sopra un esagono per i valori e l'intervallo tra le varianti.</p>
+  </div>
+  <div class="viz"><h3>Residenti per esito</h3><div class="rows" id="classi"></div></div>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Chi: più lontani dal centro e più poveri hanno solo i tagli</h2>
+  <div class="two">
+    <div class="viz"><h3>Per reddito medio del CAP (quintili di residenti)</h3><div class="rows" id="qred"></div></div>
+    <div class="viz"><h3>Per distanza dal Duomo (km)</h3><div class="rows" id="fasce"></div></div>
+  </div>
+  <div class="legend"><span><i style="background:var(--pos)"></i>M4</span><span><i style="background:var(--neg)"></i>resto della rete</span></div>
+  <div class="viz"><h3>Profilo medio dei residenti, per esito</h3><div class="scroll"><table><thead><tr><th>Esito</th><th class="num">Reddito medio CAP (€)</th><th class="num">Laureati (%)</th><th class="num">Stranieri (%)</th><th class="num">Distanza dal Duomo (km)</th></tr></thead><tbody id="prof"></tbody></table></div>
+  <p class="note">Reddito: IRPEF 2023 per CAP, reddito complessivo per contribuente, riportato agli esagoni per area. Laureati e stranieri: censimento 2011 per sezione.</p></div>
+  <div class="viz"><h3>Disuguaglianza dell'accesso tra residenti</h3><div class="scroll"><table><thead><tr><th>Rete</th><th class="num">Gini</th><th class="num">Palma (10% più ricchi / 40% più poveri)</th><th class="num">Residenti sotto la soglia minima</th></tr></thead><tbody id="dis"></tbody></table></div>
+  <p class="note" id="sogliaTxt"></p></div>
+  <p class="note">Il quintile più povero perde con i tagli il triplo del più ricco e guadagna dalla M4 meno di tutti; il secondo e quarto quintile guadagnano di più perché la M4 attraversa quartieri di reddito intermedio. Senza M4 la disuguaglianza sarebbe salita su tutti e tre gli indici; con la M4 il Gini torna al 2019, la Palma e la quota sotto soglia restano un po' peggiori.</p>
+</section>
+
+<section>
+  <h2><span class="n">5</span>Rispetto alla letteratura</h2>
+  <ul class="refs">
+    <li><b>Il precedente più vicino.</b> Pereira, Banister, Schwanen e Wessel (2019, <i>Journal of Transport and Land Use</i> 12(1)): a Rio i tagli successivi hanno annullato i guadagni di accessibilità di BRT e metro, e i più poveri hanno perso di più. Milano 2019–2026 è lo stesso schema, con un nuovo grande investimento.</li>
+    <li><b>Equità.</b> Pereira, Schwanen e Banister (2017, <i>Transport Reviews</i>) per i criteri di giustizia distributiva; Martens (2017, <i>Transport Justice</i>) per la soglia minima di accessibilità usata sopra; Guzman e Oviedo (2018, <i>Transport Policy</i>) per la Palma applicata all'accessibilità.</li>
+    <li><b>Robustezza.</b> Boisjoly ed El-Geneidy (2016, <i>Journal of Transport Geography</i>) e Conway, Byrd e van Eggermond (2018, <i>JTLU</i>) su variabilità nell'arco della giornata e percentili della finestra di partenza; Pereira (2019, <i>Journal of Transport Geography</i>) sulla dipendenza delle conclusioni dalla soglia.</li>
+    <li><b>Milano.</b> Il rapporto TRASPOL del Politecnico (2024) sul trasporto di superficie 2016–2024 trova un calo strutturale delle corse: è il riscontro indipendente dei tagli che misuriamo dagli orari.</li>
+    <li><b>Effetti economici.</b> Gibbons e Machin (2005), Tsivanidis (TransMilenio), Severen (2023, Los Angeles), Heblich, Redding e Sturm (2020): la variazione di accesso per esagono è il "market access" da usare come trattamento in un secondo lavoro.</li>
+  </ul>
+  <p class="note">Riferimenti raccolti in <code>docs/spesa/D2_letteratura_risultato1.md</code>; quelli segnati [M] lì vanno ricontrollati prima di citarli.</p>
+</section>
+
+<section class="viz">
+  <h2><span class="n">6</span>Limiti e prossimi passi</h2>
+  <dl class="qa">
+    <dt>Orari, non corse</dt><dd>Corretto in 2c con la variante servizio reale; mancano le corse effettive per linea (da chiedere ad ATM).</dd>
+    <dt>Lavoro</dt><dd>Controllato con pesi recenti (sezione 2c); manca la concorrenza tra lavoratori (Shen).</dd>
+        <dt>Scala</dt><dd>Ripetere con esagoni più grandi (H3 res 8) e per NIL.</dd>
+  </dl>
+</section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/h3-js@4.1.0/dist/h3-js.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(v,d=0)=>Number(v).toLocaleString('it-IT',{maximumFractionDigits:d,minimumFractionDigits:d});
+const pc=(v,d=1)=>(v>=0?'+':'−')+nf(Math.abs(v),d)+'%';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const NS='http://www.w3.org/2000/svg';
+function svgIn(id,W,H){const b=$(id);b.innerHTML='';const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',`0 0 ${W} ${H}`);b.appendChild(s);return s}
+function add(s,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;s.appendChild(e);return e}
+function bars(id,rows,unit,signed){const mx=Math.max(...rows.map(r=>Math.abs(r[1])))||1;
+  $(id).innerHTML=rows.map(([l,v,c])=>`<div class="row"><span>${esc(l)}</span><div class="bar">${signed?`<i style="left:${v<0?50-Math.abs(v)/mx*50:50}%;width:${Math.abs(v)/mx*50}%;background:${c}"></i><i style="left:50%;width:1px;background:var(--muted)"></i>`:`<i style="width:${Math.abs(v)/mx*100}%;background:${c}"></i>`}</div><b>${unit(v)}</b></div>`).join('')}
+const CL={'solo tagli':'#c84a3a','M4 compensa i tagli':'#e8701a','solo M4':'#2c7a4b','nessuno dei due':'#cfc6bd','incerto':'#8a8079'};
+function shap(){const c=SH.citta,m5=SH.m5,r45=c.find(r=>r.t===45),p45=m5.find(r=>r.t===45);
+  $('#shBig').textContent=`Mediando i due ordini la M4 vale ${pc(r45.m4_shapley)} e il resto della rete ${pc(r45.resto_shapley)}. La M5, quando era completa nel 2015, valeva ${pc(p45.m5)}: i tagli 2019–2026 hanno tolto circa quanto vale una linea metropolitana.`;
+  $('#shT').innerHTML=c.map(r=>{const m=m5.find(x=>x.t===r.t);return `<tr><td>${r.t}′</td><td class="num">${pc(r.m4_2026)}</td><td class="num">${pc(r.m4_2019)}</td><td class="num"><b>${pc(r.m4_shapley)}</b></td><td class="num"><b>${pc(r.resto_shapley)}</b></td><td class="num">${pc(m.m5)}</td></tr>`}).join('');
+  $('#shTxt').textContent=`La M4 vale circa un punto in più sulla rete 2026 che su quella 2019: dove i bus sono stati tagliati la metro diventa più importante. Per esagono le due versioni dell'effetto M4 sono quasi identiche (correlazione ${nf(SH.hex_corr_m4,2)}). Con Shapley i residenti con solo i tagli sono ${nf(SH.classi_shapley['solo tagli']/1000)}k; il quintile di reddito più basso perde ${pc(SH.q_reddito_shapley[0][2])} e guadagna ${pc(SH.q_reddito_shapley[0][1])}.`}
+let SH;
+let J,H;
+function draw(){const P=css('--pos'),N=css('--neg'),m=J.main;
+  $('#flow').innerHTML=`<div><span>2019</span><b>${nf(m.H19)}</b></div><div><span>resto della rete</span><b style="color:var(--neg)">${pc(m.resto)}</b></div><div><span>M4</span><b style="color:var(--pos)">${pc(m.m4)}</b></div><div><span>2026</span><b>${nf(m.A26)}</b></div>`;
+  $('#proj').textContent=`M4 ${pc(J.progettoM4.m4)}, resto ${pc(J.progettoM4.resto)}, netto ${pc(J.progettoM4.tot)}`;
+  const lab=v=>v.replace('giorno_','').replace(/^(\d{4})(\d\d)(\d\d)$/,'$3/$2').replace('fascia_','ore ').replace(/ore (\d\d)(\d\d)/,'ore $1:$2').replace('pct_p','percentile ');
+  bars('#var',J.var45.flatMap(r=>[[lab(r.variante)+' · M4',r.m4,P],[lab(r.variante)+' · resto',r.resto,N]]),v=>pc(v),true);
+  const v=J.var45;$('#rangeTxt').textContent=`Nelle 12 varianti l'effetto M4 va da ${pc(Math.min(...v.map(r=>r.m4)))} a ${pc(Math.max(...v.map(r=>r.m4)))}, quello del resto della rete da ${pc(Math.min(...v.map(r=>r.resto)))} a ${pc(Math.max(...v.map(r=>r.resto)))}; il netto da ${pc(Math.min(...v.map(r=>r.tot)))} a ${pc(Math.max(...v.map(r=>r.tot)))}.`;
+  // soglie
+  const S=J.soglie.filter(r=>r.misura.startsWith('cum')).map(r=>({t:+r.misura.slice(3),...r}));
+  const W=560,Hh=260,mg={l:40,r:16,t:10,b:30},s=svgIn('#soglie',W,Hh);const lo=-12,hi=14;
+  const X=t=>mg.l+(t-30)/30*(W-mg.l-mg.r),Y=v=>mg.t+(1-(v-lo)/(hi-lo))*(Hh-mg.t-mg.b);
+  for(let v=-12;v<=12;v+=4){add(s,'line',{x1:mg.l,x2:W-mg.r,y1:Y(v),y2:Y(v),stroke:v===0?css('--muted'):css('--line')});add(s,'text',{x:mg.l-5,y:Y(v)+4,'text-anchor':'end'},(v>0?'+':'')+v+'%')}
+  S.forEach(r=>add(s,'text',{x:X(r.t),y:Hh-8,'text-anchor':'middle'},r.t+'′'));
+  [['m4',P],['resto',N],['tot',css('--fg')]].forEach(([k,c])=>{add(s,'path',{d:'M'+S.map(r=>X(r.t).toFixed(1)+','+Y(r[k]).toFixed(1)).join('L'),fill:'none',stroke:c,'stroke-width':2.5});S.forEach(r=>add(s,'circle',{cx:X(r.t),cy:Y(r[k]),r:3.5,fill:c}))});
+  // classi
+  const ord=['solo tagli','M4 compensa i tagli','solo M4','nessuno dei due','incerto'];
+  bars('#classi',ord.map(k=>[k,J.classi[k]||0,CL[k]]),v=>nf(v/1000)+'k');
+  bars('#qred',J.q_reddito.flatMap(([q,a,b])=>[[q+' · M4',a,P],[q+' · resto',b,N]]),v=>pc(v),true);
+  bars('#fasce',J.fasce.flatMap(([q,a,b])=>[[q+' km · M4',a,P],[q+' km · resto',b,N]]),v=>pc(v),true);
+  $('#prof').innerHTML=ord.filter(k=>J.profilo[k]).map(k=>{const p=J.profilo[k];return `<tr><td><i style="display:inline-block;width:10px;height:10px;background:${CL[k]};margin-right:.4rem"></i>${esc(k)}</td><td class="num">${nf(p.reddito)}</td><td class="num">${nf(p.laureati,1)}</td><td class="num">${nf(p.stranieri,1)}</td><td class="num">${nf(p.dist,1)}</td></tr>`}).join('');
+  const nm={H19:'2019',noM4:'2026 senza M4',A26:'2026'};
+  $('#dis').innerHTML=Object.entries(J.diseg).map(([k,d])=>`<tr><td>${nm[k]}</td><td class="num">${nf(d.gini,3)}</td><td class="num">${nf(d.palma_reddito,2)}</td><td class="num">${nf(d.sotto_soglia)}</td></tr>`).join('');
+  $('#sogliaTxt').textContent=`Soglia minima: metà della mediana 2019 tra i residenti, ${nf(J.soglia_suff)} posti di lavoro (sufficientarismo, Martens 2017). Palma: accesso medio del 10% di residenti nei CAP più ricchi diviso quello del 40% nei più poveri.`;
+  drawMap();shap();
+}
+function drawMap(){const svg=$('#map'),tip=$('#tip');
+  const cells=H.map(r=>h3.cellToBoundary(r.h3));let a=1e9,b=-1e9,c=1e9,e=-1e9;cells.forEach(bd=>bd.forEach(([la,lo])=>{a=Math.min(a,lo);b=Math.max(b,lo);c=Math.min(c,la);e=Math.max(e,la)}));
+  const k=Math.cos((c+e)/2*Math.PI/180),W=800,pad=6,sx=(W-2*pad)/((b-a)*k),Hh=Math.round((e-c)*sx+2*pad);svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+  const f=(lo,la)=>[pad+(lo-a)*k*sx,pad+(e-la)*sx];
+  svg.innerHTML=cells.map((bd,i)=>`<path data-i="${i}" d="M${bd.map(([la,lo])=>f(lo,la).map(v=>v.toFixed(1)).join(',')).join('L')}Z" fill="${CL[H[i].classe]||css('--line')}" stroke="${css('--bg')}" stroke-width=".4"/>`).join('');
+  $('#leg').innerHTML=Object.entries(CL).map(([k,c])=>`<span><i style="background:${c}"></i>${esc(k)}</span>`).join('');
+  svg.onmousemove=ev=>{const p=ev.target.closest('path');if(!p){tip.hidden=true;return}const r=H[+p.dataset.i];
+    tip.hidden=false;tip.innerHTML=`<b>${esc(r.classe)}</b><br>M4: ${pc(r.dm)} (${pc(r.dm_lo)} / ${pc(r.dm_hi)})<br>resto: ${pc(r.dr)} (${pc(r.dr_lo)} / ${pc(r.dr_hi)})<br>${nf(r.pop)} residenti · ${nf(r.dist,1)} km dal Duomo`;
+    const bb=svg.parentNode.getBoundingClientRect();let x=ev.clientX-bb.left+12;if(x>bb.width-250)x-=270;tip.style.left=x+'px';tip.style.top=(ev.clientY-bb.top+12)+'px'};
+  svg.onmouseleave=()=>tip.hidden=true}
+Promise.all([fetch('r1_shapley.json').then(r=>r.json()).then(x=>SH=x),fetch('r1.json').then(r=>r.json()),fetch('r1_hex.csv').then(r=>r.text())]).then(([_,j,t])=>{
+  J=j;H=Papa.parse(t,{header:true,dynamicTyping:true,skipEmptyLines:true}).data;draw();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+}).catch(e=>{$('#lede').textContent='Dati non caricati: '+e.message});
+}
+</script>
+</body></html>

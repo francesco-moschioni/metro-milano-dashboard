@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Approfondimenti · Metro Milano</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="site.css">
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem}
+.two h3{font-size:.95rem;margin-bottom:.3rem}
+.rows{display:grid;gap:.35rem}
+.row{display:grid;grid-template-columns:minmax(0,9rem) 1fr 5.5rem;gap:.6rem;align-items:center;font-size:.9rem}
+.row .bar{height:18px;background:var(--line);position:relative}.row .bar i{display:block;height:100%;position:absolute;top:0}
+.row b{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.qa{display:grid;grid-template-columns:7rem 1fr;gap:.4rem 1rem;font-size:.95rem;margin:0}
+.qa dt{font-family:var(--display);font-weight:700;color:var(--accent)}.qa dd{margin:0;max-width:65ch}
+.big{font-family:var(--display);font-size:1.25rem;font-weight:700;max-width:60ch;text-wrap:balance}
+table td.num{font-variant-numeric:tabular-nums}
+@media(max-width:600px){.qa{grid-template-columns:1fr}.row{grid-template-columns:minmax(0,6rem) 1fr 4.5rem}}
+</style></head><body>
+<div class="wrap">
+<nav class="sitenav"><a href="index.html">1 · Panoramica</a><a href="inventario.html">2 · Fonti disponibili</a><a href="ricerca.html">3 · Sketch di ricerca</a><a href="approfondimenti.html" aria-current="page">4 · Approfondimenti</a><a href="risultato1.html">5 · Risultato 1</a></nav>
+<header>
+  <h1>Tre prove scelte, un passo più a fondo</h1>
+  <p class="lede" id="lede">Chi guadagna con la M4 e chi perde con i tagli; da dove partivano i quartieri della M4; cosa succede dopo le aperture. Sono ancora bozze: numeri veri, metodi da discutere.</p>
+</header>
+
+<section>
+  <h2><span class="n">A</span>La M4 compensa i tagli, ma non negli stessi posti</h2>
+  <p class="big" id="Abig"></p>
+  <div class="readout" id="Ar"></div>
+  <div class="viz">
+    <div class="two">
+      <div><h3>Effetto della M4</h3><div class="mapbox"><svg id="mA1" viewBox="0 0 600 536" role="img" aria-label="Effetto M4 per NIL"></svg></div></div>
+      <div><h3>Effetto del resto della rete, 2019→2026</h3><div class="mapbox"><svg id="mA2" viewBox="0 0 600 536" role="img" aria-label="Effetto resto della rete per NIL"></svg></div></div>
+    </div>
+    <div class="tip" id="tA" hidden style="position:fixed"></div>
+    <div class="legend" id="lA"></div>
+    <p class="note">Posti di lavoro raggiungibili in 45′, variazione rispetto a dicembre 2019, media per residenti di ogni NIL. Prima versione, con scenari da rivedere: qui la M4 è misurata su una rete 2026 in cui le linee di superficie del corridoio sono riportate al 2021. La versione corretta e verificata è nella pagina 5 · Risultato 1.</p>
+  </div>
+  <div class="two">
+    <div class="viz"><h3>Per distanza dal Duomo</h3><div class="rows" id="Af"></div><div class="legend"><span><i style="background:var(--pos)"></i>M4</span><span><i style="background:var(--neg)"></i>resto della rete</span></div></div>
+    <div class="viz"><h3>Residenti per esito, a livello di esagono</h3><div class="rows" id="Aq"></div><p class="note">Soglia ±3%.</p></div>
+  </div>
+  <dl class="qa">
+    <dt>Lettura</dt><dd>Senza la M4 il residente medio avrebbe perso circa il 6% dei posti raggiungibili. La M4 riporta la città in pari, ma il guadagno sta a 2–6 km dal centro lungo la linea, mentre i tagli pesano di più ai margini (sud e ovest), dove la M4 non arriva.</dd>
+    <dt>Prossimo passo</dt><dd>Stesso esercizio per gruppi di linee (bus di periferia, tram, frequenze metro) e con i redditi per NIL: chi sono i ~530 mila residenti che hanno solo i tagli?</dd>
+  </dl>
+</section>
+
+<section>
+  <h2><span class="n">B</span>La M4 attraversa quartieri che perdevano terreno</h2>
+  <p class="big" id="Bbig"></p>
+  <div class="two">
+    <div class="viz"><h3>Residenti, 2001 = 100</h3><div class="chart" id="cB1"></div><div class="legend"><span><i style="background:var(--accent);height:3px;vertical-align:4px"></i>NIL M4</span><span><i style="background:var(--muted);height:3px;vertical-align:4px"></i>resto</span></div></div>
+    <div class="viz"><h3>Lavoro, 2001 → 2011</h3><div class="rows" id="cB2"></div><p class="note">Addetti: censimento industria e servizi. Posti occupati da residenti: pendolari interni al comune per lavoro, per sezione di destinazione.</p></div>
+  </div>
+  <dl class="qa">
+    <dt>Dati</dt><dd>Microdati del censimento 2001 (sezione di residenza e di lavoro), pendolarismo 2011 per sezione, anagrafe 2021 e 2023, CIS 2001 e 2011. I NIL del 2001 e 2011 sono riportati agli 88 NIL attuali con le sezioni 2011.</dd>
+    <dt>Lettura</dt><dd id="Btxt"></dd>
+    <dt>Prossimo passo</dt><dd>Registro imprese (ASIA) per sezione 2012–2024 per vedere se il declino si ferma con cantieri e aperture; struttura per età e titolo di studio dai microdati 1991–2001–2011.</dd>
+  </dl>
+</section>
+
+<section>
+  <h2><span class="n">C</span>Dopo le aperture: più luce a est, prezzi non diversi</h2>
+  <p class="big" id="Cbig"></p>
+  <div class="viz"><h3>Luce notturna, 2019 = 100</h3><div class="chart" id="cC1"></div><div class="legend" id="lC"></div>
+    <p class="note">VIIRS Black Marble (radianza annua senza neve), media dei pixel di ciascun gruppo di NIL. Tratte: est = Linate–Dateo (nov 2022) e Dateo–San Babila (lug 2023); centro-ovest = San Babila–San Cristoforo (ott 2024). Gruppi assegnati con la longitudine del NIL: approssimazione.</p></div>
+  <div class="viz"><h3>Prezzi OMI delle abitazioni, per tratta</h3><div class="scroll"><table><thead><tr><th>Gruppo</th><th class="num">Zone OMI</th><th class="num">2010→2015</th><th class="num">2015→2026</th></tr></thead><tbody id="tC"></tbody></table></div>
+    <p class="note">Abitazioni civili in stato normale, media tra minimo e massimo per zona. Solo le zone con prezzo in tutti e tre i semestri: sono poche, e la tratta est ne ha una sola. Non basta per concludere.</p></div>
+  <dl class="qa">
+    <dt>Lettura</dt><dd>Lungo la tratta est la luce sale più del resto già dal 2021, durante i cantieri finali, e continua dopo l'apertura. A centro-ovest la crescita arriva nel 2025, l'anno dopo l'apertura. Sui prezzi le zone M4 non si staccano dal resto.</dd>
+    <dt>Prossimo passo</dt><dd>Tutti i semestri OMI 2010–2026 per un vero prima/dopo per tratta; luci mensili (VNP46A3) per datare meglio; stesso confronto con la M5 (aperta 2013–2015) come seconda prova.</dd>
+  </dl>
+</section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(v,d=0)=>Number(v).toLocaleString('it-IT',{maximumFractionDigits:d,minimumFractionDigits:d});
+const pc=(v,d=1)=>(v>=0?'+':'−')+nf(Math.abs(v),d)+'%';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const NS='http://www.w3.org/2000/svg';
+const DIV=[[-1e9,-20,'#8f1d14'],[-20,-10,'#c84a3a'],[-10,-3,'#eba08f'],[-3,3,'#d9d2cb'],[3,10,'#9fd3b1'],[10,20,'#4ea677'],[20,1e9,'#1d6b43']];
+const col=v=>DIV.find(([a,b])=>v>=a&&v<b)[2];
+function svgIn(id,W,H){const b=$(id);b.innerHTML='';const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',`0 0 ${W} ${H}`);b.appendChild(s);return s}
+function add(s,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;s.appendChild(e);return e}
+let D,F;
+function lines(id,series,cols,opt={}){const W=820,H=opt.H||260,m={l:44,r:150,t:12,b:26},s=svgIn(id,W,H);
+  const all=Object.values(series).flat(),xs=all.map(d=>d[0]),x0=Math.min(...xs),x1=Math.max(...xs);
+  const lo=Math.floor(Math.min(...all.map(d=>d[1]))/10)*10,hi=Math.ceil(Math.max(...all.map(d=>d[1]))/10)*10;
+  const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>m.t+(1-(v-lo)/(hi-lo))*(H-m.t-m.b);
+  for(let v=lo;v<=hi;v+=10){add(s,'line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:v===100?css('--muted'):css('--line')});add(s,'text',{x:m.l-6,y:Y(v)+4,'text-anchor':'end'},v)}
+  const yrs=[...new Set(xs)].sort();yrs.forEach(y=>{if(yrs.length<8||y%2===0||y===x1)add(s,'text',{x:X(y),y:H-6,'text-anchor':'middle'},y)});
+  (opt.marks||[]).forEach(([y,l])=>{add(s,'line',{x1:X(y),x2:X(y),y1:m.t,y2:H-m.b,stroke:css('--accent'),'stroke-dasharray':'3 3'});add(s,'text',{x:X(y)+4,y:m.t+10},l)});
+  const ends=[];Object.entries(series).forEach(([k,d])=>{const c=cols[k];add(s,'path',{d:'M'+d.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('L'),fill:'none',stroke:c,'stroke-width':2.5});d.forEach(p=>add(s,'circle',{cx:X(p[0]),cy:Y(p[1]),r:d.length<6?4:2.5,fill:c}));ends.push([k,Y(d.at(-1)[1]),c,d.at(-1)[1]])});
+  ends.sort((a,b)=>a[1]-b[1]);for(let i=1;i<ends.length;i++)if(ends[i][1]-ends[i-1][1]<15)ends[i][1]=ends[i-1][1]+15;
+  ends.forEach(([k,y,c,v])=>add(s,'text',{x:W-m.r+8,y:y+4,style:`fill:${c};font-weight:600`},`${k} ${nf(v)}`))}
+function bars(id,rows,unit,signed){const mx=Math.max(...rows.map(r=>Math.abs(r[1])));
+  $(id).innerHTML=rows.map(([l,v,c])=>`<div class="row"><span>${esc(l)}</span><div class="bar">${signed?`<i style="left:${v<0?50-Math.abs(v)/mx*50:50}%;width:${Math.abs(v)/mx*50}%;background:${c}"></i><i style="left:50%;width:1px;background:var(--muted)"></i>`:`<i style="width:${Math.abs(v)/mx*100}%;background:${c}"></i>`}</div><b>${unit(v)}</b></div>`).join('')}
+function nilmap(id,key){const by=new Map(D.A_nil.map(r=>[r.ID_NIL,r]));const svg=$(id),tip=$('#tA');
+  svg.innerHTML=[...F.values()].map(f=>{const r=by.get(f.ID_NIL);return `<path d="${f.path}" data-id="${f.ID_NIL}" fill="${r?col(r[key]):css('--line')}" stroke="${r&&r.m4?css('--fg'):css('--bg')}" stroke-width="${r&&r.m4?1.4:.7}"/>`}).join('');
+  svg.onmousemove=e=>{const p=e.target.closest('path');if(!p){tip.hidden=true;return}const f=F.get(+p.dataset.id),r=by.get(f.ID_NIL);if(!r)return;
+    tip.hidden=false;tip.innerHTML=`<b>${esc(f.NIL)}</b><br>M4: ${pc(r.pm4)}<br>resto della rete: ${pc(r.poth)}<br>totale: ${pc(r.ptot)} · ${nf(r.pop)} residenti`;
+    let x=e.clientX+14;if(x>innerWidth-260)x=e.clientX-264;tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px'};
+  svg.onmouseleave=()=>tip.hidden=true}
+function draw(){const A=css('--accent'),G=css('--muted'),P=css('--pos'),N=css('--neg');
+  const c=D.A_city,m4=(c.w-c.n)/c.b*100,oth=(c.n-c.b)/c.b*100;
+  $('#Abig').textContent=`Il resto della rete toglie al residente medio il ${nf(-oth,1)}% dei posti di lavoro raggiungibili; la M4 ne aggiunge il ${nf(m4,1)}%.`;
+  $('#Ar').innerHTML=`<span>Dicembre 2019<b>${nf(c.b)}</b></span><span>2026 senza M4<b style="color:var(--neg)">${nf(c.n)}</b></span><span>2026 con M4<b>${nf(c.w)}</b></span>`;
+  nilmap('#mA1','pm4');nilmap('#mA2','poth');
+  $('#lA').innerHTML=DIV.map(([a,b,c])=>`<span><i style="background:${c}"></i>${a<-1e8?'< −20%':b>1e8?'> +20%':(a>0?'+':'')+a+' / '+(b>0?'+':'')+b+'%'}</span>`).join('')+`<span><i style="background:transparent;border:2px solid var(--fg)"></i>NIL M4</span>`;
+  bars('#Af',D.A_fasce.flatMap(([f,a,o])=>[[f+' · M4',a,P],[f+' · resto',o,N]]),v=>pc(v),true);
+  const Q=D.A_quad,ord=['M4 compensa i tagli','solo guadagno M4','solo tagli',"né l'una né l'altra"],qc=[A,P,N,G];
+  bars('#Aq',ord.map((k,i)=>[k,Q[k]||0,qc[i]]),v=>nf(v/1000)+'k');
+  const s=D.B_share,r=D.B_res,ad=D.B_add,jb=D.B_job;
+  $('#Bbig').textContent=`Nel 2001 i NIL toccati dalla M4 avevano il ${nf(s.add01,1)}% degli addetti di Milano; nel 2011 il ${nf(s.add11,1)}%.`;
+  lines('#cB1',{'NIL M4':r.M4,'resto':r.Resto},{'NIL M4':A,'resto':G},{H:240});
+  bars('#cB2',[['Addetti, M4',ad.M4[1][1]-100,A],['Addetti, resto',ad.Resto[1][1]-100,G],['Posti dei residenti, M4',jb.M4[1][1]-100,A],['Posti dei residenti, resto',jb.Resto[1][1]-100,G]],v=>pc(v),true);
+  $('#Btxt').textContent=`Tra 2001 e 2011 gli addetti calano del ${nf(100-ad.M4[1][1],1)}% nei NIL M4 e crescono del ${nf(ad.Resto[1][1]-100,1)}% altrove; i residenti scendono del ${nf(100-r.M4[1][1],1)}% contro un +${nf(r.Resto[1][1]-100,1)}%. Dal 2011 i NIL M4 crescono di residenti più in fretta del resto (${pc((r.M4[3][1]/r.M4[1][1]-1)*100)} contro ${pc((r.Resto[3][1]/r.Resto[1][1]-1)*100)}), senza recuperare il ritardo del decennio prima. La linea serve una parte di città che si stava svuotando di lavoro: è un dato per il framing, e un avvertimento per ogni confronto prima/dopo.`;
+  const L=D.C_luci,cc={'M4 est (2022-23)':A,'M4 centro-ovest (2024)':'#b45309','Resto':G};
+  const lab={'M4 est (2022-23)':'M4 est','M4 centro-ovest (2024)':'M4 centro-ovest','Resto':'resto'};
+  const ser={},cl={};for(const k in L){ser[lab[k]]=L[k].filter(p=>p[0]>=2016);cl[lab[k]]=cc[k]}
+  lines('#cC1',ser,cl,{marks:[[2022.85,'apre est'],[2024.8,'apre ovest']],H:280});
+  $('#lC').innerHTML=Object.keys(ser).map(k=>`<span><i style="background:${cl[k]};height:3px;vertical-align:4px"></i>${k}</span>`).join('');
+  const e=L['M4 est (2022-23)'].at(-1)[1],rr=L['Resto'].at(-1)[1];
+  $('#Cbig').textContent=`Dal 2019 al 2025 la luce notturna cresce del ${nf(e-100,1)}% lungo la tratta est, contro il ${nf(rr-100,1)}% del resto della città.`;
+  $('#tC').innerHTML=Object.entries(D.C_omi).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${v.n}</td><td class="num">${pc(v.prima)}</td><td class="num">${pc(v.dopo)}</td></tr>`).join('');
+}
+Promise.all([fetch('approfondimenti.json').then(r=>r.json()),fetch('nil_forme.csv').then(r=>r.text())]).then(([d,t])=>{
+  D=d;F=new Map(Papa.parse(t,{header:true,dynamicTyping:true,skipEmptyLines:true}).data.map(f=>[f.ID_NIL,f]));
+  draw();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+}).catch(e=>{$('#lede').textContent='Dati non caricati: '+e.message});
+}
+</script>
+</body></html>

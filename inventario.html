@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fonti disponibili · Metro Milano</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="site.css">
+<style>
+.mx td{text-align:center;padding:0;border:1px solid var(--bg)}
+.mx td button{all:unset;display:block;width:100%;min-height:34px;line-height:34px;cursor:pointer;font-variant-numeric:tabular-nums;font-size:.85rem}
+.mx td button:focus-visible{outline:2px solid var(--fg)}
+.mx td button[aria-pressed=true]{outline:3px solid var(--fg);outline-offset:-3px}
+.mx th.r{white-space:nowrap;font-family:var(--body);font-weight:600;color:var(--fg);font-size:.85rem}
+.mx th.c{writing-mode:vertical-rl;transform:rotate(180deg);height:8.5rem;vertical-align:bottom;font-weight:600;padding:.3rem .2rem}
+.strip{display:grid;grid-template-columns:minmax(0,12rem) 1fr;gap:.25rem .8rem;align-items:center;font-size:.85rem}
+.strip .cells{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;height:16px;gap:1px}
+.strip .ax{display:flex;justify-content:space-between;color:var(--muted);font-size:.75rem}
+.ok{color:var(--pos)}.part{color:var(--accent)}
+@media(max-width:600px){.strip{grid-template-columns:1fr}.mx th.c{height:6.5rem}}
+</style></head><body>
+<div class="wrap">
+<nav class="sitenav"><a href="index.html">1 · Panoramica</a><a href="inventario.html" aria-current="page">2 · Fonti disponibili</a><a href="ricerca.html">3 · Sketch di ricerca</a><a href="approfondimenti.html">4 · Approfondimenti</a><a href="risultato1.html">5 · Risultato 1</a></nav>
+<header>
+  <h1>Cosa sappiamo di Milano, e a che dettaglio</h1>
+  <p class="lede" id="lede">Le fonti raccolte finora, in forma compatta: quanto sono fini nello spazio, che anni coprono, e come appaiono su una mappa dei quartieri.</p>
+  <div class="readout" id="kpi"></div>
+</header>
+
+<section>
+  <h2><span class="n">1</span>Tema per dettaglio spaziale</h2>
+  <div class="viz">
+    <p class="note">Ogni cella conta i dataset. Le colonne vanno dal più fine (punto, indirizzo) al più grossolano (comune). Clicca una cella per filtrare l'elenco in fondo.</p>
+    <div class="scroll"><table class="mx" id="mx"></table></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>Anni coperti</h2>
+  <div class="viz">
+    <p class="note">Per ogni tema, quanti dataset coprono ciascun anno (più scuro = più dataset). I buchi sono gli anni per cui non c'è niente.</p>
+    <div class="strip" id="strip"></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Mappe per quartiere</h2>
+  <div class="viz">
+    <div class="controls">
+      <label>Variabile <select id="mvar"></select></label>
+      <label>Anno <select id="manno"></select></label>
+      <span class="seg" role="group" aria-label="Misura"><button data-m="tot" aria-pressed="true">totale</button><button data-m="km2" aria-pressed="false">per km²</button></span>
+      <span class="seg" role="group" aria-label="Linee metro"><button id="mmetro" aria-pressed="true">linee metro</button></span>
+    </div>
+    <div class="mapbox"><svg id="map" viewBox="0 0 600 536" role="img" aria-label="Mappa dei NIL di Milano"></svg><div class="tip" id="tip" hidden></div></div>
+    <div class="legend" id="leg"></div>
+    <p class="note" id="mfonte"></p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Elenco</h2>
+  <div class="controls"><label>Cerca <input type="search" id="q" placeholder="es. scuole, OMI, 2011"></label><span class="note" id="filt"></span></div>
+  <div class="scroll"><table id="tab"><thead><tr><th>Dataset</th><th>Fonte</th><th>Dettaglio</th><th>Anni</th><th>Preso</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="more"></p>
+</section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(v,d=0)=>v.toLocaleString('it-IT',{maximumFractionDigits:d,minimumFractionDigits:0});
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const dark=()=>css('--bg').startsWith('#1');
+// scala arancio: dal fondo all'arancio scuro
+const SEQ_L=['#fbe3cc','#f6b77f','#ee8a3e','#c9600f','#7a3304'],SEQ_D=['#4a2c16','#7d4316','#b85f17','#ee8a3e','#ffc690'];
+const seq=()=>dark()?SEQ_D:SEQ_L;
+const csv=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.text()}).then(t=>Papa.parse(t,{header:true,dynamicTyping:true,skipEmptyLines:true}).data);
+let INV=[],F=null,V=[],sel={macro:null,forma:null};
+
+function shade(n,max){if(!n)return['transparent',css('--muted')];const s=seq(),k=Math.min(4,Math.floor(Math.sqrt(n/max)*4.999));return[s[k],k>=3?(dark()?'#1f1b18':'#fff'):css('--fg')]}
+
+function drawMatrix(){
+  const formas=[...new Map(INV.map(r=>[r.forma,r.finezza])).entries()].sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
+  const macros=[...new Set(INV.map(r=>r.tema_macro))].sort((a,b)=>INV.filter(r=>r.tema_macro===b).length-INV.filter(r=>r.tema_macro===a).length);
+  const cnt={};INV.forEach(r=>{const k=r.tema_macro+'|'+r.forma;cnt[k]=(cnt[k]||0)+1});const max=Math.max(...Object.values(cnt));
+  $('#mx').innerHTML='<tr><th></th>'+formas.map(f=>`<th class="c">${esc(f)}</th>`).join('')+'<th class="c num">totale</th></tr>'+
+    macros.map(m=>'<tr><th class="r">'+esc(m)+'</th>'+formas.map(f=>{const n=cnt[m+'|'+f]||0;const[bg,fg]=shade(n,max);
+      return `<td style="background:${bg};color:${fg}">${n?`<button data-m="${esc(m)}" data-f="${esc(f)}" aria-pressed="${sel.macro===m&&sel.forma===f}" aria-label="${esc(m)}, ${esc(f)}: ${n}">${n}</button>`:''}</td>`}).join('')+
+      `<td class="num" style="padding:0 .5rem"><button data-m="${esc(m)}" aria-pressed="${sel.macro===m&&!sel.forma}">${INV.filter(r=>r.tema_macro===m).length}</button></td></tr>`).join('');
+  $('#mx').querySelectorAll('button').forEach(b=>b.onclick=()=>{const m=b.dataset.m,f=b.dataset.f||null;
+    if(sel.macro===m&&sel.forma===f){sel={macro:null,forma:null}}else sel={macro:m,forma:f};drawMatrix();drawList()});
+}
+
+function drawStrip(){
+  const y0=1990,y1=2026,ys=[];for(let y=y0;y<=y1;y++)ys.push(y);
+  const macros=[...new Set(INV.map(r=>r.tema_macro))].sort();
+  const byM={};macros.forEach(m=>byM[m]=ys.map(()=>0));
+  INV.forEach(r=>{const a=String(r.anni??'').match(/\d{4}/g);let yrs=a?a.map(Number):[];
+    if(r.anno_min&&r.anno_max&&yrs.length<2){yrs=[];for(let y=r.anno_min;y<=r.anno_max;y++)yrs.push(y)}
+    else if(yrs.length===2&&/[–-]/.test(r.anni)){const[a1,a2]=yrs;yrs=[];for(let y=a1;y<=a2;y++)yrs.push(y)}
+    new Set(yrs).forEach(y=>{if(y>=y0&&y<=y1)byM[r.tema_macro][y-y0]++})});
+  const max=Math.max(...Object.values(byM).flat());
+  $('#strip').innerHTML=macros.map(m=>`<span>${esc(m)}</span><div class="cells">${byM[m].map((n,i)=>`<i title="${ys[i]}: ${n} dataset" style="background:${n?shade(n,max)[0]:css('--line')}"></i>`).join('')}</div>`).join('')+
+    `<span></span><div class="ax"><span>${y0}</span><span>2000</span><span>2010</span><span>2020</span><span>${y1}</span></div>`;
+}
+
+function drawList(){
+  const q=$('#q').value.trim().toLowerCase();
+  const rows=INV.filter(r=>(!sel.macro||r.tema_macro===sel.macro)&&(!sel.forma||r.forma===sel.forma)&&(!q||[r.dataset,r.fonte,r.tema,r.anni,r.note].join(' ').toLowerCase().includes(q)));
+  $('#filt').textContent=`${rows.length} dataset`+(sel.macro?` · ${sel.macro}`:'')+(sel.forma?` · ${sel.forma}`:'');
+  const show=rows.slice(0,60);
+  $('#tab tbody').innerHTML=show.map(r=>`<tr><td>${r.url?`<a href="${esc(r.url)}">${esc(r.dataset)}</a>`:esc(r.dataset)}</td><td>${esc(r.fonte)}</td><td>${esc(r.forma)}</td><td style="white-space:nowrap">${esc(r.anno_min===r.anno_max?r.anno_min:(r.anno_min??'')+'–'+(r.anno_max??''))}</td><td class="${r.scaricato_sn==='si'?'ok':'part'}">${esc(r.scaricato_sn)}</td></tr>`).join('');
+  $('#more').textContent=rows.length>60?`Mostrati i primi 60 su ${rows.length}: restringi con la matrice o la ricerca.`:'';
+}
+
+/* mappa NIL */
+let M={var:null,anno:null,mis:'tot',metro:true},MP={};
+const MC={'1':'#e2231a','2':'#00a650','3':'#f7c600','4':'#0071b9','5':'#9a5ba5'};
+const metroSvg=()=>M.metro?Object.entries(MP).map(([k,d])=>`<path d="${d}" fill="none" stroke="${css('--bg')}" stroke-width="5" stroke-linejoin="round" pointer-events="none"/><path d="${d}" fill="none" stroke="${MC[k]||'#000'}" stroke-width="2.6" stroke-linejoin="round" pointer-events="none"/>`).join('')+Object.entries(MP).map(([k,d])=>{const m=d.match(/M(-?[\d.]+),(-?[\d.]+)/g).flatMap(s=>{const [x,y]=s.slice(1).split(',').map(Number);return x>=0&&x<=600&&y>=0&&y<=536?[[x,y]]:[]});const p=m[0];return p?`<text x="${p[0]+4}" y="${p[1]-4}" font-size="13" font-weight="700" fill="${MC[k]}" stroke="${css('--bg')}" stroke-width="3" paint-order="stroke" pointer-events="none">M${k}</text>`:''}).join(''):'';
+function drawMapControls(){
+  const vars=[...new Map(V.map(r=>[r.variabile,r.gruppo])).entries()];
+  const grp={};vars.forEach(([v,g])=>(grp[g]=grp[g]||[]).push(v));
+  $('#mvar').innerHTML=Object.keys(grp).sort().map(g=>`<optgroup label="${esc(g)}">${grp[g].map(v=>`<option${v===M.var?' selected':''}>${esc(v)}</option>`).join('')}</optgroup>`).join('');
+  const yrs=[...new Set(V.filter(r=>r.variabile===M.var).map(r=>r.anno))].sort();
+  if(!yrs.includes(M.anno))M.anno=yrs[yrs.length-1];
+  $('#manno').innerHTML=yrs.map(y=>`<option${y===M.anno?' selected':''}>${y}</option>`).join('');
+}
+function drawMap(){
+  const rows=V.filter(r=>r.variabile===M.var&&r.anno===M.anno);const val={};let fonte='';
+  const km=M.mis==='km2'&&!/€\/m²/.test(M.var);
+  rows.forEach(r=>{const f=F.get(r.ID_NIL);if(!f)return;val[r.ID_NIL]=km?r.valore/f.area_km2:r.valore;fonte=r.fonte});
+  const xs=Object.values(val).filter(v=>v>0).sort((a,b)=>a-b);const q=[.2,.4,.6,.8].map(p=>xs[Math.floor(p*(xs.length-1))]);
+  const cls=v=>v>0?q.filter(t=>v>t).length:-1;const s=seq();
+  const dig=xs.length&&xs[xs.length-1]<100&&xs.some(v=>v%1)?1:0;
+  $('#map').innerHTML=[...F.values()].map(f=>{const v=val[f.ID_NIL];const k=v==null?-2:cls(v);
+    return `<path d="${f.path}" data-id="${f.ID_NIL}" fill="${k>=0?s[k]:(k===-1?css('--accent-soft'):css('--line'))}" stroke="${css('--bg')}" stroke-width=".7"/>`}).join('')+metroSvg();
+  const lo=[xs[0],...q],hi=[...q,xs[xs.length-1]];
+  $('#leg').innerHTML=xs.length?s.map((c,i)=>`<span><i style="background:${c}"></i>${nf(lo[i],dig)} – ${nf(hi[i],dig)}</span>`).join('')+`<span><i style="background:${css('--line')}"></i>n.d.</span>`:'';
+  $('#mfonte').textContent=`Fonte: ${fonte} · ${M.anno} · ${/€\/m²/.test(M.var)?'media per NIL (pesata per area delle zone OMI)':km?'per km² di NIL':'totale per NIL'} · classi a quintili`;
+  const svg=$('#map'),tip=$('#tip');
+  svg.onmousemove=e=>{const p=e.target.closest('path');if(!p){tip.hidden=true;return}const f=F.get(+p.dataset.id),v=val[f.ID_NIL];
+    tip.hidden=false;tip.innerHTML=`<b>${esc(f.NIL)}</b><br>${v==null?'n.d.':nf(v,dig)}${km?' per km²':''}`;
+    const r=svg.parentNode.getBoundingClientRect();let x=e.clientX-r.left+12;if(x>r.width-250)x-=270;tip.style.left=x+'px';tip.style.top=(e.clientY-r.top+12)+'px'};
+  svg.onmouseleave=()=>tip.hidden=true;
+}
+
+Promise.all([csv('inventario.csv'),csv('nil_forme.csv'),csv('nil_valori.csv'),fetch('metro_paths.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([inv,forme,val,mp])=>{MP=mp;
+  INV=inv.filter(r=>r.dataset);F=new Map(forme.map(f=>[f.ID_NIL,f]));V=val.filter(r=>r.valore!=null);
+  const pt=INV.filter(r=>r.finezza<=2).length,yrs=INV.map(r=>r.anno_min).filter(Boolean);
+  $('#kpi').innerHTML=`<span>Dataset<b>${INV.length}</b></span><span>Al punto o all'indirizzo<b>${Math.round(pt/INV.length*100)}%</b></span><span>Già scaricati<b>${INV.filter(r=>r.scaricato_sn==='si').length}</b></span><span>Anno più vecchio<b>${Math.min(...yrs)}</b></span>`;
+  M.var='Addetti (censimento)';drawMatrix();drawStrip();drawList();drawMapControls();drawMap();
+  $('#q').oninput=drawList;
+  $('#mvar').onchange=e=>{M.var=e.target.value;drawMapControls();drawMap()};
+  $('#manno').onchange=e=>{M.anno=+e.target.value;drawMap()};
+  document.querySelectorAll('[data-m="tot"],[data-m="km2"]').forEach(b=>b.onclick=()=>{M.mis=b.dataset.m;document.querySelectorAll('.seg button[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawMap()});
+  $('#mmetro').onclick=e=>{M.metro=!M.metro;e.currentTarget.setAttribute('aria-pressed',M.metro);drawMap()};
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{drawMatrix();drawStrip();drawMap()});
+}).catch(e=>{$('#lede').textContent='Dati non caricati: '+e.message});
+}
+</script>
+</body></html>
