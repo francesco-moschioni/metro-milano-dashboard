@@ -108,8 +108,13 @@ details.why p{margin:6px 0}
         <div><div class="big" id="bigJobs">—</div><small class="sc" style="color:var(--muted)">posti di lavoro raggiungibili</small></div>
         <div><div class="big" style="color:var(--orange)" id="bigRes">—</div><small class="sc" style="color:var(--muted)">residenti raggiungibili</small></div>
       </div>
+      <div style="display:flex;gap:10px;align-items:flex-start;margin-top:6px">
+        <svg id="homeTS" viewBox="0 0 560 230" style="flex:1.7;min-width:0"></svg>
+        <div style="flex:1;min-width:0"><svg id="homeMap" style="width:100%"></svg>
+          <div style="font-size:11.5px;color:var(--muted);line-height:1.25">Posti di lavoro raggiungibili per quartiere, variazione dal 2015 (<b id="homeMapY"></b>)</div></div>
+      </div>
       <button id="play" style="font-family:inherit;margin-top:8px;border:1px solid var(--rule);background:#fff;padding:3px 12px;cursor:pointer">▶ anima 2015 → 2026</button>
-      <div class="cap"><b>Figura 1.</b> Media sugli esagoni pesata per residenti. <i>Note:</i> posti di lavoro stimati per anno (ISTAT 2011 per sezione × ASIA per settore, fino al 2024).</div>
+      <div class="cap"><b>Figura 1.</b> Media sugli esagoni pesata per residenti. Nel grafico, gennaio 2015 = 100; la linea si ferma dove mancano gli orari (ottobre 2021 – maggio 2024). <i>Note:</i> posti di lavoro stimati per anno (ISTAT 2011 per sezione × ASIA per settore, fino al 2024).</div>
     </div>
   </div>
 </section>
@@ -247,8 +252,27 @@ function lineChart(svg,pts,opt={}){ // pts: [[month,value,clamped]]
 
 // ---------- scheda I ----------
 const C=DATA.city, months=C.lavoro_stima[45].map(d=>d[0]); let thr=45;
+let homeMapReady=false;
 const sl=$('#mslider'); sl.max=months.length-1; sl.value=months.length-1;
-function upd1(){const i=+sl.value;$('#mlab').textContent=mlab(months[i]);let miss=false;const get=d=>{const s=C[d][thr];let r=s.find(x=>x[0]===months[i]);if(!r){miss=true;r=s.filter(x=>x[0]<months[i]).pop()||s[0]}return r?r[1]:null};const j=get('lavoro_stima'),rs=get('residenti_2011');if(j!=null)countTo($('#bigJobs'),j);if(rs!=null)countTo($('#bigRes'),rs);if(miss)$('#mlab').textContent+=' (mese non calcolato: ultimo valore disponibile)'}
+function upd1(){const i=+sl.value;$('#mlab').textContent=mlab(months[i]);let miss=false;const get=d=>{const s=C[d][thr];let r=s.find(x=>x[0]===months[i]);if(!r){miss=true;r=s.filter(x=>x[0]<months[i]).pop()||s[0]}return r?r[1]:null};const j=get('lavoro_stima'),rs=get('residenti_2011');if(j!=null)countTo($('#bigJobs'),j);if(rs!=null)countTo($('#bigRes'),rs);if(miss)$('#mlab').textContent+=' (mese non calcolato: ultimo valore disponibile)';homeTS(i);if(homeMapReady)homeMap(i)}
+
+// ---------- grafico animato della home ----------
+function homeTS(i){const svg=$('#homeTS');if(!svg)return;
+  const W=560,H=230,L=38,R=12,T=12,B=24, ym=m=>+m.slice(0,4)+(+m.slice(4)-1)/12;
+  const x0=ym(months[0]),x1=ym(months[months.length-1]), X=m=>L+(ym(m)-x0)/(x1-x0)*(W-L-R);
+  const ser=['lavoro_stima','residenti_2011'].map(d=>{const s=C[d][thr],b=s[0][1];return s.map(r=>[r[0],r[1]/b*100])});
+  const all=ser.flat().map(r=>r[1]), lo=Math.floor(Math.min(...all)/5)*5, hi=Math.ceil(Math.max(...all)/5)*5;
+  const Y=v=>T+(hi-v)/(hi-lo)*(H-T-B), upto=months[i];
+  const path=s=>{let d='',prev=null;for(const [m,v] of s){if(m>upto)break;const gap=prev&&(ym(m)-ym(prev))>0.25;d+=(d&&!gap?'L':'M')+X(m).toFixed(1)+','+Y(v).toFixed(1);prev=m}return d};
+  let g='';for(let v=lo;v<=hi;v+=5){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===100?'#b9b6ae':'#ece9e2'}"/><text x="${L-5}" y="${Y(v)+3.5}" text-anchor="end" font-size="10" fill="#6b6b6b">${v}</text>`}
+  for(let y=2015;y<=2026;y++){const xx=L+(y-x0)/(x1-x0)*(W-L-R);g+=`<text x="${xx}" y="${H-7}" text-anchor="middle" font-size="10" fill="#6b6b6b">${y}</text>`}
+  const xs=L+(2021+9/12-x0)/(x1-x0)*(W-L-R), xe=L+(2024+4/12-x0)/(x1-x0)*(W-L-R);
+  g+=`<rect x="${xs}" y="${T}" width="${xe-xs}" height="${H-T-B}" fill="#f4f2ec"/><text x="${(xs+xe)/2}" y="${T+12}" text-anchor="middle" font-size="9.5" fill="#9a978f">orari mancanti</text>`;
+  const cols=['var(--navy)','var(--orange)'];
+  ser.forEach((s,k)=>{g+=`<path d="${path(s)}" fill="none" stroke="${cols[k]}" stroke-width="2"/>`;
+    const r=s.filter(x=>x[0]<=upto).pop(); if(r)g+=`<circle cx="${X(r[0])}" cy="${Y(r[1])}" r="3.5" fill="${cols[k]}"/><text x="${Math.min(X(r[0])+6,W-R-30)}" y="${Y(r[1])+(k?12:-6)}" font-size="10.5" fill="${cols[k]}">${fmt(r[1],1)}</text>`});
+  g+=`<line x1="${X(upto)}" x2="${X(upto)}" y1="${T}" y2="${H-B}" stroke="#b9b6ae" stroke-dasharray="2,3"/>`;
+  svg.innerHTML=g}
 sl.oninput=upd1;
 $$('[data-min]').forEach(b=>b.onclick=()=>{thr=+b.dataset.min;toggle('[data-min]',b);upd1()});
 $$('[data-go]').forEach(s=>s.onclick=()=>$(`[data-min="${s.dataset.go}"]`).click());
@@ -281,6 +305,17 @@ const KX=Math.cos(45.46*Math.PI/180), MW=520, MH=Math.round(MW*(la1-la0)/((lo1-l
 const PX=x=>5+(x-lo0)*KX*(MW-10)/((lo1-lo0)*KX), PY=y=>5+(la1-y)*(MW-10)/((lo1-lo0)*KX);
 const NILPATH=NILS.map(n=>n[2].map(r=>'M'+r.map(([x,y])=>PX(x).toFixed(1)+','+PY(y).toFixed(1)).join('L')+'Z').join(''));
 const mix=(a,b,k)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
+
+// ---------- mappa animata della home: variazione per quartiere dal 2015 ----------
+function homeMap(i){const svg=$('#homeMap'); if(!svg)return; const N=DATA.nil.lavoro_stima[thr], ys=Object.keys(N).map(Number).sort((a,b)=>a-b);
+  const y=+months[i].slice(0,4), yr=ys.filter(v=>v<=y).pop()||ys[0], base=N[ys[0]], cur=N[yr];
+  const v=cur.map((x,k)=>base[k]?(x/base[k]-1)*100:null), mx=25;
+  const col=x=>x==null?'#eee':x>=0?mix('#ffffff',ORANGE,Math.min(1,x/mx)):mix('#ffffff',NAVY,Math.min(1,-x/mx));
+  svg.setAttribute('viewBox',`0 0 ${MW} ${MH+34}`);
+  let g=NILPATH.map((p,k)=>`<path d="${p}" fill="${col(v[k])}" stroke="#fff" stroke-width=".8" style="transition:fill .35s"><title>${NILS[k][1]}: ${v[k]==null?'—':(v[k]>0?'+':'')+fmt(v[k],1)+'%'}</title></path>`).join('');
+  [-1,-.5,0,.5,1].forEach((k,j)=>{g+=`<rect x="${8+j*100}" y="${MH+6}" width="98" height="10" fill="${k>=0?mix('#ffffff',ORANGE,k):mix('#ffffff',NAVY,-k)}" stroke="#ccc" stroke-width=".5"/><text x="${8+j*100+49}" y="${MH+32}" font-size="20" text-anchor="middle" fill="#444">${k>0?'+':''}${fmt(mx*k,0)}%</text>`});
+  svg.innerHTML=g; $('#homeMapY').textContent=yr===y?String(yr):`${yr}, ultimo anno con dati per quartiere`}
+homeMapReady=true; upd1();
 const YEARS=Object.keys(DATA.nil.posti_letto[45]).map(Number);
 // variazione %: da 0 a positivo = 'da 0' (guadagno pieno); null se manca un valore
 const pc=(a,b)=>a==null||b==null?null:a===0?(b>0?Infinity:0):(b/a-1)*100;
