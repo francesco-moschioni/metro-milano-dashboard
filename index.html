@@ -310,7 +310,7 @@ function outcomeFrame(o,id,num){
      <h4 style="margin:0 0 6px;font-weight:normal;font-variant:small-caps;font-size:15px;color:var(--navy)">Quali linee hanno pesato</h4>
      <div class="ctrl">Quartiere <select data-nilsel></select> <span style="color:var(--muted);font-size:13px">oppure clicca sulla mappa</span></div>
      <div data-lineres style="font-size:14.5px"></div>
-     <details class="why"><summary>Come si legge (apri)</summary><p>Per ogni linea di bus, tram o metro cambiata tra settembre 2021 e settembre 2026 abbiamo ricalcolato la rete reale del 2026 con <b>solo quella linea</b> rimessa com'era nel 2021 (stesse corse, stesse fermate), lasciando tutto il resto com'è. La percentuale dice quanto cambierebbe l'accessibilità del quartiere: <span class="loss">+3%</span> accanto a una linea tagliata vuol dire che il taglio è costato il 3% lì; <span class="gain">−2%</span> accanto a una linea nuova vuol dire che quella linea ha aggiunto il 2%. Le destinazioni sono quelle del 2026, quindi qui si misura solo la rete. Gli effetti di linee diverse non si sommano esattamente (le linee si sostituiscono a vicenda).</p><p>"Tagliata" vuol dire meno corse al giorno, ma un taglio può portare anche orari diversi. Per questo una linea tagliata può comparire tra quelle che hanno <i>aggiunto</i>: il tram 5 nel 2026 ha meno corse ma impiega circa due minuti in meno sul tratto verso Niguarda e l'ospedale, e lì conta di più la velocità.</p></details>
+     <details class="why"><summary>Come si legge (apri)</summary><p>Per ogni linea di bus, tram o metro cambiata tra settembre 2021 e settembre 2026 abbiamo ricalcolato la rete reale del 2026 con <b>solo quella linea</b> rimessa com'era nel 2021 (stesse corse, stesse fermate), lasciando tutto il resto com'è. La percentuale è quanto quel cambiamento ha spostato l'accessibilità del quartiere tra il 2021 e il 2026, prendendo il 2021 come base: <span class="gain">+2%</span> accanto a una linea nuova vuol dire che quella linea ha aggiunto il 2%; <span class="loss">−3%</span> accanto a una linea tagliata vuol dire che il taglio è costato il 3%. La M4 è calcolata allo stesso modo (rete 2026 con e senza M4). Le destinazioni sono quelle del 2026, quindi qui si misura solo la rete. Gli effetti di linee diverse non si sommano esattamente (le linee si sostituiscono a vicenda).</p><p>"Tagliata" vuol dire meno corse al giorno, ma un taglio può portare anche orari diversi. Per questo una linea tagliata può comparire tra le cose che hanno <i>aggiunto</i>: il tram 5 nel 2026 ha meno corse ma impiega circa due minuti in meno sul tratto verso Niguarda e l'ospedale, e lì conta di più la velocità.</p></details>
     </div>
    </div>
   </div>
@@ -393,7 +393,7 @@ function setupCF(sec,o,st){
   return draw}
 
 // ---------- quali linee hanno pesato ----------
-const CHG={cut:'tagliata',withdrawn:'soppressa',new:'nuova',increase:'potenziata',stable:'più lenta'};
+const CHG={cut:'tagliata',withdrawn:'soppressa',new:'nuova',increase:'potenziata',stable:'orario 2026'};
 const lineName=i=>{const [m,l,c]=DATA.lines[i];return `${m==='metro'?l:(m==='tram'?'Tram ':'Bus ')+l} <span style="color:var(--muted)">(${CHG[c]||c})</span>`};
 function setupLines(sec,o,st){
   const sel=sec.querySelector('[data-nilsel]'), box=sec.querySelector('[data-lineres]');
@@ -401,18 +401,20 @@ function setupLines(sec,o,st){
   sel.innerHTML='<option value="-1">tutta la città</option>'+ord.map(([n,i])=>`<option value="${i}">${n}</option>`).join('');
   function draw(){const i=+sel.value, mi=st.min;
     if(!DATA.line_city||!DATA.line_city[o.key]){box.textContent='Non disponibile per questa destinazione.';return}
-    let rows, m4=null;
-    if(i<0){const e=DATA.line_city[o.key][mi].map((v,k)=>[k,v]).filter(x=>x[1]!=null&&Math.abs(x[1])>=0.01);
-      rows=[...e.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6),...e.filter(x=>x[1]<0).sort((a,b)=>a[1]-b[1]).slice(0,6)];
-      const a=cfV(o.key,mi,'shap_100',2026),b=cfV(o.key,mi,'shap_000',2026); if(a&&b)m4=(a/b-1)*100}
+    let rows, m4=null;                                        // effetto della linea sul passaggio 2021 -> 2026
+    const toD=e=>(1/(1+e/100)-1)*100;                         // dati: rete 2026 con la linea al 2021 / rete 2026 - 1
+    if(i<0){rows=DATA.line_city[o.key][mi].map((v,k)=>[k,v]).filter(x=>x[1]!=null);
+      const a=cfV(o.key,mi,'shap_100',2026),b=cfV(o.key,mi,'shap_000',2026); if(a&&b)m4=(b/a-1)*100}
     else{rows=DATA.line_nil[o.key][mi][i]||[];
-      const a=DATA.cf_nil[o.key][mi]['shap_100|2026'][i],b=DATA.cf_nil[o.key][mi]['shap_000|2026'][i]; if(b)m4=(a/b-1)*100}
-    const up=rows.filter(r=>r[1]>0), dn=rows.filter(r=>r[1]<0);
-    const li=a=>a.length?'<table>'+a.map(([k,v])=>`<tr><td>${lineName(k)}</td><td class="r ${v>0?'loss':'gain'}">${v>0?'+':''}${fmt(v,2)}%</td></tr>`).join('')+'</table>':'<p style="color:var(--muted)">nessuna sopra lo 0,05%</p>';
-    const where=i<0?'nella città':`a ${NILS[i][1]}`;
-    box.innerHTML=`<div class="gl"><div><h4 class="loss">Cambiamenti che hanno tolto ${where}</h4><div style="font-size:12.5px;color:var(--muted)">guadagno se la linea fosse rimasta come nel 2021</div>${li(up)}</div>
-      <div><h4 class="gain">Cambiamenti che hanno aggiunto ${where}</h4><div style="font-size:12.5px;color:var(--muted)">perdita se la linea fosse rimasta come nel 2021</div>${li(dn)}</div></div>`+
-      (m4!=null?`<p style="margin:8px 0 0;font-size:13.5px">Per confronto, togliere la M4 cambierebbe ${where} del <b>${m4>0?'+':''}${fmt(m4,2)}%</b>.</p>`:'');}
+      const a=DATA.cf_nil[o.key][mi]['shap_100|2026'][i],b=DATA.cf_nil[o.key][mi]['shap_000|2026'][i]; if(a)m4=(b/a-1)*100; else if(b)m4=Infinity}
+    rows=rows.map(([k,v])=>[k,toD(v)]).filter(x=>Math.abs(x[1])>=0.05);
+    if(m4!=null&&Math.abs(m4)>=0.05)rows.push(['M4',m4]);
+    const plus=rows.filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6), minus=rows.filter(r=>r[1]<0).sort((a,b)=>a[1]-b[1]).slice(0,6);
+    const nm=k=>k==='M4'?'<b>M4</b> <span style="color:var(--muted)">(nuova)</span>':lineName(k);
+    const li=a=>a.length?'<table>'+a.map(([k,v])=>`<tr><td>${nm(k)}</td><td class="r ${v>0?'gain':'loss'}">${v===Infinity?'da 0':(v>0?'+':'')+fmt(v,2)+'%'}</td></tr>`).join('')+'</table>':'<p style="color:var(--muted)">nessuna sopra lo 0,05%</p>';
+    const where=i<0?'alla città':`a ${NILS[i][1]}`;
+    box.innerHTML=`<div class="gl"><div><h4 class="gain">Cosa ha aggiunto ${where}, 2021 → 2026</h4>${li(plus)}</div>
+      <div><h4 class="loss">Cosa ha tolto ${where}, 2021 → 2026</h4>${li(minus)}</div></div>`;}
   sel.onchange=draw;
   return {draw, pick:i=>{sel.value=i;draw()}};
 }
