@@ -76,6 +76,19 @@ details.why p{margin:6px 0}
 .ctrl button:disabled{opacity:.4;cursor:default}
 .cfres{font-size:15.5px;margin:10px 0 6px}
 .cfres b{color:var(--navy)}
+
+body.dark{--ink:#e4e4ee;--muted:#a0a2bb;--rule:#3a3c58;--paper:#11122a;--tint:#1d1f45}
+body.dark h1,body.dark h2,body.dark .cf h3,body.dark .loss,body.dark details.why summary,body.dark .cfres b{color:#c3c5ff}
+body.dark .fig{color:#1b1b1b;border-color:#3a3c58}
+body.dark .fig .cap{color:#333}
+body.dark .note{background:#3a2a12;color:#ffd3a0}
+body.dark .gain{color:#ffb060}
+body.dark th{border-bottom-color:#e4e4ee}
+body.dark td{border-bottom-color:#2a2c48}
+body.dark .lvl{border-color:#c3c5ff;color:#c3c5ff}
+body.dark a{color:#ffb060}
+body.dark #tip{background:#fff;color:#1b1b1b}
+#dark{font-family:inherit;background:none;border:1px solid #5a5c9a;color:#c9c9e6;padding:2px 8px;cursor:pointer;font-size:14px}
 @media(max-width:1000px){.grid,.grid2{grid-template-columns:1fr}h1{font-size:36px}}
 @media(max-width:700px){
  body{font-size:16px}
@@ -105,6 +118,7 @@ details.why p{margin:6px 0}
   <a class="brand" href="#">Metro Milano · Tortuga</a>
   <div class="tabs"><button data-tab="t1" class="on">I · Residenti e lavoro</button><button data-tab="t2">II · Servizi per quartiere</button></div>
   <span class="hspace"></span>
+  <button id="dark" title="Modalità scura / chiara">◐</button>
   <span id="fc"></span>
 </header>
 <nav id="nav"></nav>
@@ -558,6 +572,11 @@ const obs=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||e.in
 $$('section.frame').forEach(f=>obs.observe(f));
 drawTS();drawR1();drawn.a2=drawn.a3=1;
 buildNav();
+</script>
+<script>
+(function(){const b=document.body,k='qvm-dark',st=localStorage.getItem(k);
+if(st==='1'||(st===null&&matchMedia('(prefers-color-scheme: dark)').matches))b.classList.add('dark');
+document.getElementById('dark').onclick=()=>{b.classList.toggle('dark');localStorage.setItem(k,b.classList.contains('dark')?'1':'0')}})();
 </script>
 </body>
 </html>
