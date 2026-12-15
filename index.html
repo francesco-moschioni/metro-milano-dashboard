@@ -461,6 +461,11 @@ function divMap(svg,v,label){const ok=v.filter(x=>x!=null&&isFinite(x)),s=ok.map
   let g=NILPATH.map((p,i)=>`<path d="${p}" fill="${col(v[i])}" stroke="#fff" stroke-width=".6" data-i="${i}"/>`).join('');
   [-1,-.5,0,.5,1].forEach((k,j)=>{g+=`<rect x="${10+j*62}" y="${MH+8}" width="60" height="10" fill="${k>=0?mix(BASE,ORANGE,k):mix(BASE,NAVY,-k)}" stroke="#ccc" stroke-width=".4"/><text x="${10+j*62+30}" y="${MH+32}" font-size="11" text-anchor="middle" fill="#444">${k>0?'+':''}${fmt(mx*k,1)}%</text>`});
   g+=`<text x="${MW-8}" y="${MH+18}" font-size="12" text-anchor="end" fill="#444">${label}</text>`; svg.innerHTML=g}
+function seqMap(svg,v,label){const ok=v.filter(x=>x!=null&&isFinite(x)),mx=Math.max(...ok)||1;
+  const col=x=>x==null||!isFinite(x)?MISS:mix(LBASE,NAVY,Math.sqrt(Math.max(0,x)/mx));
+  let g=NILPATH.map((p,i)=>`<path d="${p}" fill="${col(v[i])}" stroke="#fff" stroke-width=".6" data-i="${i}"/>`).join('');
+  [0,.25,.5,.75,1].forEach((k,j)=>{g+=`<rect x="${10+j*62}" y="${MH+8}" width="60" height="10" fill="${mix(LBASE,NAVY,Math.sqrt(k))}" stroke="#ccc" stroke-width=".4"/><text x="${10+j*62+30}" y="${MH+32}" font-size="11" text-anchor="middle" fill="#444">${fmtS(mx*k)}</text>`});
+  g+=`<text x="${MW-8}" y="${MH+18}" font-size="12" text-anchor="end" fill="#444">${label}</text>`; svg.innerHTML=g}
 function setupCF(sec,o,st){
   const cf={m4:0,metro:0,sup:0,dest:2026}, map=sec.querySelector('.cfmap'), res=sec.querySelector('.cfres');
   const destVaries=[30,45,60].some(mi=>Math.abs((cfV(o.key,mi,'shap_000',2026)||0)-(cfV(o.key,mi,'shap_000',2021)||0))>1e-6);
@@ -473,7 +478,7 @@ function setupCF(sec,o,st){
       :`Realtà, settembre 2026: un residente medio raggiunge in ${mi}′ <b>${fmtS(real)}</b> ${o.unit}. Cambia un pezzo con i bottoni per vedere cosa sarebbe successo.`;
     const R=DATA.cf_nil[o.key][mi]['shap_000|2026'], S=DATA.cf_nil[o.key][mi][`${key()}|${cf.dest}`];
     const dv=R.map((r,i)=>pc(r,S[i]));
-    divMap(map,dv,p.length?`scenario rispetto alla realtà, ${mi}′`:`nessun cambiamento: scegli uno scenario`);
+    if(p.length)divMap(map,dv,`scenario rispetto alla realtà, ${mi}′`);else seqMap(map,R,`realtà 2026, ${mi}′`);
     map.querySelectorAll('path').forEach(q=>{const i=+q.dataset.i;q.onmousemove=e=>showTip(e,`<b>${NILS[i][1]}</b><br>realtà: ${fmtS(R[i])}<br>scenario: ${fmtS(S[i])}<br>differenza: ${pcT(dv[i])}`);q.onmouseleave=hideTip});
     drawDec(sec.querySelector('.cfdec'),decompose(o.key,mi));
     sec.querySelector('[data-cffine]').innerHTML='<tr><th>Scenario</th><th class="r">'+mi+'′</th><th class="r">vs realtà</th></tr>'+FINE.map(([k,l])=>{const x=cfV(o.key,mi,k,k==='A21'?2021:2026);return x==null?'':`<tr><td>${l}${k==='A21'?' (con destinazioni 2021)':''}</td><td class="r">${fmtS(x)}</td><td class="r">${x>=real?'+':''}${fmt((x/real-1)*100,2)}%</td></tr>`}).join('')}
