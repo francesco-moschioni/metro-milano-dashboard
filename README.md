@@ -1,4 +1,9 @@
-# Metro Milano — accessibilità coi mezzi pubblici (dashboard di lavoro)
+# Quanto è vicina Milano?
 
-Copia pubblica di `atm-od-tortuga/dashboard` (Tortuga). Due schede: I residenti e lavoro, II destinazioni per NIL.
-Ogni mappa e serie si scarica in JPG e CSV. La versione precedente della dashboard è in `v1/`.
+L'accessibilità coi mezzi pubblici a Milano, mese per mese, dal 2015 al 2026: quanti posti di lavoro, residenti e servizi si raggiungono da ogni zona della città in 30, 45 o 60 minuti.
+
+**Risultati preliminari** di Tortuga (dicembre 2026), ancora in verifica.
+
+Pagina: https://francesco-moschioni.github.io/metro-milano-dashboard/
+
+Fonti: orari ATM (archivio AMAT, Mobility Database); ISTAT; Comune di Milano; Regione Lombardia; Ministero dell'Istruzione; OpenStreetMap.

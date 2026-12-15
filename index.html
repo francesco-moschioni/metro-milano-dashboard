@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Metro Milano: accessibilità — dashboard di lavoro</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Tortuga: l'accessibilità coi mezzi pubblici a Milano, mese per mese, 2015–2026. Risultati preliminari.">
+<title>Quanto è vicina Milano? · Tortuga</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aaaakshat/cm-web-fonts@latest/fonts.css">
 <style>
 :root{--navy:#000154;--orange:#fb8c23;--ink:#1b1b1b;--muted:#6b6b6b;--rule:#d9d6cf;--paper:#fdfdfb;--tint:#eeeef6}
@@ -75,12 +77,33 @@ details.why p{margin:6px 0}
 .cfres{font-size:15.5px;margin:10px 0 6px}
 .cfres b{color:var(--navy)}
 @media(max-width:1000px){.grid,.grid2{grid-template-columns:1fr}h1{font-size:36px}}
+@media(max-width:700px){
+ body{font-size:16px}
+ header{gap:8px;padding:0 10px;height:auto;min-height:50px;flex-wrap:wrap}
+ header .brand{font-size:14px}
+ .tabs button{font-size:12px;padding:3px 6px}
+ #fc{display:none}
+ nav{top:50px}
+ section.frame{padding:92px 14px 40px;min-height:auto}
+ .fnum{display:none}
+ h1{font-size:30px}h2{font-size:24px}.sub{font-size:16px}
+ .abstract{text-align:left}
+ .big{font-size:38px}
+ .fig{padding:10px 8px}
+ .fig>div[style*="display:flex"]{flex-wrap:wrap}
+ #homeTS,#homeMapBox{flex:1 1 100%!important}#homeMapBox{max-width:320px;margin:0 auto}
+ .gl{grid-template-columns:1fr}
+ table{display:block;overflow-x:auto;font-size:13px}
+ .ctrl .lab{width:auto}
+ footer{grid-template-columns:1fr 1fr 50px;font-size:10.5px}footer div:nth-child(2){display:none}
+ svg{max-width:100%;height:auto}
+}
 </style>
 </head>
 <body>
 <header>
   <a class="brand" href="#">Metro Milano · Tortuga</a>
-  <div class="tabs"><button data-tab="t1" class="on">I · Residenti e lavoro</button><button data-tab="t2">II · Destinazioni per NIL</button></div>
+  <div class="tabs"><button data-tab="t1" class="on">I · Residenti e lavoro</button><button data-tab="t2">II · Servizi per quartiere</button></div>
   <span class="hspace"></span>
   <span id="fc"></span>
 </header>
@@ -96,12 +119,12 @@ details.why p{margin:6px 0}
     <div class="reveal">
       <h1>Quanto è vicina Milano?<sup style="color:var(--orange);font-size:24px">*</sup></h1>
       <div class="sub">L'accessibilità coi mezzi pubblici, mese per mese, 2015–2026</div>
-      <div class="sc" style="font-size:15px">Tortuga &nbsp;·&nbsp; <span style="color:var(--muted)">Dashboard di lavoro, dicembre 2026</span></div>
-      <p class="abstract"><b class="sc">Sommario.</b> Ricostruiamo la rete del trasporto pubblico milanese per ogni mese dal 2015 e misuriamo, per ogni esagono della città, cosa si raggiunge in <span class="num" data-go="30">30</span>, <span class="num" data-go="45">45</span> o <span class="num" data-go="60">60</span> minuti. Un residente medio raggiunge oggi in 45 minuti <span class="num" id="absJobs">—</span> posti di lavoro. La M4 da sola ne aggiunge il <span class="num" data-frame="a3" id="absM4">—</span>, ma il resto della rete nel frattempo ne ha tolti il <span class="num" data-frame="a3" id="absResto">—</span>. Nella seconda scheda, le stesse misure per ospedali, scuole e servizi, quartiere per quartiere.</p>
-      <div class="note">Mancano gli orari tra ottobre 2021 e maggio 2024: la serie ha un buco in quel periodo.</div>
+      <div class="sc" style="font-size:15px">Tortuga &nbsp;·&nbsp; <span style="color:var(--muted)">Risultati preliminari, dicembre 2026</span></div>
+      <p class="abstract"><b class="sc">Sommario.</b> Ricostruiamo la rete del trasporto pubblico milanese per ogni mese dal 2015 e misuriamo, per ogni zona della città (esagoni di circa 350 metri), cosa si raggiunge in <span class="num" data-go="30">30</span>, <span class="num" data-go="45">45</span> o <span class="num" data-go="60">60</span> minuti. Un residente medio raggiunge oggi in 45 minuti <span class="num" id="absJobs">—</span> posti di lavoro. La M4 da sola ne aggiunge il <span class="num" data-frame="a3" id="absM4">—</span>, ma il resto della rete nel frattempo ne ha tolti il <span class="num" data-frame="a3" id="absResto">—</span>. Nella seconda scheda, le stesse misure per ospedali, scuole e servizi, quartiere per quartiere.</p>
+      <div class="note"><b>* Risultati preliminari</b>, ancora in verifica: possono cambiare. Due punti aperti: negli orari del 2026 la M4 ha circa metà delle corse dichiarate da ATM, e non sappiamo ancora se il rallentamento della M5 sia reale. Mancano inoltre gli orari tra ottobre 2021 e maggio 2024: la serie ha un buco in quel periodo.</div>
     </div>
     <div class="fig reveal">
-      <div class="ctrl">Soglia <button data-min="30">30′</button><button data-min="45" class="on">45′</button><button data-min="60">60′</button>
+      <div class="ctrl">Minuti di viaggio <button data-min="30">30′</button><button data-min="45" class="on">45′</button><button data-min="60">60′</button>
         <span style="margin-left:auto">Mese <b id="mlab"></b></span></div>
       <input type="range" id="mslider" min="0" max="0" value="0">
       <div style="display:flex;gap:30px;margin:16px 0 4px">
@@ -110,7 +133,7 @@ details.why p{margin:6px 0}
       </div>
       <div style="display:flex;gap:10px;align-items:flex-start;margin-top:6px">
         <svg id="homeTS" viewBox="0 0 560 230" style="flex:1.7;min-width:0"></svg>
-        <div style="flex:1;min-width:0"><svg id="homeMap" style="width:100%"></svg>
+        <div id="homeMapBox" style="flex:1;min-width:0"><svg id="homeMap" style="width:100%"></svg>
           <div style="font-size:11.5px;color:var(--muted);line-height:1.25">Posti di lavoro raggiungibili per quartiere, variazione dal 2015 (<b id="homeMapY"></b>)</div></div>
       </div>
       <button id="play" style="font-family:inherit;margin-top:8px;border:1px solid var(--rule);background:#fff;padding:3px 12px;cursor:pointer">▶ anima 2015 → 2026</button>
@@ -125,7 +148,7 @@ details.why p{margin:6px 0}
   <div class="sub reveal">Dicembre 2019 → settembre 2026, per quintile di reddito</div>
   <div class="grid">
     <div class="fig reveal">
-      <div class="ctrl">Soglia <button data-r1="30">30′</button><button data-r1="45" class="on">45′</button><button data-r1="60">60′</button></div>
+      <div class="ctrl">Minuti di viaggio <button data-r1="30">30′</button><button data-r1="45" class="on">45′</button><button data-r1="60">60′</button></div>
       <svg id="r1" viewBox="0 0 520 300" width="100%"></svg>
       <div class="dl"><button id="r1Csv">Scarica dati (CSV)</button><button id="r1Jpg">Scarica grafico (JPG)</button></div>
       <div class="cap"><b>Figura 2.</b> Variazione % dei posti di lavoro raggiungibili (stima 2024, gli stessi nelle tre reti: cambia solo la rete). <span style="color:var(--orange)">■</span> effetto M4, <span style="color:var(--navy)">■</span> resto della rete.</div>
@@ -160,7 +183,7 @@ details.why p{margin:6px 0}
   <h2 class="reveal">Dieci anni di rete</h2>
   <div class="sub reveal">Cosa raggiunge un residente medio, mese per mese</div>
   <div class="fig reveal">
-    <div class="ctrl">Soglia <button data-ts="30">30′</button><button data-ts="45" class="on">45′</button><button data-ts="60">60′</button>
+    <div class="ctrl">Minuti di viaggio <button data-ts="30">30′</button><button data-ts="45" class="on">45′</button><button data-ts="60">60′</button>
       <span style="margin-left:14px">Destinazione</span><button data-td="lavoro_stima" class="on">posti di lavoro</button><button data-td="residenti_2011">residenti</button></div>
     <svg id="ts" viewBox="0 0 900 330" width="100%"></svg>
     <div class="dl"><button id="tsCsv">Scarica dati (CSV)</button><button id="tsJpg">Scarica grafico (JPG)</button></div>
@@ -177,12 +200,12 @@ details.why p{margin:6px 0}
   <h2 class="reveal">Come lo misuriamo</h2>
   <div class="grid reveal">
     <ol style="font-size:16px">
-      <li>Orari GTFS di ATM dal 2015 (archivio AMAT e Mobility Database); per ogni mese il lunedì con più corse.</li>
-      <li>Tempi porta a porta a piedi + mezzi, partenze 7:30–8:30, mediana; massimo 75 minuti.</li>
-      <li>Griglia di 1.738 esagoni H3 (risoluzione 9) sul Comune; 88 NIL.</li>
-      <li>Accessibilità cumulativa: somma delle destinazioni entro 30, 45, 60 minuti. Città e NIL: media sugli esagoni pesata per residenti 2023.</li>
+      <li>Orari ufficiali di ATM dal 2015 (formato GTFS, archivio AMAT e Mobility Database); per ogni mese il lunedì con più corse.</li>
+      <li>Tempi porta a porta a piedi e coi mezzi pubblici (metro, tram, bus), partenze 7:30–8:30, mediana; massimo 75 minuti.</li>
+      <li>La città è divisa in 1.738 esagoni larghi circa 350 metri; i risultati per quartiere usano gli 88 NIL (Nuclei di identità locale) del Comune.</li>
+      <li>Accessibilità: quante destinazioni (posti di lavoro, residenti, servizi) si raggiungono entro 30, 45 o 60 minuti. Per la città e i quartieri, media sugli esagoni pesata per i residenti del 2023.</li>
     </ol>
-    <div class="box">I tempi di viaggio sono calcolati una volta sola: una nuova destinazione si aggiunge in pochi minuti. Il catalogo delle fonti è in <i>docs/CATALOGO_DESTINAZIONI.md</i>.</div>
+    <div class="box"><b>Fonti.</b> Orari: ATM, AMAT, Mobility Database. Residenti e posti di lavoro: ISTAT (censimento 2011, ASIA), Comune di Milano. Servizi: Comune di Milano, Regione Lombardia, Ministero dell'Istruzione, OpenStreetMap. Calcolo dei tempi di viaggio con r5py.<br><br><b>Risultati preliminari</b>, a cura di Tortuga, dicembre 2026. I numeri possono cambiare con le verifiche in corso.</div>
   </div>
 </section>
 </div>
@@ -195,14 +218,14 @@ details.why p{margin:6px 0}
   <div class="sub reveal">Destinazioni ordinate da quella più sicura a quella meno sicura</div>
   <div class="fig reveal">
     <table id="outTable"></table>
-    <div class="cap"><b>Tabella 1.</b> Livello: <span class="lvl A">A</span>osservato ogni anno · <span class="lvl B">B</span>osservato, ma fermo o con pochi anni · <span class="lvl C">C</span>stima · <span class="lvl D">D</span>fotografia di oggi: cambia solo la rete. Clicca una riga per andare alla mappa.</div>
+    <div class="cap"><b>Tabella 1.</b> Affidabilità del dato: <span class="lvl A">A</span>osservato ogni anno · <span class="lvl B">B</span>osservato, ma fermo o con pochi anni · <span class="lvl C">C</span>stima · <span class="lvl D">D</span>fotografia di oggi: cambia solo la rete. Clicca una riga per andare alla mappa.</div>
   </div>
 </section>
 <div id="t2maps"></div>
 </div>
 </main>
 
-<footer><div>Tortuga</div><div>Quanto è vicina Milano?</div><div>Dicembre 2026</div><div id="fpage"></div></footer>
+<footer><div>Tortuga</div><div>Quanto è vicina Milano?</div><div>Preliminare · dic. 2026</div><div id="fpage"></div></footer>
 
 <script src="data.js"></script>
 <script>
@@ -325,14 +348,14 @@ const OUT=Object.fromEntries(DATA.outcomes.map(o=>[o.key,o]));
 function outcomeFrame(o,id,num){
   return `<section class="frame" id="${id}" data-out="${o.key}"><div class="fnum"></div>
   <h2 class="reveal"><span class="lvl ${o.level}">${o.level}</span>${num}. ${o.label}</h2>
-  <div class="sub reveal">${o.unit[0].toUpperCase()+o.unit.slice(1)} raggiungibili coi mezzi pubblici, media del NIL</div>
+  <div class="sub reveal">${o.unit[0].toUpperCase()+o.unit.slice(1)} raggiungibili coi mezzi pubblici, media del quartiere (NIL)</div>
   <div class="grid2">
    <div class="fig reveal">
-    <div class="ctrl">Soglia <button data-k="min" data-v="30">30′</button><button data-k="min" data-v="45" class="on">45′</button><button data-k="min" data-v="60">60′</button>
+    <div class="ctrl">Minuti di viaggio <button data-k="min" data-v="30">30′</button><button data-k="min" data-v="45" class="on">45′</button><button data-k="min" data-v="60">60′</button>
       <span style="margin-left:10px">Mostra</span><button data-k="mode" data-v="chg" class="on">variazione</button><button data-k="mode" data-v="lvl">livello</button></div>
     <div class="ctrl">dal <select data-k="ya"></select> al <select data-k="yb"></select></div>
     <svg class="map" viewBox="0 0 ${MW} ${MH+44}" width="100%"></svg>
-    <div class="dl"><button data-dl="jpg">Scarica mappa (JPG)</button><button data-dl="csv">Scarica dati per NIL (CSV)</button></div>
+    <div class="dl"><button data-dl="jpg">Scarica mappa (JPG)</button><button data-dl="csv">Scarica dati per quartiere (CSV)</button></div>
     <div class="cap"><b>Fonte:</b> ${o.source}. ${o.links.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener" style="color:#a85400">${t} ↗</a>`).join(' · ')}</div>
     <div class="note" data-note></div>
    </div>
@@ -478,7 +501,7 @@ function setupOutcome(sec){
     map.querySelectorAll('path').forEach(p=>{const i=+p.dataset.i;p.onmousemove=e=>{const N=DATA.nil[o.key][st.min];showTip(e,`<b>${NILS[i][1]}</b><br>${st.ya}: ${fmtS(N[st.ya][i])}<br>${st.yb}: ${fmtS(N[st.yb][i])}<br>variazione: ${pcT(pc(N[st.ya][i],N[st.yb][i]))}`)};p.onmouseleave=hideTip});
     // guadagni e perdite
     const N=DATA.nil[o.key][st.min], ch=NILS.map((n,i)=>[n[1],N[st.ya][i],N[st.yb][i],pc(N[st.ya][i],N[st.yb][i])]).filter(r=>r[3]!=null).sort((a,b)=>b[3]-a[3]);
-    const rows=a=>'<tr><th>NIL</th><th class="r">var.</th></tr>'+a.map(r=>`<tr><td>${r[0]}</td><td class="r">${pcT(r[3])}</td></tr>`).join('');
+    const rows=a=>'<tr><th>Quartiere</th><th class="r">var.</th></tr>'+a.map(r=>`<tr><td>${r[0]}</td><td class="r">${pcT(r[3])}</td></tr>`).join('');
     sec.querySelector('[data-gain]').innerHTML=rows(ch.slice(0,6)); sec.querySelector('[data-loss]').innerHTML=rows(ch.slice(-6).reverse());
     const notes=[]; if(o.level==='D'||Object.values(o.clamped).every(x=>x))notes.push("Fotografia di oggi: le destinazioni sono le stesse in tutti gli anni, quindi la variazione misura solo i cambiamenti della rete.");
     [st.ya,st.yb].forEach(y=>{if(o.clamped[y]&&!(Object.values(o.clamped).every(x=>x)))notes.push(`Anno ${y} (*): destinazioni ferme all'anno disponibile più vicino.`)});
