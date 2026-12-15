@@ -79,8 +79,20 @@ details.why p{margin:6px 0}
 
 body.dark{--ink:#e4e4ee;--muted:#a0a2bb;--rule:#3a3c58;--paper:#11122a;--tint:#1d1f45}
 body.dark h1,body.dark h2,body.dark .cf h3,body.dark .loss,body.dark details.why summary,body.dark .cfres b{color:#c3c5ff}
-body.dark .fig{color:#1b1b1b;border-color:#3a3c58}
-body.dark .fig .cap{color:#333}
+body.dark .fig{background:#161836;border-color:#3a3c58}
+body.dark .cap{color:#c8c8d8}
+body.dark svg text:not([fill]),body.dark svg text[fill="#444"]{fill:#c8c8d8}
+body.dark svg text[fill="#6b6b6b"],body.dark svg text[fill="#9a9a9a"],body.dark svg text[fill="#9a978f"]{fill:#a0a2bb}
+body.dark svg [fill="#fff"]{fill:#1a1c3a}body.dark svg [fill="#f4f4f4"],body.dark svg [fill="#f4f2ec"]{fill:#24264a}
+body.dark svg [stroke="#fff"]{stroke:#161836}body.dark svg [stroke="#ccc"],body.dark svg [stroke="#ddd"]{stroke:#4a4c70}body.dark svg [stroke="#eee"]{stroke:#2e3050}
+body.dark svg [stroke="#999"]{stroke:#7a7c98}body.dark svg [stroke="#1b1b1b"]{stroke:#c8c8d8}
+body.dark .ctrl button,body.dark .ctrl select,body.dark .dl button{background:#1d1f45;color:#e4e4ee;border-color:#3a3c58}
+body.dark .ctrl button.on{background:var(--c1);color:#11122a;border-color:var(--c1)}
+body.dark .big{color:var(--c1)!important}body.dark .big[style*="orange"]{color:var(--c2)!important}
+body.dark input[type=range]{accent-color:var(--c2)}
+#palp{position:fixed;top:80px;right:14px;z-index:30;background:var(--paper);color:var(--ink);border:1px solid var(--rule);padding:10px 12px;font-size:14px;display:none;box-shadow:0 4px 16px #0004}
+#palp.on{display:block}#palp label{display:flex;align-items:center;gap:8px;margin:4px 0}#palp input{width:36px;height:24px;border:none;padding:0;background:none}
+#palp button{font-family:inherit;font-size:13px;margin-top:6px;margin-right:4px;cursor:pointer}
 body.dark .note{background:#3a2a12;color:#ffd3a0}
 body.dark .gain{color:#ffb060}
 body.dark th{border-bottom-color:#e4e4ee}
@@ -118,10 +130,14 @@ body.dark #tip{background:#fff;color:#1b1b1b}
   <a class="brand" href="#">Metro Milano · Tortuga</a>
   <div class="tabs"><button data-tab="t1" class="on">I · Residenti e lavoro</button><button data-tab="t2">II · Servizi per quartiere</button></div>
   <span class="hspace"></span>
-  <button id="dark" title="Modalità scura / chiara">◐</button>
+  <button id="dark" title="Modalità scura / chiara">◐</button><button id="pal" title="Colori dei grafici" style="font-family:inherit;background:none;border:1px solid #5a5c9a;color:#c9c9e6;padding:2px 8px;cursor:pointer;font-size:14px">colori</button>
   <span id="fc"></span>
 </header>
 <nav id="nav"></nav>
+<div id="palp"><b class="sc">Colori dei grafici</b><span id="palmode" style="color:var(--muted)"></span>
+  <label><input type="color" id="pc1"> serie 1, cali, resto della rete</label>
+  <label><input type="color" id="pc2"> serie 2, aumenti, M4</label>
+  <button id="palok">Applica</button><button id="palrs">Ripristina</button></div>
 <div id="tip"></div>
 
 <main>
@@ -165,7 +181,7 @@ body.dark #tip{background:#fff;color:#1b1b1b}
       <div class="ctrl">Minuti di viaggio <button data-r1="30">30′</button><button data-r1="45" class="on">45′</button><button data-r1="60">60′</button></div>
       <svg id="r1" viewBox="0 0 520 300" width="100%"></svg>
       <div class="dl"><button id="r1Csv">Scarica dati (CSV)</button><button id="r1Jpg">Scarica grafico (JPG)</button></div>
-      <div class="cap"><b>Figura 2.</b> Variazione % dei posti di lavoro raggiungibili (stima 2024, gli stessi nelle tre reti: cambia solo la rete). <span style="color:var(--orange)">■</span> effetto M4, <span style="color:var(--navy)">■</span> resto della rete.</div>
+      <div class="cap"><b>Figura 2.</b> Variazione % dei posti di lavoro raggiungibili (stima 2024, gli stessi nelle tre reti: cambia solo la rete). <span style="color:var(--c2)">■</span> effetto M4, <span style="color:var(--c1)">■</span> resto della rete.</div>
     </div>
     <div class="reveal">
       <p class="theorem"><b>Il punto.</b> La M4 aumenta l'accessibilità al lavoro in tutti i quintili, ma nei quartieri più poveri il resto della rete ne toglie di più di quanto la M4 aggiunga.</p>
@@ -249,15 +265,21 @@ const fmt=(n,d=0)=>n==null||isNaN(n)?'—':Number(n).toLocaleString('it-IT',{max
 const fmtS=n=>Math.abs(n)>=1000?fmt(n):fmt(n,1);
 const MESI=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
 const mlab=m=>MESI[+m.slice(4)-1]+' '+m.slice(0,4);
-const NAVY='#000154', ORANGE='#fb8c23';
+const DARK=(()=>{const st=localStorage.getItem('qvm-dark');return st==='1'||(st===null&&matchMedia('(prefers-color-scheme: dark)').matches)})();
+if(DARK)document.body.classList.add('dark');
+const PAL_DEF=DARK?{c1:'#8c90ff',c2:'#fb8c23'}:{c1:'#000154',c2:'#fb8c23'};
+const PAL=Object.assign({},PAL_DEF,JSON.parse(localStorage.getItem('qvm-pal-'+(DARK?'d':'l'))||'{}'));
+const NAVY=PAL.c1, ORANGE=PAL.c2, BASE=DARK?'#1a1c3a':'#ffffff', MISS=DARK?'#2a2c48':'#eee', LBASE=DARK?'#1a1c3a':'#eef0f8';
+document.body.style.setProperty('--c1',NAVY);document.body.style.setProperty('--c2',ORANGE);
 function toggle(sel,b){$$(sel).forEach(x=>x.classList.toggle('on',x===b))}
 function downloadBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function downloadCSV(rows,name){const s=rows.map(r=>r.map(v=>v==null?'':(/[",;\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v)).join(',')).join('\n');downloadBlob(new Blob(['﻿'+s],{type:'text/csv;charset=utf-8'}),name)}
+function DARKFIX(h){if(!DARK)return h;const m={'fill="#444"':'fill="#c8c8d8"','fill="#6b6b6b"':'fill="#a0a2bb"','fill="#9a9a9a"':'fill="#8a8ca8"','fill="#9a978f"':'fill="#8a8ca8"','fill="#fff"':'fill="#1a1c3a"','fill="#f4f4f4"':'fill="#24264a"','fill="#f4f2ec"':'fill="#24264a"','stroke="#fff"':'stroke="#11122a"','stroke="#ccc"':'stroke="#4a4c70"','stroke="#eee"':'stroke="#2e3050"','stroke="#ddd"':'stroke="#3a3c5c"','stroke="#999"':'stroke="#7a7c98"','stroke="#1b1b1b"':'stroke="#c8c8d8"','stroke="#b9b6ae"':'stroke="#5a5c80"'};for(const k in m)h=h.split(k).join(m[k]);return h.replace(/<text(?![^>]*fill=)/g,'<text fill="#c8c8d8"')}
 function svgToJpg(svgEl,name,title,subtitle,source){
   const vb=svgEl.viewBox.baseVal, W=vb.width, H=vb.height, top=58, bot=30;
-  const inner=svgEl.innerHTML.replace(/class="[^"]*"/g,'');
+  const inner=DARKFIX(svgEl.innerHTML.replace(/class="[^"]*"/g,''));
   const s=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H+top+bot}" viewBox="0 0 ${W} ${H+top+bot}" font-family="Georgia,serif">
-   <rect width="100%" height="100%" fill="#fff"/><text x="12" y="24" font-size="19" fill="${NAVY}">${title}</text>
+   <rect width="100%" height="100%" fill="${DARK?'#11122a':'#fff'}"/><text x="12" y="24" font-size="19" fill="${NAVY}">${title}</text>
    <text x="12" y="45" font-size="13" font-style="italic" fill="${ORANGE}">${subtitle}</text>
    <g transform="translate(0,${top})">${inner}</g>
    <text x="12" y="${H+top+bot-10}" font-size="10.5" fill="#6b6b6b">Fonte: elaborazione Tortuga su ${source}</text></svg>`;
@@ -301,11 +323,11 @@ function homeTS(i){const svg=$('#homeTS');if(!svg)return;
   const all=ser.flat().map(r=>r[1]), lo=Math.floor(Math.min(...all)/5)*5, hi=Math.ceil(Math.max(...all)/5)*5;
   const Y=v=>T+(hi-v)/(hi-lo)*(H-T-B), upto=months[i];
   const path=s=>{let d='',prev=null;for(const [m,v] of s){if(m>upto)break;const gap=prev&&(ym(m)-ym(prev))>0.25;d+=(d&&!gap?'L':'M')+X(m).toFixed(1)+','+Y(v).toFixed(1);prev=m}return d};
-  let g='';for(let v=lo;v<=hi;v+=5){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===100?'#b9b6ae':'#ece9e2'}"/><text x="${L-5}" y="${Y(v)+3.5}" text-anchor="end" font-size="10" fill="#6b6b6b">${v}</text>`}
+  let g='';for(let v=lo;v<=hi;v+=5){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===100?(DARK?'#5a5c80':'#b9b6ae'):(DARK?'#2e3050':'#ece9e2')}"/><text x="${L-5}" y="${Y(v)+3.5}" text-anchor="end" font-size="10" fill="#6b6b6b">${v}</text>`}
   for(let y=2015;y<=2026;y++){const xx=L+(y-x0)/(x1-x0)*(W-L-R);g+=`<text x="${xx}" y="${H-7}" text-anchor="middle" font-size="10" fill="#6b6b6b">${y}</text>`}
   const xs=L+(2021+9/12-x0)/(x1-x0)*(W-L-R), xe=L+(2024+4/12-x0)/(x1-x0)*(W-L-R);
   g+=`<rect x="${xs}" y="${T}" width="${xe-xs}" height="${H-T-B}" fill="#f4f2ec"/><text x="${(xs+xe)/2}" y="${T+12}" text-anchor="middle" font-size="9.5" fill="#9a978f">orari mancanti</text>`;
-  const cols=['var(--navy)','var(--orange)'];
+  const cols=[NAVY,ORANGE];
   ser.forEach((s,k)=>{g+=`<path d="${path(s)}" fill="none" stroke="${cols[k]}" stroke-width="2"/>`;
     const r=s.filter(x=>x[0]<=upto).pop(); if(r)g+=`<circle cx="${X(r[0])}" cy="${Y(r[1])}" r="3.5" fill="${cols[k]}"/><text x="${Math.min(X(r[0])+6,W-R-30)}" y="${Y(r[1])+(k?12:-6)}" font-size="10.5" fill="${cols[k]}">${fmt(r[1],1)}</text>`});
   g+=`<line x1="${X(upto)}" x2="${X(upto)}" y1="${T}" y2="${H-B}" stroke="#b9b6ae" stroke-dasharray="2,3"/>`;
@@ -347,10 +369,10 @@ const mix=(a,b,k)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const
 function homeMap(i){const svg=$('#homeMap'); if(!svg)return; const N=DATA.nil.lavoro_stima[thr], ys=Object.keys(N).map(Number).sort((a,b)=>a-b);
   const y=+months[i].slice(0,4), yr=ys.filter(v=>v<=y).pop()||ys[0], base=N[ys[0]], cur=N[yr];
   const v=cur.map((x,k)=>base[k]?(x/base[k]-1)*100:null), mx=25;
-  const col=x=>x==null?'#eee':x>=0?mix('#ffffff',ORANGE,Math.min(1,x/mx)):mix('#ffffff',NAVY,Math.min(1,-x/mx));
+  const col=x=>x==null?MISS:x>=0?mix(BASE,ORANGE,Math.min(1,x/mx)):mix(BASE,NAVY,Math.min(1,-x/mx));
   svg.setAttribute('viewBox',`0 0 ${MW} ${MH+34}`);
   let g=NILPATH.map((p,k)=>`<path d="${p}" fill="${col(v[k])}" stroke="#fff" stroke-width=".8" style="transition:fill .35s"><title>${NILS[k][1]}: ${v[k]==null?'—':(v[k]>0?'+':'')+fmt(v[k],1)+'%'}</title></path>`).join('');
-  [-1,-.5,0,.5,1].forEach((k,j)=>{g+=`<rect x="${8+j*100}" y="${MH+6}" width="98" height="10" fill="${k>=0?mix('#ffffff',ORANGE,k):mix('#ffffff',NAVY,-k)}" stroke="#ccc" stroke-width=".5"/><text x="${8+j*100+49}" y="${MH+32}" font-size="20" text-anchor="middle" fill="#444">${k>0?'+':''}${fmt(mx*k,0)}%</text>`});
+  [-1,-.5,0,.5,1].forEach((k,j)=>{g+=`<rect x="${8+j*100}" y="${MH+6}" width="98" height="10" fill="${k>=0?mix(BASE,ORANGE,k):mix(BASE,NAVY,-k)}" stroke="#ccc" stroke-width=".5"/><text x="${8+j*100+49}" y="${MH+32}" font-size="20" text-anchor="middle" fill="#444">${k>0?'+':''}${fmt(mx*k,0)}%</text>`});
   svg.innerHTML=g; $('#homeMapY').textContent=yr===y?String(yr):`${yr}, ultimo anno con dati per quartiere`}
 homeMapReady=true; upd1();
 const YEARS=Object.keys(DATA.nil.posti_letto[45]).map(Number);
@@ -379,7 +401,7 @@ function outcomeFrame(o,id,num){
      <div class="cap">Città, mese per mese. Tratteggio: destinazioni ferme all'ultimo anno disponibile, cambia solo la rete.</div></div>
     <div class="gl" style="margin-top:12px"><div><h4 class="gain">Hanno guadagnato di più</h4><table data-gain></table></div><div><h4 class="loss">Hanno perso di più</h4><table data-loss></table></div></div>
     <div class="fig" style="margin-top:12px">
-     <h4 style="margin:0 0 6px;font-weight:normal;font-variant:small-caps;font-size:15px;color:var(--navy)">Quali linee hanno pesato</h4>
+     <h4 style="margin:0 0 6px;font-weight:normal;font-variant:small-caps;font-size:15px;color:var(--c1)">Quali linee hanno pesato</h4>
      <div class="ctrl">Quartiere <select data-nilsel></select> <span style="color:var(--muted);font-size:13px">oppure clicca sulla mappa</span></div>
      <div data-lineres style="font-size:14.5px"></div>
      <details class="why"><summary>Come si legge (apri)</summary><p>Per ogni linea di bus, tram o metro cambiata tra settembre 2021 e settembre 2026 abbiamo ricalcolato la rete reale del 2026 con <b>solo quella linea</b> rimessa com'era nel 2021 (stesse corse, stesse fermate), lasciando tutto il resto com'è. La percentuale è quanto quel cambiamento ha spostato l'accessibilità del quartiere tra il 2021 e il 2026, prendendo il 2021 come base: <span class="gain">+2%</span> accanto a una linea nuova vuol dire che quella linea ha aggiunto il 2%; <span class="loss">−3%</span> accanto a una linea tagliata vuol dire che il taglio è costato il 3%. La M4 è calcolata allo stesso modo (rete 2026 con e senza M4). Le destinazioni sono quelle del 2026, quindi qui si misura solo la rete. Gli effetti di linee diverse non si sommano esattamente (le linee si sostituiscono a vicenda).</p><p>"Tagliata" vuol dire meno corse al giorno, ma un taglio può portare anche orari diversi. Per questo una linea tagliata può comparire tra le cose che hanno <i>aggiunto</i>: il tram 5 nel 2026 ha meno corse ma impiega circa due minuti in meno sul tratto verso Niguarda e l'ospedale, e lì conta di più la velocità.</p></details>
@@ -407,7 +429,7 @@ function outcomeFrame(o,id,num){
     <div>
      <div class="fig"><svg class="cfdec" viewBox="0 0 560 250" width="100%"></svg>
       <div class="dl"><button data-dl="decjpg">Scarica grafico (JPG)</button></div>
-      <div class="cap">Perché è cambiata: variazione % della città tra settembre 2021 e settembre 2026, divisa nei pezzi (media pesata per residenti, alla soglia scelta sopra). <span style="color:var(--orange)">■</span> aggiunge, <span style="color:var(--navy)">■</span> toglie.</div></div>
+      <div class="cap">Perché è cambiata: variazione % della città tra settembre 2021 e settembre 2026, divisa nei pezzi (media pesata per residenti, alla soglia scelta sopra). <span style="color:var(--c2)">■</span> aggiunge, <span style="color:var(--c1)">■</span> toglie.</div></div>
      <details class="why"><summary>Pezzi più fini (apri)</summary><table data-cffine></table>
       <p style="font-size:13px">Ogni riga: la rete reale 2026 con un solo cambiamento, destinazioni 2026. Scenari costruiti a ottobre 2026 (tag <i>esperimenti-2026-12</i>).</p></details>
     </div>
@@ -429,15 +451,15 @@ function decompose(o,mi){ // cambiamento reale A21|2021 -> shap_000|2026, in % d
 function drawDec(svg,d){const W=560,H=250,l=120,r=60,t=12,rows=[['Cambiamento reale',d.tot],...d.parts],rh=(H-t-20)/rows.length;
   const mx=Math.max(1,...rows.map(x=>Math.abs(x[1])))*1.1, X=v=>l+(W-l-r)*(v+mx)/(2*mx);
   let g=`<line x1="${X(0)}" x2="${X(0)}" y1="${t-4}" y2="${H-16}" stroke="#999" stroke-width=".7"/>`;
-  rows.forEach(([lab,v],i)=>{const y=t+i*rh+4,h=rh-10,c=i===0?'#555':v>=0?ORANGE:NAVY;
+  rows.forEach(([lab,v],i)=>{const y=t+i*rh+4,h=rh-10,c=i===0?(DARK?'#c8c8d8':'#555'):v>=0?ORANGE:NAVY;
     g+=`<text x="${l-8}" y="${y+h/2+4}" font-size="13" text-anchor="end"${i===0?' font-weight="bold"':''}>${lab}</text><rect x="${Math.min(X(0),X(v))}" y="${y}" width="${Math.abs(X(v)-X(0))}" height="${h}" fill="${c}"/>
     <text x="${v>=0?X(v)+5:X(v)-5}" y="${y+h/2+4}" font-size="12.5" text-anchor="${v>=0?'start':'end'}">${v>0?'+':''}${fmt(v,2)}%</text>`;
     if(i===0)g+=`<line x1="${l-100}" x2="${W-10}" y1="${y+h+5}" y2="${y+h+5}" stroke="#ddd"/>`});
   svg.innerHTML=g}
 function divMap(svg,v,label){const ok=v.filter(x=>x!=null&&isFinite(x)),s=ok.map(Math.abs).sort((a,b)=>a-b),mx=Math.max(s[Math.floor(s.length*.95)]||0,0.5);
-  const col=x=>x==null||Number.isNaN(x)?'#eee':x>=0?mix('#ffffff',ORANGE,Math.min(1,x/mx)):mix('#ffffff',NAVY,Math.min(1,-x/mx));
+  const col=x=>x==null||Number.isNaN(x)?MISS:x>=0?mix(BASE,ORANGE,Math.min(1,x/mx)):mix(BASE,NAVY,Math.min(1,-x/mx));
   let g=NILPATH.map((p,i)=>`<path d="${p}" fill="${col(v[i])}" stroke="#fff" stroke-width=".6" data-i="${i}"/>`).join('');
-  [-1,-.5,0,.5,1].forEach((k,j)=>{g+=`<rect x="${10+j*62}" y="${MH+8}" width="60" height="10" fill="${k>=0?mix('#ffffff',ORANGE,k):mix('#ffffff',NAVY,-k)}" stroke="#ccc" stroke-width=".4"/><text x="${10+j*62+30}" y="${MH+32}" font-size="11" text-anchor="middle" fill="#444">${k>0?'+':''}${fmt(mx*k,1)}%</text>`});
+  [-1,-.5,0,.5,1].forEach((k,j)=>{g+=`<rect x="${10+j*62}" y="${MH+8}" width="60" height="10" fill="${k>=0?mix(BASE,ORANGE,k):mix(BASE,NAVY,-k)}" stroke="#ccc" stroke-width=".4"/><text x="${10+j*62+30}" y="${MH+32}" font-size="11" text-anchor="middle" fill="#444">${k>0?'+':''}${fmt(mx*k,1)}%</text>`});
   g+=`<text x="${MW-8}" y="${MH+18}" font-size="12" text-anchor="end" fill="#444">${label}</text>`; svg.innerHTML=g}
 function setupCF(sec,o,st){
   const cf={m4:0,metro:0,sup:0,dest:2026}, map=sec.querySelector('.cfmap'), res=sec.querySelector('.cfres');
@@ -503,11 +525,11 @@ function setupOutcome(sec){
   function draw(){
     const v=values(), ok=v.filter(x=>x!=null);
     let col, legend;
-    if(st.mode==='lvl'){const mx=Math.max(...ok); col=x=>x==null?'#eee':mix('#eef0f8',NAVY,Math.sqrt(x/mx));
-      legend=[0,.25,.5,.75,1].map(k=>[mix('#eef0f8',NAVY,Math.sqrt(k)),fmtS(mx*k)]);}
+    if(st.mode==='lvl'){const mx=Math.max(...ok); col=x=>x==null?MISS:mix(LBASE,NAVY,Math.sqrt(x/mx));
+      legend=[0,.25,.5,.75,1].map(k=>[mix(LBASE,NAVY,Math.sqrt(k)),fmtS(mx*k)]);}
     else{const s=[...ok].filter(isFinite).map(Math.abs).sort((a,b)=>a-b), mx=Math.max(s[Math.floor(s.length*.95)]||1,0.5);
-      col=x=>x==null?'#eee':x>=0?mix('#ffffff',ORANGE,Math.min(1,x/mx)):mix('#ffffff',NAVY,Math.min(1,-x/mx));
-      legend=[-1,-.5,0,.5,1].map(k=>[k>=0?mix('#ffffff',ORANGE,k):mix('#ffffff',NAVY,-k),(k>0?'+':'')+fmt(mx*k,1)+'%'])}
+      col=x=>x==null?MISS:x>=0?mix(BASE,ORANGE,Math.min(1,x/mx)):mix(BASE,NAVY,Math.min(1,-x/mx));
+      legend=[-1,-.5,0,.5,1].map(k=>[k>=0?mix(BASE,ORANGE,k):mix(BASE,NAVY,-k),(k>0?'+':'')+fmt(mx*k,1)+'%'])}
     let g=NILPATH.map((p,i)=>`<path d="${p}" fill="${col(v[i])}" stroke="#fff" stroke-width=".6" data-i="${i}"/>`).join('');
     legend.forEach(([c,l],k)=>{g+=`<rect x="${10+k*62}" y="${MH+8}" width="60" height="10" fill="${c}" stroke="#ccc" stroke-width=".4"/><text x="${10+k*62+30}" y="${MH+32}" font-size="11" text-anchor="middle" fill="#444">${l}</text>`});
     g+=`<text x="${MW-8}" y="${MH+18}" font-size="12" text-anchor="end" fill="#444">${st.mode==='lvl'?'livello '+st.yb:'variazione % '+st.ya+'→'+st.yb}, ${st.min}′</text>`;
@@ -574,9 +596,16 @@ drawTS();drawR1();drawn.a2=drawn.a3=1;
 buildNav();
 </script>
 <script>
-(function(){const b=document.body,k='qvm-dark',st=localStorage.getItem(k);
-if(st==='1'||(st===null&&matchMedia('(prefers-color-scheme: dark)').matches))b.classList.add('dark');
-document.getElementById('dark').onclick=()=>{b.classList.toggle('dark');localStorage.setItem(k,b.classList.contains('dark')?'1':'0')}})();
+(function(){const $=id=>document.getElementById(id),key='qvm-pal-'+(DARK?'d':'l');
+const go=()=>{const cur=[...document.querySelectorAll('.tab.on section.frame')].filter(x=>x.getBoundingClientRect().top<innerHeight/2).pop();sessionStorage.setItem('qvm-y',cur?cur.id:'');sessionStorage.setItem('qvm-t',document.querySelector('.tab.on').id);location.reload()};
+$('dark').onclick=()=>{localStorage.setItem('qvm-dark',DARK?'0':'1');go()};
+$('pc1').value=NAVY;$('pc2').value=ORANGE;$('palmode').textContent=DARK?' (modalità scura)':' (modalità chiara)';
+$('pal').onclick=()=>$('palp').classList.toggle('on');
+$('palok').onclick=()=>{localStorage.setItem(key,JSON.stringify({c1:$('pc1').value,c2:$('pc2').value}));go()};
+$('palrs').onclick=()=>{localStorage.removeItem(key);go()};
+const t=sessionStorage.getItem('qvm-t'),y=sessionStorage.getItem('qvm-y');
+if(t){sessionStorage.removeItem('qvm-t');const b=document.querySelector(`[data-tab=${t}]`);if(b&&t!=='t1')b.click()}
+if(y){sessionStorage.removeItem('qvm-y');setTimeout(()=>{const e=document.getElementById(y);if(e)e.scrollIntoView()},600)}})();
 </script>
 </body>
 </html>
