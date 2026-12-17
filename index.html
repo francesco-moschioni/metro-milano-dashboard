@@ -180,13 +180,13 @@ body.dark #tip{background:#fff;color:#1b1b1b}
 <section class="frame" id="a3">
   <div class="fnum"></div>
   <h2 class="reveal">La M4 e il resto della rete</h2>
-  <div class="sub reveal">Dicembre 2019 → settembre 2026, per quintile di reddito</div>
+  <div class="sub reveal">Dicembre 2019 → dicembre 2026, per quintile di reddito</div>
   <div class="grid">
     <div class="fig reveal">
       <div class="ctrl">Minuti di viaggio <button data-r1="30">30′</button><button data-r1="45" class="on">45′</button><button data-r1="60">60′</button></div>
       <svg id="r1" viewBox="0 0 520 300" width="100%"></svg>
       <div class="dl"><button id="r1Csv">Scarica dati (CSV)</button><button id="r1Jpg">Scarica grafico (JPG)</button></div>
-      <div class="cap"><b>Figura 2.</b> Variazione % dei posti di lavoro raggiungibili (stima 2024, gli stessi nelle tre reti: cambia solo la rete). <span style="color:var(--c2)">■</span> effetto M4, <span style="color:var(--c1)">■</span> resto della rete.</div>
+      <div class="cap"><b>Figura 2.</b> Variazione % dei posti di lavoro raggiungibili (stima 2024, gli stessi nelle tre reti: cambia solo la rete). <span style="color:var(--c2)">■</span> effetto M4, <span style="color:var(--c1)">■</span> resto della rete. Rete 2026: lunedì 14 dicembre. Il feed ATM da agosto a novembre 2026 dà la M4 a metà frequenza (un treno ogni 4 minuti in punta invece di 2) senza avvisi ATM che lo spieghino; con il 28 settembre la M4 vale +6,7% invece di +7,6%.</div>
     </div>
     <div class="reveal">
       <p class="theorem"><b>Il punto.</b> La M4 aumenta l'accessibilità al lavoro in tutti i quintili, ma nei quartieri più poveri il resto della rete ne toglie di più di quanto la M4 aggiunga.</p>
@@ -278,7 +278,7 @@ body.dark #tip{background:#fff;color:#1b1b1b}
 <section class="frame" id="c1">
   <div class="fnum"></div>
   <h2 class="reveal">Una metro ad anello: la M6</h2>
-  <div class="sub reveal">Cosa aggiungerebbe alla rete di settembre 2026 l'ipotesi circolare presentata da MM</div>
+  <div class="sub reveal">Cosa aggiungerebbe alla rete di dicembre 2026 l'ipotesi circolare presentata da MM</div>
   <div class="grid">
     <div class="fig reveal">
       <div class="ctrl">Mostra <button data-m6k="pct" class="on">lavoro raggiungibile</button><button data-m6k="near_m6">vicino a una stazione M6</button><button data-m6k="new_metro">prima volta vicino a una metro</button></div>
@@ -304,7 +304,7 @@ body.dark #tip{background:#fff;color:#1b1b1b}
   <div class="reveal" style="max-width:760px">
     <p><b>Lo stato del progetto.</b> Nessun tracciato è approvato. L'ipotesi più avanzata è un anello di 27,8 km con 23 stazioni che incrocia tutte le metro esistenti e diversi nodi ferroviari; a novembre 2026 è stata discussa nel percorso partecipativo del Comune, che si chiude con una presentazione pubblica a marzo 2027. Un primo lotto vale circa 540 milioni per 5-6 km più il deposito, ma non è deciso quale tratto. Secondo gli appunti dell'incontro del 23 novembre riportati da Urbanfile, il rapporto benefici/costi dell'anello è sotto 1 e lo supera solo se la domanda torna ai livelli pre-pandemia.</p>
     <p><b>Le stazioni</b>, nell'ordine dell'anello: <span id="m6List"></span>. Le liste pubblicate differiscono in qualche nome (Piola, Lodi o Cuoco, Vigentino al posto di Scalo Romana e Quaranta).</p>
-    <p><b>Come l'abbiamo simulata.</b> Alla rete ATM di lunedì 28 settembre 2026 aggiungiamo la sola M6, senza togliere né spostare bus o tram. Stazioni: dove esiste l'interscambio, la fermata della metro di oggi; altrimenti il punto indicato da OpenStreetMap per il nome della stazione; per Romagna, Scalo Romana e Quaranta una nostra stima. Treni ogni 3 minuti in entrambi i sensi dalle 5:30 alle 24 (Urbanfile: 3-4 minuti), 33 km/h tra le stazioni sui 27,8 km più 25 secondi di sosta: circa 28 km/h di velocità commerciale, come la M5. Poi gli stessi tempi porta a porta del resto della pagina (7:30–8:30, mediana) e gli stessi posti di lavoro (stima 2024). È un ordine di grandezza dell'effetto di rete, non una previsione: non conta i cantieri, la nuova domanda, né i bus che verrebbero riorganizzati.</p>
+    <p><b>Come l'abbiamo simulata.</b> Alla rete ATM di lunedì 14 dicembre 2026 aggiungiamo la sola M6, senza togliere né spostare bus o tram. Stazioni: dove esiste l'interscambio, la fermata della metro di oggi; altrimenti il punto indicato da OpenStreetMap per il nome della stazione; per Romagna, Scalo Romana e Quaranta una nostra stima. Treni ogni 3 minuti in entrambi i sensi dalle 5:30 alle 24 (Urbanfile: 3-4 minuti), 33 km/h tra le stazioni sui 27,8 km più 25 secondi di sosta: circa 28 km/h di velocità commerciale, come la M5. Poi gli stessi tempi porta a porta del resto della pagina (7:30–8:30, mediana) e gli stessi posti di lavoro (stima 2024). È un ordine di grandezza dell'effetto di rete, non una previsione: non conta i cantieri, la nuova domanda, né i bus che verrebbero riorganizzati.</p>
     <p class="cap">Fonti: Urbanfile, "Milano M6: la metropolitana rosa circolare" (27/11/2026); INGENIO, "Linea metro rosa M6 Milano" (agg. 27/11/2026); la Repubblica Milano sul percorso partecipativo. Stazioni e coordinate: <code>data_raw/raw/docs_public/m6_stazioni.csv</code>; codice: <code>src/05_routing/route_m6.py</code>, <code>src/06_accessibility/m6.py</code>.</p>
   </div>
 </section>
@@ -419,7 +419,7 @@ function drawR1(){const q=DATA.m4_quint.filter(r=>r.minutes===r1m),svg=$('#r1'),
   $('#r1t').innerHTML='<tr><th>Quintile</th><th class="r">M4</th><th class="r">Resto</th><th class="r">Netto</th></tr>'+q.map(r=>`<tr><td>${r.quintile}</td><td class="r">+${fmt(r.m4_pct,2)}%</td><td class="r">${fmt(r.resto_pct,2)}%</td><td class="r">${fmt(r.m4_pct+r.resto_pct,2)}%</td></tr>`).join('')}
 $$('[data-r1]').forEach(b=>b.onclick=()=>{r1m=+b.dataset.r1;toggle('[data-r1]',b);drawR1()});
 $('#r1Csv').onclick=()=>downloadCSV([['quintile','minuti','m4_pct','resto_pct','residenti'],...DATA.m4_quint.map(r=>[r.quintile,r.minutes,r.m4_pct,r.resto_pct,r.residents])],'m4_rete_quintili.csv');
-$('#r1Jpg').onclick=()=>svgToJpg($('#r1'),`m4_rete_${r1m}min.jpg`,'La M4 e il resto della rete',`Variazione % dei posti di lavoro raggiungibili in ${r1m}′, dic. 2019 → set. 2026, per quintile di reddito`,'orari ATM, ISTAT (CIS 2011, ASIA) e MEF (IRPEF 2023)');
+$('#r1Jpg').onclick=()=>svgToJpg($('#r1'),`m4_rete_${r1m}min.jpg`,'La M4 e il resto della rete',`Variazione % dei posti di lavoro raggiungibili in ${r1m}′, dic. 2019 → dic. 2026, per quintile di reddito`,'orari ATM, ISTAT (CIS 2011, ASIA) e MEF (IRPEF 2023)');
 
 // ---------- mappe per NIL ----------
 const NILS=DATA.nils; let lo0=99,lo1=0,la0=99,la1=0; NILS.forEach(n=>n[2].forEach(r=>r.forEach(([x,y])=>{lo0=Math.min(lo0,x);lo1=Math.max(lo1,x);la0=Math.min(la0,y);la1=Math.max(la1,y)})));
@@ -435,12 +435,12 @@ svg.setAttribute('viewBox',`0 0 ${MW} ${MH+44}`);
 $('#m6List').textContent=ST.map(s=>s[0]).join(', ');
 const c45=M.city.find(r=>r.minutes===45), q=M.quint.filter(r=>r.minutes===45), P=M.prox;
 $('#m6Punto').innerHTML=`<b>Il punto.</b> Con l'anello, a 45 minuti il residente medio raggiungerebbe il ${fmt(c45.pct,1)}% di posti di lavoro in più. I residenti a meno di 800 m da una metro passerebbero dal ${fmt(P.oggi,0)}% al ${fmt(P.con_m6,0)}%: circa ${fmt(Math.round(P.nuovi/1000))} mila persone sarebbero per la prima volta vicino a una stazione. Guadagna di più ${q[0].pct>q.at(-1).pct?'il quinto più povero dei residenti':'il quinto più ricco dei residenti'}: +${fmt(q[0].pct,1)}% contro +${fmt(q.at(-1).pct,1)}% del più ricco (media delle variazioni dei singoli esagoni, per questo più alta del dato medio).`;
-const DEF={pct:m=>`Variazione % dei posti di lavoro raggiungibili in ${m} minuti, M6 aggiunta alla rete di settembre 2026; media sui residenti 2023 degli esagoni del quartiere.`,
+const DEF={pct:m=>`Variazione % dei posti di lavoro raggiungibili in ${m} minuti, M6 aggiunta alla rete di dicembre 2026; media sui residenti 2023 degli esagoni del quartiere.`,
  near_m6:()=>'Quota di residenti (2023) a meno di 800 m in linea d\'aria da una stazione M6.',
  new_metro:()=>'Quota di residenti (2023) a meno di 800 m da una stazione M6 e oggi a più di 800 m da qualsiasi stazione M1–M5.'};
 const val=()=>k==='pct'?M.nil['pct_'+mi]:M.nil[k];
 function draw(){const v=val();
-  if(k==='pct')divMap(svg,v,`${mi}′, M6 vs rete 2026`);else seqMap(svg,v,'% residenti');
+  if(k==='pct')divMap(svg,v,`${mi}′, M6 vs rete dic. 2026`);else seqMap(svg,v,'% residenti');
   const pts=ST.map(s=>[PX(s[1]),PY(s[2])]);
   let g=`<path d="M${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')}Z" fill="none" stroke="${PINK}" stroke-width="2.4" stroke-dasharray="5 3" opacity=".9"/>`;
   ST.forEach((s,i)=>{const [x,y]=pts[i];g+=`<circle cx="${x}" cy="${y}" r="3.6" fill="#fff" stroke="${PINK}" stroke-width="2"><title>${s[0]} (${s[3]})</title></circle>`});
