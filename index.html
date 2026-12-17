@@ -102,7 +102,7 @@ body.dark a{color:#ffb060}
 body.dark #tip{background:#fff;color:#1b1b1b}
 #trip{display:inline-flex;margin-right:8px}#trip button{font-family:inherit;background:none;border:1px solid #5a5c9a;color:#c9c9e6;padding:2px 8px;cursor:pointer;font-size:14px}#trip button+button{border-left:none}#trip button.on{background:#fb8c23;border-color:#fb8c23;color:#000154}
 #dirnote{display:none;background:#fff3e6;border-left:4px solid #fb8c23;padding:8px 14px;font-size:14px;color:#333}body.direct #dirnote{display:block}.dn-all{display:none}body.directall .dn-all{display:inline}body.directall .dn-part{display:none}body.dark #dirnote{background:#2a2238;color:#ddd}
-.cvgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}@media(max-width:700px){.cvgrid{grid-template-columns:1fr}}
+.cvh{font-size:13.5px;color:var(--muted);margin:2px 0 2px}.cvgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}@media(max-width:700px){.cvgrid{grid-template-columns:1fr}}
 #dark{font-family:inherit;background:none;border:1px solid #5a5c9a;color:#c9c9e6;padding:2px 8px;cursor:pointer;font-size:14px}
 @media(max-width:1000px){.grid,.grid2{grid-template-columns:1fr}h1{font-size:36px}}
 @media(max-width:700px){
@@ -154,7 +154,7 @@ body.dark #tip{background:#fff;color:#1b1b1b}
       <h1>Quanto è vicina Milano?<sup style="color:var(--orange);font-size:24px">*</sup></h1>
       <div class="sub">L'accessibilità coi mezzi pubblici, mese per mese, 2015–2026</div>
       <div class="sc" style="font-size:15px">Tortuga &nbsp;·&nbsp; <span style="color:var(--muted)">Francesco, Ewan e Giulio · risultati preliminari, dicembre 2026</span></div>
-      <p class="abstract"><b class="sc">Sommario.</b> Ricostruiamo la rete del trasporto pubblico milanese per ogni mese dal 2015 e misuriamo, per ogni zona della città (esagoni di circa 350 metri), cosa si raggiunge in <span class="num" data-go="30">30</span>, <span class="num" data-go="45">45</span> o <span class="num" data-go="60">60</span> minuti. Un residente medio raggiunge oggi in 45 minuti <span class="num" id="absJobs">—</span> posti di lavoro. La M4 da sola ne aggiunge il <span class="num" data-frame="a3" id="absM4">—</span>, ma il resto della rete nel frattempo ne ha tolti il <span class="num" data-frame="a3" id="absResto">—</span>. Nella seconda scheda, le stesse misure per ospedali, scuole e servizi, quartiere per quartiere.</p>
+      <p class="abstract"><b class="sc">Sommario.</b> Ricostruiamo la rete del trasporto pubblico milanese per ogni mese dal 2015 e misuriamo, per ogni zona della città (esagoni di circa 350 metri), cosa si raggiunge in <span class="num" data-go="30">30</span>, <span class="num" data-go="45">45</span> o <span class="num" data-go="60">60</span> minuti. Un residente medio raggiunge oggi in 45 minuti <span class="num" id="absJobs">—</span> posti di lavoro. La M4 da sola ne aggiunge il <span class="num" data-frame="a3" id="absM4">—</span>, ma il resto della rete nel frattempo ne ha tolti il <span class="num" data-frame="a3" id="absResto">—</span>. <span id="absCov"></span> Nella seconda scheda, le stesse misure per ospedali, scuole e servizi, quartiere per quartiere.</p>
       <div class="note"><b>* Risultati preliminari</b>, ancora in verifica: possono cambiare. Due punti aperti: negli orari del 2026 la M4 ha circa metà delle corse dichiarate da ATM, e non sappiamo ancora se il rallentamento della M5 sia reale. Mancano inoltre gli orari tra ottobre 2021 e maggio 2024: la serie ha un buco in quel periodo.</div>
     </div>
     <div class="fig reveal">
@@ -194,6 +194,21 @@ body.dark #tip{background:#fff;color:#1b1b1b}
   </div>
 </section>
 
+<section class="frame" id="a5">
+  <div class="fnum"></div>
+  <h2 class="reveal">La rete vicino a casa</h2>
+  <div class="sub reveal">Più metro sotto casa, meno bus e tram che passano: la copertura del trasporto pubblico, 2015–2026</div>
+  <p class="theorem reveal" id="cvPunto"><b>Il punto.</b> —</p>
+  <div class="fig reveal">
+    <div class="ctrl">Indicatore <button data-cvk="prox" class="on">% residenti vicino a una fermata</button><button data-cvk="trips">mezzi che passano all'ora</button><button data-cvk="seats">posti offerti all'ora</button><button data-cvk="stops_km2">fermate per km²</button></div>
+    <div class="ctrl">Mezzo <button data-cvm="metro" class="on">metro</button><button data-cvm="tram">tram</button><button data-cvm="bus">bus</button><button data-cvm="tutti">tutti</button>
+      <span style="margin-left:14px">Mappa</span> <select id="cvA"></select> → <select id="cvB"></select> <button data-cvv="lev" class="on">livello</button><button data-cvv="var">variazione</button></div>
+    <div class="cvgrid"><div><div class="cvh" id="cvTsH"></div><svg id="cvTs" viewBox="0 0 520 330" width="100%"></svg></div><div><div class="cvh" id="cvMapH"></div><svg id="cvMap" width="100%"></svg></div></div>
+    <div class="dl"><button id="cvCsv">Scarica dati (CSV)</button><button id="cvJpg">Scarica mappa (JPG)</button></div>
+    <div class="cap"><b>Figura 3.</b> <span id="cvDef"></span> Città: media sui residenti 2023 (fermate: per km² sull'intera città), lunedì tipo di ogni mese. Quartiere: media dei mesi dell'anno. Distanze in linea d'aria dal centro dell'esagono (~350 m): metro 800 m, tram e bus 400 m. Fermate dello stesso mezzo a meno di 60 m contano come una. Linee arancio: aperture della M4.</div>
+  </div>
+</section>
+
 <section class="frame" id="a4"><div class="fnum"></div>
   <h2 class="reveal">Cosa è cambiato nella rete, 2021 → 2026</h2>
   <div class="sub reveal">Linea per linea, settembre 2021 contro settembre 2026: corse di un lunedì</div>
@@ -221,23 +236,10 @@ body.dark #tip{background:#fff;color:#1b1b1b}
       <span style="margin-left:14px">Destinazione</span><button data-td="lavoro_stima" class="on">posti di lavoro</button><button data-td="residenti_2011">residenti</button></div>
     <svg id="ts" viewBox="0 0 900 330" width="100%"></svg>
     <div class="dl"><button id="tsCsv">Scarica dati (CSV)</button><button id="tsJpg">Scarica grafico (JPG)</button></div>
-    <div class="cap"><b>Figura 3.</b> Serie mensile, lunedì tipo (agosto 2018: mercoledì 1, il feed non ha il servizio feriale dal 6). Linee arancio: aperture della M4.</div>
+    <div class="cap"><b>Figura 4.</b> Serie mensile, lunedì tipo (agosto 2018: mercoledì 1, il feed non ha il servizio feriale dal 6). Linee arancio: aperture della M4.</div>
   </div>
 </section>
 
-<section class="frame" id="a5">
-  <div class="fnum"></div>
-  <h2 class="reveal">La rete vicino a casa</h2>
-  <div class="sub reveal">Copertura del trasporto pubblico per quartiere: fermate, metro e mezzi che passano, 2015–2026</div>
-  <div class="fig reveal">
-    <div class="ctrl">Indicatore <button data-cvk="prox" class="on">vicino a una fermata</button><button data-cvk="trips">mezzi all'ora</button><button data-cvk="seats">posti all'ora</button><button data-cvk="stops_km2">fermate per km²</button></div>
-    <div class="ctrl">Mezzo <button data-cvm="metro" class="on">metro</button><button data-cvm="tram">tram</button><button data-cvm="bus">bus</button><button data-cvm="tutti">tutti</button>
-      <span style="margin-left:14px">Mappa</span> <select id="cvA"></select> → <select id="cvB"></select> <button data-cvv="lev" class="on">livello</button><button data-cvv="var">variazione</button></div>
-    <div class="cvgrid"><svg id="cvTs" viewBox="0 0 520 330" width="100%"></svg><svg id="cvMap" width="100%"></svg></div>
-    <div class="dl"><button id="cvCsv">Scarica dati (CSV)</button><button id="cvJpg">Scarica mappa (JPG)</button></div>
-    <div class="cap"><b>Figura 4.</b> <span id="cvDef"></span> Città: media sui residenti 2023 (fermate: per km² sull'intera città), lunedì tipo di ogni mese. Quartiere: media dei mesi dell'anno. Distanze in linea d'aria dal centro dell'esagono (~350 m): metro 800 m, tram e bus 400 m. Fermate dello stesso mezzo a meno di 60 m contano come una. Linee arancio: aperture della M4.</div>
-  </div>
-</section>
 
 <!-- mappe lavoro e residenti generate qui -->
 <div id="t1maps"></div>
@@ -315,7 +317,7 @@ function lineChart(svg,pts,opt={}){ // pts: [[month,value,clamped]]
   const vs=pts.map(p=>p[1]); let lo=Math.min(...vs),hi=Math.max(...vs); const pad=(hi-lo)*.12||1; lo-=pad; hi+=pad;
   const m0=pts[0][0], idx=m=>(+m.slice(0,4)-+m0.slice(0,4))*12+(+m.slice(4)-+m0.slice(4)), N=idx(pts.at(-1)[0]);
   const X=m=>l+(W-l-r)*idx(m)/N, Y=v=>t+(H-t-b)*(1-(v-lo)/(hi-lo));
-  let g='';
+  let g=opt.ylab?`<text transform="translate(12 ${(t+H-b)/2}) rotate(-90)" font-size="11.5" text-anchor="middle" fill="#6b6b6b">${opt.ylab}</text>`:'';
   for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eee"/><text x="${l-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="#6b6b6b">${fmtS(v)}</text>`}
   for(let y=+m0.slice(0,4);y<=+pts.at(-1)[0].slice(0,4);y++){const m=y+'01'; if(idx(m)>=0) g+=`<text x="${X(m)}" y="${H-8}" font-size="11" text-anchor="middle" fill="#6b6b6b">${y}</text>`}
   (opt.marks||[]).forEach(([m,lab],k)=>{g+=`<line x1="${X(m)}" x2="${X(m)}" y1="${t}" y2="${H-b}" stroke="${ORANGE}" stroke-dasharray="3 3"/><text x="${X(m)-4}" y="${t+11+k*13}" font-size="10.5" text-anchor="end" fill="${ORANGE}">${lab}</text>`});
@@ -362,7 +364,7 @@ $('#absJobs').textContent=fmt(C.lavoro_stima[45].at(-1)[1]);
 const r45=DATA.m4_city.find(r=>r.minutes===45); $('#absM4').textContent=fmt(r45.m4_pct,2)+'%'; $('#absResto').textContent=fmt(Math.abs(r45.resto_pct),2)+'%';
 
 let ts=45,td='lavoro_stima'; const M4=[['202211','M4 Linate–Dateo'],['202307','San Babila'],['202410','tratta completa']];
-function drawTS(){lineChart($('#ts'),C[td][ts],{marks:M4,l:74})}
+function drawTS(){lineChart($('#ts'),C[td][ts],{marks:M4,l:84,ylab:td==='lavoro_stima'?'posti di lavoro raggiungibili':'residenti raggiungibili'})}
 $$('[data-ts]').forEach(b=>b.onclick=()=>{ts=+b.dataset.ts;toggle('[data-ts]',b);drawTS()});
 $$('[data-td]').forEach(b=>b.onclick=()=>{td=b.dataset.td;toggle('[data-td]',b);drawTS()});
 $('#tsCsv').onclick=()=>downloadCSV([['mese','destinazione','minuti','valore'],...[30,45,60].flatMap(mi=>['lavoro_stima','residenti_2011'].flatMap(d=>C[d][mi].map(x=>[x[0],d,mi,x[1]])))],'serie_citta.csv');
@@ -398,15 +400,18 @@ homeMapReady=true; upd1();
 
 // ---------- copertura ----------
 (function(){if(!DATA.cov||!$('#cvTs'))return;
-const DEF={prox:['Residenti vicino a una fermata','%','Quota di residenti entro la distanza a piedi da una fermata servita tra 7:30 e 8:30 (con "tutti": di almeno un mezzo).'],
- trips:["Mezzi all'ora vicino a casa",'mezzi/ora','Corse (una per senso di marcia) che fermano entro la distanza tra 7:30 e 8:30.'],
- seats:["Posti offerti all'ora vicino a casa",'posti/ora','Corse tra 7:30 e 8:30 per la capienza indicativa del mezzo (treno M1–M3 1.200 posti, M5 540, M4 600, tram 200, bus 100): un ordine di grandezza, non un dato ufficiale.'],
- stops_km2:['Fermate per km²','fermate/km²','Fermate servite nel giorno, per km² di quartiere.']};
+const DEF={prox:['Residenti vicino a una fermata','%','Quota di residenti entro la distanza a piedi da una fermata servita tra 7:30 e 8:30 (con "tutti": di almeno un mezzo).','% residenti vicino a una fermata'],
+ trips:["Mezzi all'ora vicino a casa",'mezzi/ora','Corse (una per senso di marcia) che fermano entro la distanza tra 7:30 e 8:30.','mezzi all\'ora vicino a casa'],
+ seats:["Posti offerti all'ora vicino a casa",'posti/ora','Corse tra 7:30 e 8:30 per la capienza indicativa del mezzo (treno M1–M3 1.200 posti, M5 540, M4 600, tram 200, bus 100): un ordine di grandezza, non un dato ufficiale.','posti all\'ora vicino a casa'],
+ stops_km2:['Fermate per km²','fermate/km²','Fermate servite nel giorno, per km² di quartiere.','fermate per km²']};
 let k='prox',mo='metro',vv='lev'; const ys=Object.keys(DATA.cov.prox.metro.nil).map(Number), A=$('#cvA'), B=$('#cvB');
 ys.forEach(y=>{A.add(new Option(y,y));B.add(new Option(y,y))}); A.value=ys[0]; B.value=ys.at(-1);
 const map=$('#cvMap'); map.setAttribute('viewBox',`0 0 ${MW} ${MH+44}`);
 function draw(){const d=DATA.cov[k][mo], a=d.nil[A.value], b=d.nil[B.value], u=DEF[k][1];
-  lineChart($('#cvTs'),d.city,{marks:M4,l:58});
+  lineChart($('#cvTs'),d.city,{marks:M4,l:62,ylab:DEF[k][3]});
+  const MN={metro:'metro',tram:'tram',bus:'bus',tutti:'qualsiasi mezzo'}[mo];
+  $('#cvTsH').textContent=`Milano, mese per mese · ${MN}`;
+  $('#cvMapH').textContent=vv==='var'?`Per quartiere, variazione ${A.value} → ${B.value} · ${MN}`:`Per quartiere, ${B.value} · ${MN}`;
   const v=vv==='var'?b.map((x,i)=>x==null||a[i]==null?null:k==='prox'?x-a[i]:(a[i]?(x/a[i]-1)*100:null)):b;
   if(vv==='var')divMap(map,v,k==='prox'?`punti %, ${A.value} → ${B.value}`:`${A.value} → ${B.value}`);else seqMap(map,v,`${B.value}`);
   if(vv==='var'&&k==='prox')map.querySelectorAll('text').forEach(t=>{t.textContent=t.textContent.replace('%',' pt')});
@@ -416,6 +421,11 @@ $$('[data-cvk]').forEach(x=>x.onclick=()=>{k=x.dataset.cvk;toggle('[data-cvk]',x
 $$('[data-cvm]').forEach(x=>x.onclick=()=>{mo=x.dataset.cvm;toggle('[data-cvm]',x);draw()});
 $$('[data-cvv]').forEach(x=>x.onclick=()=>{vv=x.dataset.cvv;toggle('[data-cvv]',x);draw()});
 A.onchange=B.onchange=draw;
+{const v=(k,mo,m)=>(DATA.cov[k][mo].city.find(p=>p[0]===m)||[])[1], last='202609';
+ const p15=v('prox','metro','201501'),p26=v('prox','metro',last),bus=(v('trips','bus',last)/v('trips','bus','201912')-1)*100,tram=(v('trips','tram',last)/v('trips','tram','201912')-1)*100,tut=(v('trips','tutti',last)/v('trips','tutti','201912')-1)*100;
+ const nm=DATA.cov.prox.metro.nil[ys.at(-1)].filter(x=>x!=null&&x<5).length;
+ $('#cvPunto').innerHTML=`<b>Il punto.</b> I residenti con una stazione della metro a meno di 800 metri sono passati dal ${fmt(p15,0)}% del 2015 al ${fmt(p26,0)}% di settembre 2026, soprattutto lungo la M4. Ma vicino a casa passano meno mezzi: tra dicembre 2019 e settembre 2026, nell'ora di punta, i bus sono calati del ${fmt(Math.abs(bus),0)}% e i tram del ${fmt(Math.abs(tram),0)}%; contando anche la metro, i mezzi sono il ${fmt(Math.abs(tut),0)}% in meno. ${nm} quartieri su ${NILS.length} restano senza metro vicino a casa.`;
+ const sm=document.getElementById('absCov'); if(sm)sm.innerHTML=`Intanto la metro è arrivata vicino a casa del <span class="num" data-frame="a5">${fmt(p26,0)}%</span> dei residenti (dal ${fmt(p15,0)}% del 2015), ma nell'ora di punta passano il <span class="num" data-frame="a5">${fmt(Math.abs(tut),0)}%</span> di mezzi in meno che a dicembre 2019.`; if(sm)sm.querySelectorAll('[data-frame]').forEach(x=>x.onclick=()=>document.getElementById(x.dataset.frame).scrollIntoView());}
 $('#cvCsv').onclick=()=>downloadCSV([['livello','quartiere','indicatore','mezzo','periodo','valore'],...Object.entries(DATA.cov).flatMap(([kk,m])=>Object.entries(m).flatMap(([mm,d])=>[...d.city.map(p=>['città','Milano',kk,mm,p[0],p[1]]),...Object.entries(d.nil).flatMap(([y,arr])=>arr.map((x,i)=>['quartiere',NILS[i][1],kk,mm,y,x]))]))],'copertura.csv');
 $('#cvJpg').onclick=()=>svgToJpg(map,`copertura_${k}_${mo}.jpg`,`${DEF[k][0]} (${mo})`,vv==='var'?`Variazione ${A.value} → ${B.value}, per quartiere`:`${B.value}, per quartiere`,'orari ATM (AMAT, Mobility Database) e ISTAT');
 draw()})();
@@ -592,7 +602,7 @@ function setupOutcome(sec){
     [st.ya,st.yb].forEach(y=>{if(o.clamped[y]&&!(Object.values(o.clamped).every(x=>x)))notes.push(`Anno ${y} (*): destinazioni ferme all'anno disponibile più vicino.`)});
     if(o.level==='C')notes.push('Stima: posti di lavoro ISTAT 2011 per sezione, aggiornati ogni anno con ASIA per settore (fino al 2024).');
     const nn=sec.querySelector('[data-note]'); nn.style.display=notes.length?'block':'none'; nn.innerHTML=notes.join('<br>');
-    lineChart(sec.querySelector('.series'),DATA.city[o.key][st.min],{l:74});
+    lineChart(sec.querySelector('.series'),DATA.city[o.key][st.min],{l:84,ylab:o.unit+' raggiungibili'});
     drawCF(); if(LN)LN.draw();
     map.querySelectorAll('path').forEach(q=>{q.style.cursor='pointer';q.onclick=()=>{LN.pick(+q.dataset.i);sec.querySelector('[data-nilsel]').scrollIntoView({block:'nearest',behavior:'smooth'})}});
   }
