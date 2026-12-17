@@ -284,6 +284,8 @@ body.dark #tip{background:#fff;color:#1b1b1b}
   <div class="sub reveal">Cosa aggiungerebbe alla rete di dicembre 2026 l'ipotesi circolare presentata da MM</div>
   <div class="grid">
     <div class="fig reveal">
+      <div class="ctrl m6ip"><b>Ipotesi</b> Tracciato <button data-m6r="urb" class="on">anello (Urbanfile)</button><button data-m6r="ing">anello (INGENIO)</button><button data-m6r="lot">primo lotto sud</button></div>
+      <div class="ctrl m6ip">Velocità commerciale <button data-m6v="28" class="on">28 km/h, come la M5</button><button data-m6v="38">38 km/h</button> · Frequenza <button data-m6h="3" class="on">ogni 3′</button><button data-m6h="4">ogni 4′</button></div>
       <div class="ctrl">Mostra <button data-m6k="pct" class="on">lavoro raggiungibile</button><button data-m6k="near_m6">vicino a una stazione M6</button><button data-m6k="new_metro">prima volta vicino a una metro</button></div>
       <div class="ctrl" id="m6min">Minuti di viaggio <button data-m6m="30">30′</button><button data-m6m="45" class="on">45′</button><button data-m6m="60">60′</button></div>
       <div class="cvh" id="m6MapH"></div>
@@ -306,9 +308,10 @@ body.dark #tip{background:#fff;color:#1b1b1b}
   <h2 class="reveal">Cos'è l'ipotesi M6 e come l'abbiamo simulata</h2>
   <div class="reveal" style="max-width:760px">
     <p><b>Lo stato del progetto.</b> Nessun tracciato è approvato. L'ipotesi più avanzata è un anello di 27,8 km con 23 stazioni che incrocia tutte le metro esistenti e diversi nodi ferroviari; a novembre 2026 è stata discussa nel percorso partecipativo del Comune, che si chiude con una presentazione pubblica a marzo 2027. Un primo lotto vale circa 540 milioni per 5-6 km più il deposito, ma non è deciso quale tratto. Secondo gli appunti dell'incontro del 23 novembre riportati da Urbanfile, il rapporto benefici/costi dell'anello è sotto 1 e lo supera solo se la domanda torna ai livelli pre-pandemia.</p>
-    <p><b>Le stazioni</b>, nell'ordine dell'anello: <span id="m6List"></span>. Le liste pubblicate differiscono in qualche nome (Piola, Lodi o Cuoco, Vigentino al posto di Scalo Romana e Quaranta).</p>
-    <p><b>Come l'abbiamo simulata.</b> Alla rete ATM di lunedì 14 dicembre 2026 aggiungiamo la sola M6, senza togliere né spostare bus o tram. Stazioni: dove esiste l'interscambio, la fermata della metro di oggi; altrimenti il punto indicato da OpenStreetMap per il nome della stazione; per Romagna, Scalo Romana e Quaranta una nostra stima. Treni ogni 3 minuti in entrambi i sensi dalle 5:30 alle 24 (Urbanfile: 3-4 minuti), 33 km/h tra le stazioni sui 27,8 km più 25 secondi di sosta: circa 28 km/h di velocità commerciale, come la M5. Poi gli stessi tempi porta a porta del resto della pagina (7:30–8:30, mediana) e gli stessi posti di lavoro (stima 2024). È un ordine di grandezza dell'effetto di rete, non una previsione: non conta i cantieri, la nuova domanda, né i bus che verrebbero riorganizzati.</p>
-    <p class="cap">Fonti: Urbanfile, "Milano M6: la metropolitana rosa circolare" (27/11/2026); INGENIO, "Linea metro rosa M6 Milano" (agg. 27/11/2026); la Repubblica Milano sul percorso partecipativo. Stazioni e coordinate: <code>data_raw/raw/docs_public/m6_stazioni.csv</code>; codice: <code>src/05_routing/route_m6.py</code>, <code>src/06_accessibility/m6.py</code>.</p>
+    <p><b>Le stazioni</b> della variante scelta, in ordine: <span id="m6List"></span>.</p>
+    <p><b>Le ipotesi dei bottoni.</b> <i>Tracciato:</i> l'anello di 23 stazioni nella lista di Urbanfile (con Cuoco, Scalo Romana, Quaranta) o in quella di INGENIO (con Piola, Città Studi, Lodi TIBB, Vigentino); oppure il solo primo lotto a sud, da Famagosta a Lodi TIBB, il tratto indicato come più probabile da Milano Città Stato (il primo lotto vale circa 540 milioni per 5-6 km più il deposito, ma non è deciso). Secondo Milano Città Stato Lampugnano, Primaticcio, Famagosta, Maciachini, Lodi TIBB, Susa, Gelsomini, Marche, San Siro, Centrale, Loreto e Porta Vittoria sono nodi fissi; le altre stazioni possono spostarsi. <i>Velocità commerciale:</i> 28 km/h come la M5, o 38 km/h, il valore riportato da Milano Città Stato. <i>Frequenza:</i> un treno ogni 3 o 4 minuti per senso dalle 5:30 alle 24 (fonti: 3-4 minuti). La lunghezza dell'anello Urbanfile è portata ai 27,8 km di MM; le altre varianti usano lo stesso rapporto tra binario e linea d'aria.</p>
+    <p><b>Come l'abbiamo simulata.</b> Alla rete ATM di lunedì 14 dicembre 2026 aggiungiamo la sola M6, senza togliere né spostare bus o tram. Stazioni: dove esiste l'interscambio, la fermata della metro di oggi; altrimenti il punto indicato da OpenStreetMap per il nome della stazione; per Romagna, Scalo Romana e Quaranta una nostra stima. Velocità e frequenza come scelte con i bottoni, 25 secondi di sosta per stazione. Poi gli stessi tempi porta a porta del resto della pagina (7:30–8:30, mediana) e gli stessi posti di lavoro (stima 2024). È un ordine di grandezza dell'effetto di rete, non una previsione: non conta i cantieri, la nuova domanda, né i bus che verrebbero riorganizzati.</p>
+    <p class="cap">Fonti: Urbanfile, "Milano M6: la metropolitana rosa circolare" (27/11/2026); INGENIO, "Linea metro rosa M6 Milano" (agg. 27/11/2026); Milano Città Stato, "La M6 sarà circolare: la mappa" (21/03/2026) e "M6, il Comune apre ai milanesi: cosa si può cambiare e cosa no del tracciato" (12/03/2026); la Repubblica Milano sul percorso partecipativo. Stazioni e coordinate: <code>data_raw/raw/docs_public/m6_stazioni.csv</code>; codice: <code>src/05_routing/route_m6.py</code>, <code>src/06_accessibility/m6.py</code>.</p>
   </div>
 </section>
 </div>
@@ -431,34 +434,41 @@ const PX=x=>5+(x-lo0)*KX*(MW-10)/((lo1-lo0)*KX), PY=y=>5+(la1-y)*(MW-10)/((lo1-l
 const NILPATH=NILS.map(n=>n[2].map(r=>'M'+r.map(([x,y])=>PX(x).toFixed(1)+','+PY(y).toFixed(1)).join('L')+'Z').join(''));
 const mix=(a,b,k)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
 
-// ---------- M6 ad anello (ipotesi) ----------
-(function(){const M=DATA.m6; if(!M){$('[data-tab=t3]').style.display='none';return}
-const PINK='#e0559b', svg=$('#m6Map'), ST=M.stations; let k='pct', mi=45;
+// ---------- M6 (ipotesi, sperimentale): varianti tracciato x velocità x frequenza ----------
+(function(){const D=DATA.m6; if(!D||!D.scen||!Object.keys(D.scen).length){$('[data-tab=t3]').style.display='none';return}
+const PINK='#e0559b', svg=$('#m6Map'); let k='pct', mi=45, R='urb', V='28', H='3', M, ST;
+const RN={urb:'anello, stazioni Urbanfile',ing:'anello, stazioni INGENIO',lot:'primo lotto sud, Famagosta–Lodi'};
 svg.setAttribute('viewBox',`0 0 ${MW} ${MH+44}`);
-$('#m6List').textContent=ST.map(s=>s[0]).join(', ');
-const c45=M.city.find(r=>r.minutes===45), q=M.quint.filter(r=>r.minutes===45), P=M.prox;
-$('#m6Punto').innerHTML=`<b>Il punto.</b> Con l'anello, a 45 minuti il residente medio raggiungerebbe il ${fmt(c45.pct,1)}% di posti di lavoro in più. I residenti a meno di 800 m da una metro passerebbero dal ${fmt(P.oggi,0)}% al ${fmt(P.con_m6,0)}%: circa ${fmt(Math.round(P.nuovi/1000))} mila persone sarebbero per la prima volta vicino a una stazione. Guadagna di più ${q[0].pct>q.at(-1).pct?'il quinto più povero dei residenti':'il quinto più ricco dei residenti'}: +${fmt(q[0].pct,1)}% contro +${fmt(q.at(-1).pct,1)}% del più ricco (media delle variazioni dei singoli esagoni, per questo più alta del dato medio).`;
 const DEF={pct:m=>`Variazione % dei posti di lavoro raggiungibili in ${m} minuti, M6 aggiunta alla rete di dicembre 2026; media sui residenti 2023 degli esagoni del quartiere.`,
  near_m6:()=>'Quota di residenti (2023) a meno di 800 m in linea d\'aria da una stazione M6.',
  new_metro:()=>'Quota di residenti (2023) a meno di 800 m da una stazione M6 e oggi a più di 800 m da qualsiasi stazione M1–M5.'};
-const val=()=>k==='pct'?M.nil['pct_'+mi]:M.nil[k];
-function draw(){const v=val();
+function pick(){const t=`${R}_${V}_${H}`; M=D.scen[t]; ST=D.stations[R];
+  $$('[data-m6r],[data-m6v],[data-m6h]').forEach(b=>{const tt=`${b.dataset.m6r||R}_${b.dataset.m6v||V}_${b.dataset.m6h||H}`;b.disabled=!D.scen[tt]});
+  $('#m6List').textContent=ST.map(s=>s[0]).join(', ');
+  if(!M){$('#m6Punto').innerHTML='<b>Variante non ancora calcolata.</b>';return false}
+  const c45=M.city.find(r=>r.minutes===45), q=M.quint.filter(r=>r.minutes===45), P=M.prox;
+  $('#m6Punto').innerHTML=`<b>Il punto</b> (${RN[R]}, ${V} km/h, un treno ogni ${H} minuti). A 45 minuti il residente medio raggiungerebbe il ${fmt(c45.pct,1)}% di posti di lavoro in più. I residenti a meno di 800 m da una metro passerebbero dal ${fmt(P.oggi,0)}% al ${fmt(P.con_m6,0)}%: circa ${fmt(Math.round(P.nuovi/1000))} mila persone sarebbero per la prima volta vicino a una stazione. Il quinto più povero dei residenti guadagna +${fmt(q[0].pct,1)}%, il più ricco +${fmt(q.at(-1).pct,1)}% (media delle variazioni dei singoli esagoni, per questo diversa dal dato medio).`;
+  return true}
+function draw(){if(!pick())return; const v=k==='pct'?M.nil['pct_'+mi]:M.nil[k];
   if(k==='pct')divMap(svg,v,`${mi}′, M6 vs rete dic. 2026`);else seqMap(svg,v,'% residenti');
   const pts=ST.map(s=>[PX(s[1]),PY(s[2])]);
-  let g=`<path d="M${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')}Z" fill="none" stroke="${PINK}" stroke-width="2.4" stroke-dasharray="5 3" opacity=".9"/>`;
+  let g=`<path d="M${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')}${R==='lot'?'':'Z'}" fill="none" stroke="${PINK}" stroke-width="2.4" stroke-dasharray="5 3" opacity=".9"/>`;
   ST.forEach((s,i)=>{const [x,y]=pts[i];g+=`<circle cx="${x}" cy="${y}" r="3.6" fill="#fff" stroke="${PINK}" stroke-width="2"><title>${s[0]} (${s[3]})</title></circle>`});
   svg.insertAdjacentHTML('beforeend',g);
   svg.querySelectorAll('path[data-i]').forEach(p=>{const i=+p.dataset.i;p.onmousemove=e=>showTip(e,`<b>${NILS[i][1]}</b><br>lavoro a ${mi}′: ${M.nil['pct_'+mi][i]==null?'–':(M.nil['pct_'+mi][i]>0?'+':'')+fmt(M.nil['pct_'+mi][i],1)+'%'}<br>vicino a M6: ${fmt(M.nil.near_m6[i],0)}% · prima volta vicino a una metro: ${fmt(M.nil.new_metro[i],0)}%`);p.onmouseleave=hideTip});
   $('#m6MapH').textContent={pct:`Lavoro raggiungibile in ${mi} minuti, variazione % per quartiere`,near_m6:'Residenti vicino a una stazione M6, % per quartiere',new_metro:'Residenti per la prima volta vicino a una metro, % per quartiere'}[k];
   $('#m6Def').textContent=DEF[k](mi); $('#m6min').style.visibility=k==='pct'?'visible':'hidden';
-  const qq=M.quint.filter(r=>r.minutes===mi), W=520,l=110,mx=Math.max(...qq.map(r=>r.pct))*1.15||1, h=34;
-  $('#m6Q').innerHTML=qq.map((r,i)=>`<text x="${l-8}" y="${14+i*h+14}" text-anchor="end" font-size="12" fill="var(--ink)">${r.quintile}</text><rect x="${l}" y="${14+i*h}" width="${(W-l-60)*r.pct/mx}" height="20" fill="${PINK}"/><text x="${l+(W-l-60)*r.pct/mx+6}" y="${14+i*h+14}" font-size="12" fill="var(--ink)">+${fmt(r.pct,1)}%</text>`).join('')+`<text x="${l}" y="212" font-size="11" fill="var(--muted)">${mi} minuti</text>`;
+  const qq=M.quint.filter(r=>r.minutes===mi), W=520,l=110,mx=Math.max(...qq.map(r=>r.pct),0.1)*1.15, h=34;
+  $('#m6Q').innerHTML=qq.map((r,i)=>`<text x="${l-8}" y="${14+i*h+14}" text-anchor="end" font-size="12" fill="var(--ink)">${r.quintile}</text><rect x="${l}" y="${14+i*h}" width="${Math.max(0,(W-l-60)*r.pct/mx)}" height="20" fill="${PINK}"/><text x="${l+Math.max(0,(W-l-60)*r.pct/mx)+6}" y="${14+i*h+14}" font-size="12" fill="var(--ink)">${r.pct>0?'+':''}${fmt(r.pct,1)}%</text>`).join('')+`<text x="${l}" y="212" font-size="11" fill="var(--muted)">${mi} minuti</text>`;
   const top=NILS.map((n,i)=>[n[1],M.nil['pct_'+mi][i],M.nil.new_metro[i]]).filter(r=>r[1]!=null).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  $('#m6Top').innerHTML=`<tr><th>Quartiere</th><th>lavoro ${mi}′</th><th>prima volta vicino a metro</th></tr>`+top.map(r=>`<tr><td>${r[0]}</td><td>+${fmt(r[1],1)}%</td><td>${fmt(r[2],0)}%</td></tr>`).join('')}
+  $('#m6Top').innerHTML=`<tr><th>Quartiere</th><th>lavoro ${mi}′</th><th>prima volta vicino a metro</th></tr>`+top.map(r=>`<tr><td>${r[0]}</td><td>${r[1]>0?'+':''}${fmt(r[1],1)}%</td><td>${fmt(r[2],0)}%</td></tr>`).join('')}
 $$('[data-m6k]').forEach(b=>b.onclick=()=>{k=b.dataset.m6k;toggle('[data-m6k]',b);draw()});
 $$('[data-m6m]').forEach(b=>b.onclick=()=>{mi=+b.dataset.m6m;toggle('[data-m6m]',b);draw()});
-$('#m6Csv').onclick=()=>downloadCSV([['nil','lavoro_30_pct','lavoro_45_pct','lavoro_60_pct','vicino_m6_pct','nuovi_metro_pct'],...NILS.map((n,i)=>[n[1],M.nil.pct_30[i],M.nil.pct_45[i],M.nil.pct_60[i],M.nil.near_m6[i],M.nil.new_metro[i]])],'m6_nil.csv');
-$('#m6Jpg').onclick=()=>svgToJpg(svg,'m6_mappa.jpg','Ipotesi M6 ad anello',$('#m6MapH').textContent,'orari ATM, MM via Urbanfile, ISTAT');
+$$('[data-m6r]').forEach(b=>b.onclick=()=>{R=b.dataset.m6r;toggle('[data-m6r]',b);draw()});
+$$('[data-m6v]').forEach(b=>b.onclick=()=>{V=b.dataset.m6v;toggle('[data-m6v]',b);draw()});
+$$('[data-m6h]').forEach(b=>b.onclick=()=>{H=b.dataset.m6h;toggle('[data-m6h]',b);draw()});
+$('#m6Csv').onclick=()=>downloadCSV([['variante','nil','lavoro_30_pct','lavoro_45_pct','lavoro_60_pct','vicino_m6_pct','nuovi_metro_pct'],...NILS.map((n,i)=>[`${R}_${V}_${H}`,n[1],M.nil.pct_30[i],M.nil.pct_45[i],M.nil.pct_60[i],M.nil.near_m6[i],M.nil.new_metro[i]])],`m6_nil_${R}_${V}_${H}.csv`);
+$('#m6Jpg').onclick=()=>svgToJpg(svg,'m6_mappa.jpg',`Ipotesi M6 (${RN[R]}, ${V} km/h, ogni ${H}′)`,$('#m6MapH').textContent,'orari ATM, Urbanfile, INGENIO, Milano Città Stato, ISTAT');
 draw()})();
 
 // ---------- mappa animata della home: variazione per quartiere dal 2015 ----------
