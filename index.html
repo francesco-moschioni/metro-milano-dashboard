@@ -102,6 +102,7 @@ body.dark a{color:#ffb060}
 body.dark #tip{background:#fff;color:#1b1b1b}
 #trip{display:inline-flex;margin-right:8px}#trip button{font-family:inherit;background:none;border:1px solid #5a5c9a;color:#c9c9e6;padding:2px 8px;cursor:pointer;font-size:14px}#trip button+button{border-left:none}#trip button.on{background:#fb8c23;border-color:#fb8c23;color:#000154}
 #dirnote{display:none;background:#fff3e6;border-left:4px solid #fb8c23;padding:8px 14px;font-size:14px;color:#333}body.direct #dirnote{display:block}.dn-all{display:none}body.directall .dn-all{display:inline}body.directall .dn-part{display:none}body.dark #dirnote{background:#2a2238;color:#ddd}
+.cvnil{margin:10px 0 4px;font-size:14.5px}.cvnil h3{font-size:16px;margin:0 0 4px;font-weight:normal}.cvnil table{width:auto;min-width:0;border-collapse:collapse;font-size:13.5px;margin-top:6px}.cvnil td,.cvnil th{padding:2px 10px 2px 0;text-align:right}.cvnil td:first-child,.cvnil th:first-child{text-align:left}.cvnil th{font-weight:normal;color:var(--muted);border-bottom:1px solid var(--rule)}.cvnil .up{color:var(--c2)}.cvnil .dn{color:var(--c1)}.cvnil .tag{font-size:12px;color:var(--muted);text-align:left}
 .cvh{font-size:13.5px;color:var(--muted);margin:2px 0 2px}.cvgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}@media(max-width:700px){.cvgrid{grid-template-columns:1fr}}
 #dark{font-family:inherit;background:none;border:1px solid #5a5c9a;color:#c9c9e6;padding:2px 8px;cursor:pointer;font-size:14px}
 @media(max-width:1000px){.grid,.grid2{grid-template-columns:1fr}h1{font-size:36px}}
@@ -204,6 +205,7 @@ body.dark #tip{background:#fff;color:#1b1b1b}
     <div class="ctrl">Mezzo <button data-cvm="metro" class="on">metro</button><button data-cvm="tram">tram</button><button data-cvm="bus">bus</button><button data-cvm="tutti">tutti</button>
       <span style="margin-left:14px">Mappa</span> <select id="cvA"></select> → <select id="cvB"></select> <button data-cvv="lev" class="on">livello</button><button data-cvv="var">variazione</button></div>
     <div class="cvgrid"><div><div class="cvh" id="cvTsH"></div><svg id="cvTs" viewBox="0 0 520 330" width="100%"></svg></div><div><div class="cvh" id="cvMapH"></div><svg id="cvMap" width="100%"></svg></div></div>
+    <div id="cvNil" class="cvnil"></div>
     <div class="dl"><button id="cvCsv">Scarica dati (CSV)</button><button id="cvJpg">Scarica mappa (JPG)</button></div>
     <div class="cap"><b>Figura 3.</b> <span id="cvDef"></span> Città: media sui residenti 2023 (fermate: per km² sull'intera città), lunedì tipo di ogni mese. Quartiere: media dei mesi dell'anno. Distanze in linea d'aria dal centro dell'esagono (~350 m): metro 800 m, tram e bus 400 m. Fermate dello stesso mezzo a meno di 60 m contano come una. Linee arancio: aperture della M4.</div>
   </div>
@@ -407,7 +409,7 @@ const DEF={prox:['Residenti vicino a una fermata','%','Quota di residenti entro 
  trips:["Mezzi all'ora vicino a casa",'mezzi/ora','Corse (una per senso di marcia) che fermano entro la distanza tra 7:30 e 8:30.','mezzi all\'ora vicino a casa'],
  seats:["Posti offerti all'ora vicino a casa",'posti/ora','Corse tra 7:30 e 8:30 per la capienza indicativa del mezzo (treno M1–M3 1.200 posti, M5 540, M4 600, tram 200, bus 100): un ordine di grandezza, non un dato ufficiale.','posti all\'ora vicino a casa'],
  stops_km2:['Fermate per km²','fermate/km²','Fermate servite nel giorno, per km² di quartiere.','fermate per km²']};
-let k='prox',mo='metro',vv='lev'; const ys=Object.keys(DATA.cov.prox.metro.nil).map(Number), A=$('#cvA'), B=$('#cvB');
+let k='prox',mo='metro',vv='lev',sel=null; const ys=Object.keys(DATA.cov.prox.metro.nil).map(Number), A=$('#cvA'), B=$('#cvB');
 ys.forEach(y=>{A.add(new Option(y,y));B.add(new Option(y,y))}); A.value=ys[0]; B.value=ys.at(-1);
 const map=$('#cvMap'); map.setAttribute('viewBox',`0 0 ${MW} ${MH+44}`);
 function draw(){const d=DATA.cov[k][mo], a=d.nil[A.value], b=d.nil[B.value], u=DEF[k][1];
@@ -418,8 +420,25 @@ function draw(){const d=DATA.cov[k][mo], a=d.nil[A.value], b=d.nil[B.value], u=D
   const v=vv==='var'?b.map((x,i)=>x==null||a[i]==null?null:k==='prox'?x-a[i]:(a[i]?(x/a[i]-1)*100:null)):b;
   if(vv==='var')divMap(map,v,k==='prox'?`punti %, ${A.value} → ${B.value}`:`${A.value} → ${B.value}`);else seqMap(map,v,`${B.value}`);
   if(vv==='var'&&k==='prox')map.querySelectorAll('text').forEach(t=>{t.textContent=t.textContent.replace('%',' pt')});
-  map.querySelectorAll('path').forEach(q=>{const i=+q.dataset.i;q.onmousemove=e=>showTip(e,`<b>${NILS[i][1]}</b><br>${A.value}: ${fmtS(a[i])} ${u}<br>${B.value}: ${fmtS(b[i])} ${u}`);q.onmouseleave=hideTip});
+  map.querySelectorAll('path').forEach(q=>{const i=+q.dataset.i;q.style.cursor='pointer';if(i===sel){q.setAttribute('stroke',ORANGE);q.setAttribute('stroke-width','2.2');q.parentNode.appendChild(q)}
+    q.onmousemove=e=>showTip(e,`<b>${NILS[i][1]}</b><br>${A.value}: ${fmtS(a[i])} ${u}<br>${B.value}: ${fmtS(b[i])} ${u}<br><i>clic: cosa è cambiato</i>`);q.onmouseleave=hideTip;q.onclick=()=>{sel=i;draw()}});
+  nilPanel();
   $('#cvDef').textContent=DEF[k][0]+' ('+u+'). '+DEF[k][2]}
+const CL=DATA.cov_lines, MOD={metro:'metro',tram:'tram',bus:'bus'};
+function nilPanel(){if(!CL)return;const ia=CL.years.indexOf(+A.value),ib=CL.years.indexOf(+B.value);
+  const tot=i=>CL.nil[i].reduce((s,r)=>s+(mo==='tutti'||r[1]===mo?r[2][ib]-r[2][ia]:0),0);
+  if(sel==null){let best=0;NILS.forEach((n,i)=>{const d=Math.abs(tot(i));if(d>Math.abs(tot(best)))best=i});sel=best}
+  const rows=CL.nil[sel].filter(r=>mo==='tutti'||r[1]===mo).map(r=>({l:r[0],m:r[1],a:r[2][ia],b:r[2][ib],d:r[2][ib]-r[2][ia]}));
+  const tag=r=>r.a<0.3&&r.b>=0.3?'nuova':r.b<0.3&&r.a>=0.3?'non passa più':r.d>=0.5?'più corse':r.d<=-0.5?'meno corse':'circa uguale';
+  const ch=rows.filter(r=>Math.abs(r.d)>=0.5).sort((x,y)=>y.d-x.d), same=rows.filter(r=>Math.abs(r.d)<0.5&&r.b>=0.3);
+  const lst=(xs)=>xs.map(r=>`${r.l} (${tag(r)==='nuova'||tag(r)==='non passa più'?tag(r)+', ':''}${r.d>0?'+':'−'}${fmt(Math.abs(r.d),1)})`).join(', ');
+  const up=ch.filter(r=>r.d>0), dn=ch.filter(r=>r.d<0).reverse(), net=rows.reduce((s,r)=>s+r.d,0);
+  const MN={metro:'metro',tram:'tram',bus:'bus',tutti:'tutti i mezzi'}[mo];
+  let h=`<h3><b>${NILS[sel][1]}</b>, ${A.value} → ${B.value} (${MN}): <span class="${net>=0?'up':'dn'}">${net>=0?'+':'−'}${fmt(Math.abs(net),1)} corse all'ora</span> vicino a casa nell'ora di punta</h3>`;
+  h+=`<div>${up.length?`<b>In più:</b> ${lst(up)}. `:''}${dn.length?`<b>In meno:</b> ${lst(dn)}. `:''}${!up.length&&!dn.length?'Nessun cambiamento sopra mezza corsa all\'ora.':''}${same.length?` Invariate: ${same.map(r=>r.l).join(', ')}.`:''}</div>`;
+  if(ch.length)h+=`<table><tr><th>linea</th><th>${A.value}</th><th>${B.value}</th><th>variazione</th><th></th></tr>${ch.map(r=>`<tr><td>${r.l}</td><td>${fmt(r.a,1)}</td><td>${fmt(r.b,1)}</td><td class="${r.d>0?'up':'dn'}">${r.d>0?'+':'−'}${fmt(Math.abs(r.d),1)}</td><td class="tag">${tag(r)}</td></tr>`).join('')}</table>`;
+  h+=`<div class="cap" style="margin-top:4px">Corse all'ora tra 7:30 e 8:30 che fermano vicino a casa, media sui residenti del quartiere e sui mesi dell'anno: sommate danno l'indicatore "mezzi che passano all'ora". Una linea che passa solo ai margini del quartiere conta poco. Clic su un quartiere della mappa per cambiarlo.</div>`;
+  $('#cvNil').innerHTML=h}
 $$('[data-cvk]').forEach(x=>x.onclick=()=>{k=x.dataset.cvk;toggle('[data-cvk]',x);draw()});
 $$('[data-cvm]').forEach(x=>x.onclick=()=>{mo=x.dataset.cvm;toggle('[data-cvm]',x);draw()});
 $$('[data-cvv]').forEach(x=>x.onclick=()=>{vv=x.dataset.cvv;toggle('[data-cvv]',x);draw()});
