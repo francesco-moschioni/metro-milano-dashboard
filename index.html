@@ -29,6 +29,8 @@ footer{position:fixed;bottom:0;left:0;right:0;height:22px;display:grid;grid-temp
 footer div{display:flex;align-items:center;justify-content:center}
 footer div:nth-child(1){background:var(--navy)}footer div:nth-child(2){background:#1d1f6b}footer div:nth-child(3),footer div:nth-child(4){background:#33357f}
 .tab{display:none}.tab.on{display:block}
+.exp{display:inline-block;font-size:.55em;font-variant:small-caps;letter-spacing:.04em;padding:1px 6px;margin-left:6px;border:1px solid #e0559b;color:#e0559b;border-radius:3px;vertical-align:middle}
+.expnote{border-left:3px solid #e0559b;padding:6px 10px;margin:6px 0 12px;font-size:.92em;max-width:760px}
 section.frame{min-height:100vh;padding:100px 5vw 46px;scroll-margin-top:0;position:relative;display:flex;flex-direction:column;justify-content:center}
 .fnum{position:absolute;top:86px;right:5vw;color:var(--muted);font-size:13px}
 h1{font-weight:normal;font-size:50px;line-height:1.08;margin:0 0 10px;color:var(--navy)}
@@ -132,7 +134,7 @@ body.dark #tip{background:#fff;color:#1b1b1b}
 <body>
 <header>
   <a class="brand" href="#">Metro Milano · Tortuga</a>
-  <div class="tabs"><button data-tab="t1" class="on">I · Residenti e lavoro</button><button data-tab="t2">II · Servizi per quartiere</button><button data-tab="t3">III · L'ipotesi M6</button></div>
+  <div class="tabs"><button data-tab="t1" class="on">I · Residenti e lavoro</button><button data-tab="t2">II · Servizi per quartiere</button><button data-tab="t3">III · L'ipotesi M6 <span class="exp">sperimentale</span></button></div>
   <span class="hspace"></span>
   <span id="trip" title="Quali viaggi contare"><button data-d="0">con cambi</button><button data-d="1">solo diretti</button></span><button id="dark" title="Modalità scura / chiara">◐</button><button id="pal" title="Colori dei grafici" style="font-family:inherit;background:none;border:1px solid #5a5c9a;color:#c9c9e6;padding:2px 8px;cursor:pointer;font-size:14px">colori</button>
   <span id="fc"></span>
@@ -277,7 +279,8 @@ body.dark #tip{background:#fff;color:#1b1b1b}
 <div class="tab" id="t3">
 <section class="frame" id="c1">
   <div class="fnum"></div>
-  <h2 class="reveal">Una metro ad anello: la M6</h2>
+  <h2 class="reveal">Una metro ad anello: la M6 <span class="exp">sperimentale</span></h2>
+  <div class="expnote reveal"><b>Sezione sperimentale.</b> La M6 non ha un tracciato approvato: stazioni, velocità e frequenze sono nostre ipotesi sulle informazioni pubbliche e possono cambiare. I numeri servono a dare un ordine di grandezza, non sono una previsione.</div>
   <div class="sub reveal">Cosa aggiungerebbe alla rete di dicembre 2026 l'ipotesi circolare presentata da MM</div>
   <div class="grid">
     <div class="fig reveal">
