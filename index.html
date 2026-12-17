@@ -156,7 +156,7 @@ body.dark #tip{background:#fff;color:#1b1b1b}
       <div class="sub">L'accessibilità coi mezzi pubblici, mese per mese, 2015–2026</div>
       <div class="sc" style="font-size:15px">Tortuga &nbsp;·&nbsp; <span style="color:var(--muted)">Francesco, Ewan e Giulio · risultati preliminari, dicembre 2026</span></div>
       <p class="abstract"><b class="sc">Sommario.</b> Ricostruiamo la rete del trasporto pubblico milanese per ogni mese dal 2015 e misuriamo, per ogni zona della città (esagoni di circa 350 metri), cosa si raggiunge in <span class="num" data-go="30">30</span>, <span class="num" data-go="45">45</span> o <span class="num" data-go="60">60</span> minuti. Un residente medio raggiunge oggi in 45 minuti <span class="num" id="absJobs">—</span> posti di lavoro. La M4 da sola ne aggiunge il <span class="num" data-frame="a3" id="absM4">—</span>, ma il resto della rete nel frattempo ne ha tolti il <span class="num" data-frame="a3" id="absResto">—</span>. <span id="absCov"></span> Nella seconda scheda, le stesse misure per ospedali, scuole e servizi, quartiere per quartiere.</p>
-      <div class="note"><b>* Risultati preliminari</b>, ancora in verifica: possono cambiare. Due punti aperti: negli orari del 2026 la M4 ha circa metà delle corse dichiarate da ATM, e non sappiamo ancora se il rallentamento della M5 sia reale. Mancano inoltre gli orari tra ottobre 2021 e maggio 2024: la serie ha un buco in quel periodo.</div>
+      <div class="note"><b>* Risultati preliminari</b>, ancora in verifica: possono cambiare. Un punto aperto: non sappiamo ancora se il rallentamento della M5 sia reale. Mancano inoltre gli orari tra ottobre 2021 e maggio 2024: la serie ha un buco in quel periodo.</div>
     </div>
     <div class="fig reveal">
       <div class="ctrl">Minuti di viaggio <button data-min="30">30′</button><button data-min="45" class="on">45′</button><button data-min="60">60′</button>
@@ -186,7 +186,7 @@ body.dark #tip{background:#fff;color:#1b1b1b}
       <div class="ctrl">Minuti di viaggio <button data-r1="30">30′</button><button data-r1="45" class="on">45′</button><button data-r1="60">60′</button></div>
       <svg id="r1" viewBox="0 0 520 300" width="100%"></svg>
       <div class="dl"><button id="r1Csv">Scarica dati (CSV)</button><button id="r1Jpg">Scarica grafico (JPG)</button></div>
-      <div class="cap"><b>Figura 2.</b> Variazione % dei posti di lavoro raggiungibili (stima 2024, gli stessi nelle tre reti: cambia solo la rete). <span style="color:var(--c2)">■</span> effetto M4, <span style="color:var(--c1)">■</span> resto della rete. Rete 2026: lunedì 14 dicembre. Il feed ATM da agosto a novembre 2026 dà la M4 a metà frequenza (un treno ogni 4 minuti in punta invece di 2) senza avvisi ATM che lo spieghino; con il 28 settembre la M4 vale +6,7% invece di +7,6%.</div>
+      <div class="cap"><b>Figura 2.</b> Variazione % dei posti di lavoro raggiungibili (stima 2024, gli stessi nelle tre reti: cambia solo la rete). <span style="color:var(--c2)">■</span> effetto M4, <span style="color:var(--c1)">■</span> resto della rete.</div>
     </div>
     <div class="reveal">
       <p class="theorem"><b>Il punto.</b> La M4 aumenta l'accessibilità al lavoro in tutti i quintili, ma nei quartieri più poveri il resto della rete ne toglie di più di quanto la M4 aggiunga.</p>
@@ -213,11 +213,11 @@ body.dark #tip{background:#fff;color:#1b1b1b}
 
 <section class="frame" id="a4"><div class="fnum"></div>
   <h2 class="reveal">Cosa è cambiato nella rete, 2021 → 2026</h2>
-  <div class="sub reveal">Linea per linea, settembre 2021 contro settembre 2026: corse di un lunedì</div>
+  <div class="sub reveal">Linea per linea, settembre 2021 contro dicembre 2026: corse di un lunedì</div>
   <div class="grid">
    <div class="reveal">
     <table id="chgSum"></table>
-    <div class="box" style="margin-top:14px"><b>Metropolitane.</b> Nasce la M4 (472 corse al giorno). M1 e M3 restano quasi uguali (M3: due passaggi in più nell'ora di punta). La M5 è più lenta (da capolinea a capolinea da 23,5 a 27,3 minuti) e un po' meno frequente all'ora di punta (da 40 a 36 passaggi); anche la M2 è più lenta. Sono questi tempi di percorrenza, non le frequenze, a pesare: vedi i pezzi più fini sotto ogni destinazione.</div>
+    <div class="box" style="margin-top:14px"><b>Metropolitane.</b> Nasce la M4 (832 corse al giorno). M1 e M3 restano quasi uguali (M3: due passaggi in più nell'ora di punta). La M5 è più lenta (da capolinea a capolinea da 23,5 a 27,3 minuti) e un po' meno frequente all'ora di punta (da 40 a 36 passaggi); anche la M2 è più lenta. Sono questi tempi di percorrenza, non le frequenze, a pesare: vedi i pezzi più fini sotto ogni destinazione.</div>
     <div class="note">Settembre 2021 era l'orario rinforzato del Covid, con circa il 5% di corse di superficie in più del 2019: una parte del calo è la fine del rinforzo. Solo <span id="docN"></span> sono documentati nella cronologia pubblica della rete.</div>
    </div>
    <div class="fig reveal">
@@ -519,10 +519,10 @@ $$('[data-cvk]').forEach(x=>x.onclick=()=>{k=x.dataset.cvk;toggle('[data-cvk]',x
 $$('[data-cvm]').forEach(x=>x.onclick=()=>{mo=x.dataset.cvm;toggle('[data-cvm]',x);draw()});
 $$('[data-cvv]').forEach(x=>x.onclick=()=>{vv=x.dataset.cvv;toggle('[data-cvv]',x);draw()});
 A.onchange=B.onchange=draw;
-{const v=(k,mo,m)=>(DATA.cov[k][mo].city.find(p=>p[0]===m)||[])[1], last='202609';
+{const v=(k,mo,m)=>(DATA.cov[k][mo].city.find(p=>p[0]===m)||[])[1], last='202612';
  const p15=v('prox','metro','201501'),p26=v('prox','metro',last),bus=(v('trips','bus',last)/v('trips','bus','201912')-1)*100,tram=(v('trips','tram',last)/v('trips','tram','201912')-1)*100,tut=(v('trips','tutti',last)/v('trips','tutti','201912')-1)*100;
  const nm=DATA.cov.prox.metro.nil[ys.at(-1)].filter(x=>x!=null&&x<5).length;
- $('#cvPunto').innerHTML=`<b>Il punto.</b> I residenti con una stazione della metro a meno di 800 metri sono passati dal ${fmt(p15,0)}% del 2015 al ${fmt(p26,0)}% di settembre 2026, soprattutto lungo la M4. Ma vicino a casa passano meno mezzi: tra dicembre 2019 e settembre 2026, nell'ora di punta, i bus sono calati del ${fmt(Math.abs(bus),0)}% e i tram del ${fmt(Math.abs(tram),0)}%; contando anche la metro, i mezzi sono il ${fmt(Math.abs(tut),0)}% in meno. ${nm} quartieri su ${NILS.length} restano senza metro vicino a casa.`;
+ $('#cvPunto').innerHTML=`<b>Il punto.</b> I residenti con una stazione della metro a meno di 800 metri sono passati dal ${fmt(p15,0)}% del 2015 al ${fmt(p26,0)}% di dicembre 2026, soprattutto lungo la M4. Ma vicino a casa passano meno mezzi: tra dicembre 2019 e dicembre 2026, nell'ora di punta, i bus sono calati del ${fmt(Math.abs(bus),0)}% e i tram del ${fmt(Math.abs(tram),0)}%; contando anche la metro, i mezzi sono il ${fmt(Math.abs(tut),0)}% in meno. ${nm} quartieri su ${NILS.length} restano senza metro vicino a casa.`;
  const sm=document.getElementById('absCov'); if(sm)sm.innerHTML=`Intanto la metro è arrivata vicino a casa del <span class="num" data-frame="a5">${fmt(p26,0)}%</span> dei residenti (dal ${fmt(p15,0)}% del 2015), ma nell'ora di punta passano il <span class="num" data-frame="a5">${fmt(Math.abs(tut),0)}%</span> di mezzi in meno che a dicembre 2019.`; if(sm)sm.querySelectorAll('[data-frame]').forEach(x=>x.onclick=()=>document.getElementById(x.dataset.frame).scrollIntoView());}
 $('#cvCsv').onclick=()=>downloadCSV([['livello','quartiere','indicatore','mezzo','periodo','valore'],...Object.entries(DATA.cov).flatMap(([kk,m])=>Object.entries(m).flatMap(([mm,d])=>[...d.city.map(p=>['città','Milano',kk,mm,p[0],p[1]]),...Object.entries(d.nil).flatMap(([y,arr])=>arr.map((x,i)=>['quartiere',NILS[i][1],kk,mm,y,x]))]))],'copertura.csv');
 $('#cvJpg').onclick=()=>svgToJpg(map,`copertura_${k}_${mo}.jpg`,`${DEF[k][0]} (${mo})`,vv==='var'?`Variazione ${A.value} → ${B.value}, per quartiere`:`${B.value}, per quartiere`,'orari ATM (AMAT, Mobility Database) e ISTAT');
@@ -556,16 +556,16 @@ function outcomeFrame(o,id,num){
      <h4 style="margin:0 0 6px;font-weight:normal;font-variant:small-caps;font-size:15px;color:var(--c1)">Quali linee hanno pesato</h4>
      <div class="ctrl">Quartiere <select data-nilsel></select> <span style="color:var(--muted);font-size:13px">oppure clicca sulla mappa</span></div>
      <div data-lineres style="font-size:14.5px"></div>
-     <details class="why"><summary>Come si legge (apri)</summary><p>Per ogni linea di bus, tram o metro cambiata tra settembre 2021 e settembre 2026 abbiamo ricalcolato la rete reale del 2026 con <b>solo quella linea</b> rimessa com'era nel 2021 (stesse corse, stesse fermate), lasciando tutto il resto com'è. La percentuale è quanto quel cambiamento ha spostato l'accessibilità del quartiere tra il 2021 e il 2026, prendendo il 2021 come base: <span class="gain">+2%</span> accanto a una linea nuova vuol dire che quella linea ha aggiunto il 2%; <span class="loss">−3%</span> accanto a una linea tagliata vuol dire che il taglio è costato il 3%. La M4 è calcolata allo stesso modo (rete 2026 con e senza M4). Le destinazioni sono quelle del 2026, quindi qui si misura solo la rete. Gli effetti di linee diverse non si sommano esattamente (le linee si sostituiscono a vicenda).</p><p>"Tagliata" vuol dire meno corse al giorno, ma un taglio può portare anche orari diversi. Per questo una linea tagliata può comparire tra le cose che hanno <i>aggiunto</i>: il tram 5 nel 2026 ha meno corse ma impiega circa due minuti in meno sul tratto verso Niguarda e l'ospedale, e lì conta di più la velocità.</p></details>
+     <details class="why"><summary>Come si legge (apri)</summary><p>Per ogni linea di bus, tram o metro cambiata tra settembre 2021 e dicembre 2026 abbiamo ricalcolato la rete reale del 2026 con <b>solo quella linea</b> rimessa com'era nel 2021 (stesse corse, stesse fermate), lasciando tutto il resto com'è. La percentuale è quanto quel cambiamento ha spostato l'accessibilità del quartiere tra il 2021 e il 2026, prendendo il 2021 come base: <span class="gain">+2%</span> accanto a una linea nuova vuol dire che quella linea ha aggiunto il 2%; <span class="loss">−3%</span> accanto a una linea tagliata vuol dire che il taglio è costato il 3%. La M4 è calcolata allo stesso modo (rete 2026 con e senza M4). Le destinazioni sono quelle del 2026, quindi qui si misura solo la rete. Gli effetti di linee diverse non si sommano esattamente (le linee si sostituiscono a vicenda).</p><p>"Tagliata" vuol dire meno corse al giorno, ma un taglio può portare anche orari diversi. Per questo una linea tagliata può comparire tra le cose che hanno <i>aggiunto</i>: il tram 5 nel 2026 ha meno corse ma impiega circa due minuti in meno sul tratto verso Niguarda e l'ospedale, e lì conta di più la velocità.</p></details>
     </div>
    </div>
   </div>
   <div class="cf reveal">
    <h3>Cosa sarebbe successo se…?</h3>
    <details class="why"><summary>Che cos'è un controfattuale? (apri)</summary>
-<p>Un controfattuale risponde alla domanda <i>«cosa sarebbe successo se…?»</i>. Partiamo dalla rete reale di lunedì 28 settembre 2026 e cambiamo <b>un pezzo alla volta</b>, lasciando tutto il resto com'è: togliamo la M4, rimettiamo l'orario di settembre 2021 di M1, M2, M3 e M5, rimettiamo le corse 2021 di bus e tram, oppure rimettiamo le destinazioni del 2021 (dove c'erano ospedali, scuole, negozi, posti di lavoro). Per ogni combinazione ricalcoliamo i tempi porta a porta (partenze 7:30–8:30) e contiamo cosa si raggiunge. La differenza rispetto alla realtà è l'effetto di quel pezzo.</p>
+<p>Un controfattuale risponde alla domanda <i>«cosa sarebbe successo se…?»</i>. Partiamo dalla rete reale di lunedì 14 dicembre 2026 e cambiamo <b>un pezzo alla volta</b>, lasciando tutto il resto com'è: togliamo la M4, rimettiamo l'orario di settembre 2021 di M1, M2, M3 e M5, rimettiamo le corse 2021 di bus e tram, oppure rimettiamo le destinazioni del 2021 (dove c'erano ospedali, scuole, negozi, posti di lavoro). Per ogni combinazione ricalcoliamo i tempi porta a porta (partenze 7:30–8:30) e contiamo cosa si raggiunge. La differenza rispetto alla realtà è l'effetto di quel pezzo.</p>
 <p><b>Cosa non è.</b> Non è una previsione di comportamento: residenti, prezzi e scelte restano quelli veri, cambiano solo gli orari (o le destinazioni). Non dice se un taglio fosse giusto: dice quanta accessibilità è costato.</p>
-<p><b>Perché è cambiata.</b> Il grafico a destra divide il cambiamento reale tra settembre 2021 e settembre 2026 nei pezzi. I pezzi interagiscono (la M4 vale di più se i bus che portano alle sue fermate ci sono ancora), quindi ogni effetto è la media su tutti gli ordini in cui i pezzi si possono aggiungere (valore di Shapley): così la somma torna esattamente. Il <i>residuo</i> è ciò che i tre pezzi della rete non spiegano: strade, fermate spostate, dettagli d'orario.</p>
+<p><b>Perché è cambiata.</b> Il grafico a destra divide il cambiamento reale tra settembre 2021 e dicembre 2026 nei pezzi. I pezzi interagiscono (la M4 vale di più se i bus che portano alle sue fermate ci sono ancora), quindi ogni effetto è la media su tutti gli ordini in cui i pezzi si possono aggiungere (valore di Shapley): così la somma torna esattamente. Il <i>residuo</i> è ciò che i tre pezzi della rete non spiegano: strade, fermate spostate, dettagli d'orario.</p>
 <p><b>Attenzione.</b> Settembre 2021 era l'orario rinforzato del Covid (circa il 5% di corse di superficie in più del 2019): una parte dei «tagli» è la fine del rinforzo. Per questo tra i pezzi più fini c'è anche la rete reale di dicembre 2019.</p></details>
    <div class="grid2">
     <div class="fig">
@@ -581,7 +581,7 @@ function outcomeFrame(o,id,num){
     <div>
      <div class="fig"><svg class="cfdec" viewBox="0 0 560 250" width="100%"></svg>
       <div class="dl"><button data-dl="decjpg">Scarica grafico (JPG)</button></div>
-      <div class="cap">Perché è cambiata: variazione % della città tra settembre 2021 e settembre 2026, divisa nei pezzi (media pesata per residenti, alla soglia scelta sopra). <span style="color:var(--c2)">■</span> aggiunge, <span style="color:var(--c1)">■</span> toglie.</div></div>
+      <div class="cap">Perché è cambiata: variazione % della città tra settembre 2021 e dicembre 2026, divisa nei pezzi (media pesata per residenti, alla soglia scelta sopra). <span style="color:var(--c2)">■</span> aggiunge, <span style="color:var(--c1)">■</span> toglie.</div></div>
      <details class="why"><summary>Pezzi più fini (apri)</summary><table data-cffine></table>
       <p style="font-size:13px">Ogni riga: la rete reale 2026 con un solo cambiamento, destinazioni 2026. Scenari costruiti a ottobre 2026 (tag <i>esperimenti-2026-12</i>).</p></details>
     </div>
@@ -627,7 +627,7 @@ function setupCF(sec,o,st){
   function draw(){const mi=st.min, real=cfV(o.key,mi,'shap_000',2026), v=cfV(o.key,mi,key(),cf.dest), p=desc();
     if(real==null){res.textContent='Scenari non disponibili per questa destinazione.';return}
     res.innerHTML=p.length?`Rete 2026 con <b>${p.join(', ')}</b>: un residente medio raggiungerebbe in ${mi}′ <b>${fmtS(v)}</b> ${o.unit}, contro ${fmtS(real)} nella realtà (<b>${v>=real?'+':''}${fmt((v/real-1)*100,2)}%</b>).`
-      :`Realtà, settembre 2026: un residente medio raggiunge in ${mi}′ <b>${fmtS(real)}</b> ${o.unit}. Cambia un pezzo con i bottoni per vedere cosa sarebbe successo.`;
+      :`Realtà, dicembre 2026: un residente medio raggiunge in ${mi}′ <b>${fmtS(real)}</b> ${o.unit}. Cambia un pezzo con i bottoni per vedere cosa sarebbe successo.`;
     const R=DATA.cf_nil[o.key][mi]['shap_000|2026'], S=DATA.cf_nil[o.key][mi][`${key()}|${cf.dest}`];
     const dv=R.map((r,i)=>pc(r,S[i]));
     if(p.length)divMap(map,dv,`scenario rispetto alla realtà, ${mi}′`);else seqMap(map,R,`realtà 2026, ${mi}′`);
@@ -635,7 +635,7 @@ function setupCF(sec,o,st){
     drawDec(sec.querySelector('.cfdec'),decompose(o.key,mi));
     sec.querySelector('[data-cffine]').innerHTML='<tr><th>Scenario</th><th class="r">'+mi+'′</th><th class="r">vs realtà</th></tr>'+FINE.map(([k,l])=>{const x=cfV(o.key,mi,k,k==='A21'?2021:2026);return x==null?'':`<tr><td>${l}${k==='A21'?' (con destinazioni 2021)':''}</td><td class="r">${fmtS(x)}</td><td class="r">${x>=real?'+':''}${fmt((x/real-1)*100,2)}%</td></tr>`}).join('')}
   sec.querySelectorAll('button[data-cf]').forEach(b=>b.onclick=()=>{const k=b.dataset.cf;cf[k]=k==='dest'?+b.dataset.v:+b.dataset.v;sec.querySelectorAll(`button[data-cf=${k}]`).forEach(x=>x.classList.toggle('on',x===b));draw()});
-  sec.querySelector('[data-dl=cfjpg]').onclick=()=>svgToJpg(map,`controfattuale_${o.key}_${key()}_dest${cf.dest}_${st.min}min.jpg`,`${o.label}: rete 2026 ${desc().join(', ')||'(realtà)'}`,`Differenza % rispetto alla realtà di settembre 2026, ${o.unit} raggiungibili in ${st.min} minuti, media del NIL`,'orari ATM (scenari Tortuga) e '+o.source);
+  sec.querySelector('[data-dl=cfjpg]').onclick=()=>svgToJpg(map,`controfattuale_${o.key}_${key()}_dest${cf.dest}_${st.min}min.jpg`,`${o.label}: rete 2026 ${desc().join(', ')||'(realtà)'}`,`Differenza % rispetto alla realtà di dicembre 2026, ${o.unit} raggiungibili in ${st.min} minuti, media del NIL`,'orari ATM (scenari Tortuga) e '+o.source);
   sec.querySelector('[data-dl=decjpg]').onclick=()=>svgToJpg(sec.querySelector('.cfdec'),`perche_cambiata_${o.key}_${st.min}min.jpg`,`${o.label}: perché è cambiata, 2021 → 2026`,`Variazione % per residente medio, ${st.min} minuti; valori di Shapley tra i pezzi della rete`,'orari ATM (scenari Tortuga) e '+o.source);
   sec.querySelector('[data-dl=cfcsv]').onclick=()=>{const rows=[['scenario','m4_assente','metro_orari_2021','superficie_2021','destinazioni','minuti','livello','nil_id','nil','valore']];
     [30,45,60].forEach(mi=>{Object.entries(DATA.cf_city[o.key][mi]).forEach(([k,v])=>{const [r,d]=k.split('|'),b=r.startsWith('shap_')?r.slice(5).split(''):['','',''];rows.push([r,b[0],b[1],b[2],d,mi,'città','','',v])});
