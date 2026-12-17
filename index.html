@@ -100,6 +100,8 @@ body.dark td{border-bottom-color:#2a2c48}
 body.dark .lvl{border-color:#c3c5ff;color:#c3c5ff}
 body.dark a{color:#ffb060}
 body.dark #tip{background:#fff;color:#1b1b1b}
+#trip{display:inline-flex;margin-right:8px}#trip button{font-family:inherit;background:none;border:1px solid #5a5c9a;color:#c9c9e6;padding:2px 8px;cursor:pointer;font-size:14px}#trip button+button{border-left:none}#trip button.on{background:#fb8c23;border-color:#fb8c23;color:#000154}
+#dirnote{display:none;background:#fff3e6;border-left:4px solid #fb8c23;padding:8px 14px;font-size:14px;color:#333}body.direct #dirnote{display:block}body.dark #dirnote{background:#2a2238;color:#ddd}
 #dark{font-family:inherit;background:none;border:1px solid #5a5c9a;color:#c9c9e6;padding:2px 8px;cursor:pointer;font-size:14px}
 @media(max-width:1000px){.grid,.grid2{grid-template-columns:1fr}h1{font-size:36px}}
 @media(max-width:700px){
@@ -130,10 +132,11 @@ body.dark #tip{background:#fff;color:#1b1b1b}
   <a class="brand" href="#">Metro Milano · Tortuga</a>
   <div class="tabs"><button data-tab="t1" class="on">I · Residenti e lavoro</button><button data-tab="t2">II · Servizi per quartiere</button></div>
   <span class="hspace"></span>
-  <button id="dark" title="Modalità scura / chiara">◐</button><button id="pal" title="Colori dei grafici" style="font-family:inherit;background:none;border:1px solid #5a5c9a;color:#c9c9e6;padding:2px 8px;cursor:pointer;font-size:14px">colori</button>
+  <span id="trip" title="Quali viaggi contare"><button data-d="0">con cambi</button><button data-d="1">solo diretti</button></span><button id="dark" title="Modalità scura / chiara">◐</button><button id="pal" title="Colori dei grafici" style="font-family:inherit;background:none;border:1px solid #5a5c9a;color:#c9c9e6;padding:2px 8px;cursor:pointer;font-size:14px">colori</button>
   <span id="fc"></span>
 </header>
 <nav id="nav"></nav>
+<div id="dirnote"><b>Solo viaggi diretti.</b> Serie e mappe per quartiere contano solo le destinazioni raggiungibili con un unico mezzo (più i tratti a piedi), senza cambi. Le sezioni sulla M4, sulle linee cambiate e sui controfattuali (2021 → 2026) restano calcolate con i cambi. <a href="#" id="dirback">Torna a tutti i viaggi</a></div>
 <div id="palp"><b class="sc">Colori dei grafici</b><span id="palmode" style="color:var(--muted)"></span>
   <label><input type="color" id="pc1"> serie 1, cali, resto della rete</label>
   <label><input type="color" id="pc2"> serie 2, aumenti, M4</label>
@@ -267,6 +270,8 @@ const MESI=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','d
 const mlab=m=>MESI[+m.slice(4)-1]+' '+m.slice(0,4);
 const DARK=(()=>{const st=localStorage.getItem('qvm-dark');return st==='1'||(st===null&&matchMedia('(prefers-color-scheme: dark)').matches)})();
 if(DARK)document.body.classList.add('dark');
+const DIRECT=localStorage.getItem('qvm-dir')==='1'&&!!DATA.city_d;
+if(DIRECT){DATA.city=DATA.city_d;DATA.nil=DATA.nil_d;document.body.classList.add('direct')}
 const PAL_DEF=DARK?{c1:'#8c90ff',c2:'#fb8c23'}:{c1:'#000154',c2:'#fb8c23'};
 const PAL=Object.assign({},PAL_DEF,JSON.parse(localStorage.getItem('qvm-pal-'+(DARK?'d':'l'))||'{}'));
 const NAVY=PAL.c1, ORANGE=PAL.c2, BASE=DARK?'#1a1c3a':'#ffffff', MISS=DARK?'#2a2c48':'#eee', LBASE=DARK?'#1a1c3a':'#eef0f8';
@@ -604,6 +609,9 @@ buildNav();
 (function(){const $=id=>document.getElementById(id),key='qvm-pal-'+(DARK?'d':'l');
 const go=()=>{const cur=[...document.querySelectorAll('.tab.on section.frame')].filter(x=>x.getBoundingClientRect().top<innerHeight/2).pop();sessionStorage.setItem('qvm-y',cur?cur.id:'');sessionStorage.setItem('qvm-t',document.querySelector('.tab.on').id);location.reload()};
 $('dark').onclick=()=>{localStorage.setItem('qvm-dark',DARK?'0':'1');go()};
+if(!DATA.city_d)$('trip').style.display='none';
+document.querySelectorAll('#trip button').forEach(b=>{b.classList.toggle('on',(b.dataset.d==='1')===DIRECT);b.onclick=()=>{if((b.dataset.d==='1')!==DIRECT){localStorage.setItem('qvm-dir',b.dataset.d);go()}}});
+$('dirback').onclick=e=>{e.preventDefault();localStorage.setItem('qvm-dir','0');go()};
 $('pc1').value=NAVY;$('pc2').value=ORANGE;$('palmode').textContent=DARK?' (modalità scura)':' (modalità chiara)';
 $('pal').onclick=()=>$('palp').classList.toggle('on');
 $('palok').onclick=()=>{localStorage.setItem(key,JSON.stringify({c1:$('pc1').value,c2:$('pc2').value}));go()};
