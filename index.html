@@ -426,18 +426,28 @@ function draw(){const d=DATA.cov[k][mo], a=d.nil[A.value], b=d.nil[B.value], u=D
   $('#cvDef').textContent=DEF[k][0]+' ('+u+'). '+DEF[k][2]}
 const CL=DATA.cov_lines, MOD={metro:'metro',tram:'tram',bus:'bus'};
 function nilPanel(){if(!CL)return;const ia=CL.years.indexOf(+A.value),ib=CL.years.indexOf(+B.value);
-  const tot=i=>CL.nil[i].reduce((s,r)=>s+(mo==='tutti'||r[1]===mo?r[2][ib]-r[2][ia]:0),0);
-  if(sel==null){let best=0;NILS.forEach((n,i)=>{const d=Math.abs(tot(i));if(d>Math.abs(tot(best)))best=i});sel=best}
-  const rows=CL.nil[sel].filter(r=>mo==='tutti'||r[1]===mo).map(r=>({l:r[0],m:r[1],a:r[2][ia],b:r[2][ib],d:r[2][ib]-r[2][ia]}));
-  const tag=r=>r.a<0.3&&r.b>=0.3?'nuova':r.b<0.3&&r.a>=0.3?'non passa più':r.d>=0.5?'più corse':r.d<=-0.5?'meno corse':'circa uguale';
-  const ch=rows.filter(r=>Math.abs(r.d)>=0.5).sort((x,y)=>y.d-x.d), same=rows.filter(r=>Math.abs(r.d)<0.5&&r.b>=0.3);
-  const lst=(xs)=>xs.map(r=>`${r.l} (${tag(r)==='nuova'||tag(r)==='non passa più'?tag(r)+', ':''}${r.d>0?'+':'−'}${fmt(Math.abs(r.d),1)})`).join(', ');
-  const up=ch.filter(r=>r.d>0), dn=ch.filter(r=>r.d<0).reverse(), net=rows.reduce((s,r)=>s+r.d,0);
+  const U={trips:["corse all'ora",1],prox:['punti % di residenti',1],seats:["posti all'ora",0],stops:['fermate',1],stops_km2:['fermate per km²',1]}, kk=k, un=U[kk][0], dd=U[kk][1];
+  const val=(r,y)=>r[2][kk][y], ok=r=>mo==='tutti'||r[1]===mo;
+  const tot=i=>CL.nil[i].reduce((s,r)=>s+(ok(r)?val(r,ib)-val(r,ia):0),0);
+  if(sel==null){let best=0;NILS.forEach((n,i)=>{if(Math.abs(tot(i))>Math.abs(tot(best)))best=i});sel=best}
+  const big=kk==='seats'?50:kk==='prox'?1:kk==='trips'?0.5:0.5, pres=r=>r.b>(kk==='seats'?30:0.3);
+  const rows=CL.nil[sel].filter(ok).map(r=>({l:r[0],a:val(r,ia),b:val(r,ib),ta:r[2].trips[ia]+r[2].stops[ia],tb:r[2].trips[ib]+r[2].stops[ib]})).map(r=>({...r,d:r.b-r.a}));
+  const tag=r=>r.ta<0.3&&r.tb>=0.3?'nuova':r.tb<0.3&&r.ta>=0.3?'non passa più':r.d>0?'aumenta':'cala';
+  const ch=rows.filter(r=>Math.abs(r.d)>=big).sort((x,y)=>y.d-x.d), same=rows.filter(r=>Math.abs(r.d)<big&&pres(r));
+  const F=x=>fmt(Math.abs(x),dd), sg=x=>(x>0?'+':'−')+F(x);
+  const lst=xs=>xs.map(r=>`${r.l} (${tag(r)==='nuova'||tag(r)==='non passa più'?tag(r)+', ':''}${sg(r.d)})`).join(', ');
+  const up=ch.filter(r=>r.d>0), dn=ch.filter(r=>r.d<0).reverse();
   const MN={metro:'metro',tram:'tram',bus:'bus',tutti:'tutti i mezzi'}[mo];
-  let h=`<h3><b>${NILS[sel][1]}</b>, ${A.value} → ${B.value} (${MN}): <span class="${net>=0?'up':'dn'}">${net>=0?'+':'−'}${fmt(Math.abs(net),1)} corse all'ora</span> vicino a casa nell'ora di punta</h3>`;
-  h+=`<div>${up.length?`<b>In più:</b> ${lst(up)}. `:''}${dn.length?`<b>In meno:</b> ${lst(dn)}. `:''}${!up.length&&!dn.length?'Nessun cambiamento sopra mezza corsa all\'ora.':''}${same.length?` Invariate: ${same.map(r=>r.l).join(', ')}.`:''}</div>`;
-  if(ch.length)h+=`<table><tr><th>linea</th><th>${A.value}</th><th>${B.value}</th><th>variazione</th><th></th></tr>${ch.map(r=>`<tr><td>${r.l}</td><td>${fmt(r.a,1)}</td><td>${fmt(r.b,1)}</td><td class="${r.d>0?'up':'dn'}">${r.d>0?'+':'−'}${fmt(Math.abs(r.d),1)}</td><td class="tag">${tag(r)}</td></tr>`).join('')}</table>`;
-  h+=`<div class="cap" style="margin-top:4px">Corse all'ora tra 7:30 e 8:30 che fermano vicino a casa, media sui residenti del quartiere e sui mesi dell'anno: sommate danno l'indicatore "mezzi che passano all'ora". Una linea che passa solo ai margini del quartiere conta poco. Clic su un quartiere della mappa per cambiarlo.</div>`;
+  const net=kk==='prox'?null:rows.reduce((s,r)=>s+r.d,0);
+  const NOTE={trips:"Corse all'ora tra 7:30 e 8:30 che fermano vicino a casa, media sui residenti del quartiere: sommate danno l'indicatore del quartiere.",
+    prox:"Punti % di residenti del quartiere con una fermata di quella linea a distanza a piedi (servita tra 7:30 e 8:30). Le linee non si sommano: chi ha due linee vicine conta in entrambe.",
+    seats:"Corse all'ora per la capienza indicativa del mezzo (treno M1–M3 1.200 posti, M5 540, M4 600, tram 200, bus 100): un ordine di grandezza. Sommati danno l'indicatore del quartiere.",
+    stops:"Fermate della linea nel quartiere (servite nel giorno; una fermata usata da più linee conta per ciascuna).",
+    stops_km2:"Fermate della linea per km² di quartiere (una fermata usata da più linee conta per ciascuna)."}[kk];
+  let h=`<h3><b>${NILS[sel][1]}</b>, ${A.value} → ${B.value} (${MN}, ${kk==='stops_km2'?'fermate per km²':un})${net==null?'':`: <span class="${net>=0?'up':'dn'}">${sg(net)}</span> in totale`}</h3>`;
+  h+=`<div>${up.length?`<b>In più:</b> ${lst(up)}. `:''}${dn.length?`<b>In meno:</b> ${lst(dn)}. `:''}${!up.length&&!dn.length?'Nessun cambiamento rilevante.':''}${same.length?` Invariate: ${same.map(r=>r.l).join(', ')}.`:''}</div>`;
+  if(ch.length)h+=`<table><tr><th>linea</th><th>${A.value}</th><th>${B.value}</th><th>variazione</th><th></th></tr>${ch.map(r=>`<tr><td>${r.l}</td><td>${fmt(r.a,dd)}</td><td>${fmt(r.b,dd)}</td><td class="${r.d>0?'up':'dn'}">${sg(r.d)}</td><td class="tag">${tag(r)}</td></tr>`).join('')}</table>`;
+  h+=`<div class="cap" style="margin-top:4px">${NOTE} Media sui mesi dell'anno. Clic su un quartiere della mappa per cambiarlo.</div>`;
   $('#cvNil').innerHTML=h}
 $$('[data-cvk]').forEach(x=>x.onclick=()=>{k=x.dataset.cvk;toggle('[data-cvk]',x);draw()});
 $$('[data-cvm]').forEach(x=>x.onclick=()=>{mo=x.dataset.cvm;toggle('[data-cvm]',x);draw()});
