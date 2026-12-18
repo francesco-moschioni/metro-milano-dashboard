@@ -13,10 +13,10 @@
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:"Computer Modern Serif","Latin Modern Roman",Georgia,serif;font-size:17px;line-height:1.45}
 .sc{font-variant:small-caps;letter-spacing:.04em}
-header{position:fixed;top:0;left:0;right:0;height:50px;background:var(--navy);color:#fff;display:flex;align-items:center;gap:28px;padding:0 22px;z-index:10}
+header{position:fixed;top:0;left:0;right:0;height:50px;background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:0 18px;z-index:10}
 header .brand{font-variant:small-caps;letter-spacing:.06em;color:#fff;text-decoration:none;white-space:nowrap}
 .tabs{display:flex;gap:4px}
-.tabs button{font-family:inherit;font-size:14px;background:none;border:1px solid #5a5c9a;color:#c9c9e6;padding:3px 12px;cursor:pointer;font-variant:small-caps;letter-spacing:.04em}
+.tabs button{font-family:inherit;font-size:14px;background:none;border:1px solid #5a5c9a;color:#c9c9e6;padding:3px 12px;cursor:pointer;font-variant:small-caps;letter-spacing:.04em;white-space:nowrap}
 .tabs button.on{background:#fff;color:var(--navy);border-color:#fff}
 nav{position:fixed;top:50px;left:0;right:0;height:26px;background:#1d1f6b;display:flex;align-items:center;gap:2px;padding:0 16px;z-index:9;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
 nav a{color:#9c9ed0;text-decoration:none;font-size:12.5px;font-variant:small-caps;letter-spacing:.03em;padding:2px 8px}
@@ -71,6 +71,13 @@ td.r,th.r{text-align:right}
 tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 .cf{margin-top:26px;border-top:1px solid var(--rule);padding-top:14px}
 .cf h3{font-weight:normal;font-size:23px;color:var(--navy);margin:0 0 6px}
+@media (max-width:1420px){header .brand{display:none}.tabs button{padding:3px 8px;font-size:13px}#pal{display:none}}
+.lmin{display:none}.lminrow{display:none}
+.hgrp{display:inline-flex;margin-right:10px}.hgrp button{font-family:inherit;background:none;border:1px solid #5a5c9a;color:#c9c9e6;padding:2px 8px;cursor:pointer;font-size:13px}.hgrp button.on{background:#fb8c23;border-color:#fb8c23;color:#fff}
+.dec{font-size:15.5px;margin:6px 0 10px}.dec .r{color:var(--c1);font-weight:bold}.dec .c{color:#a85400;font-weight:bold}
+details.dlm{display:inline-block;margin-top:8px;font-size:13.5px}details.dlm summary{cursor:pointer;color:#a85400;list-style:none}details.dlm summary::-webkit-details-marker{display:none}details.dlm[open] .dl{margin-top:4px}
+details.cf>summary{list-style:none;cursor:pointer}details.cf>summary::-webkit-details-marker{display:none}details.cf>summary h3{display:inline}details.cf .open{font-size:13px;color:var(--muted);font-variant:small-caps}details.cf[open] .open{display:none}
+#retenote{display:none;background:#eef0ff;border-left:4px solid #000154;padding:8px 14px;font-size:14px;color:#333}body.rete #retenote{display:block}
 details.why{font-size:14.5px;margin:4px 0 12px;background:var(--tint);border-left:3px solid var(--navy);padding:6px 12px}
 details.why summary{cursor:pointer;color:var(--navy);font-variant:small-caps;letter-spacing:.03em}
 details.why p{margin:6px 0}
@@ -136,11 +143,12 @@ body.dark #tip{background:#fff;color:#1b1b1b}
   <a class="brand" href="#">Metro Milano · Tortuga</a>
   <div class="tabs"><button data-tab="t1" class="on">I · Residenti e lavoro</button><button data-tab="t2">II · Servizi per quartiere</button><button data-tab="t3">III · L'ipotesi M6 <span class="exp">sperimentale</span></button></div>
   <span class="hspace"></span>
-  <span id="trip" title="Quali viaggi contare"><button data-d="0">con cambi</button><button data-d="1">solo diretti</button></span><button id="dark" title="Modalità scura / chiara">◐</button><button id="pal" title="Colori dei grafici" style="font-family:inherit;background:none;border:1px solid #5a5c9a;color:#c9c9e6;padding:2px 8px;cursor:pointer;font-size:14px">colori</button>
+  <span id="gmin" class="hgrp" title="Minuti di viaggio"><button data-gm="30">30′</button><button data-gm="45" class="on">45′</button><button data-gm="60">60′</button></span><span id="vmode" class="hgrp" title="Variazione totale o solo dovuta alla rete"><button data-vm="0">totale</button><button data-vm="1">solo rete</button></span><span id="trip" title="Quali viaggi contare"><button data-d="0">con cambi</button><button data-d="1">solo diretti</button></span><button id="dark" title="Modalità scura / chiara">◐</button><button id="pal" title="Colori dei grafici" style="font-family:inherit;background:none;border:1px solid #5a5c9a;color:#c9c9e6;padding:2px 8px;cursor:pointer;font-size:14px">colori</button>
   <span id="fc"></span>
 </header>
 <nav id="nav"></nav>
 <div id="dirnote"><b>Solo viaggi diretti.</b> Serie e mappe per quartiere contano solo le destinazioni raggiungibili con un unico mezzo (più i tratti a piedi), senza cambi. <span class="dn-part">Le sezioni sulla M4, sulle linee cambiate e sui controfattuali (2021 → 2026) restano calcolate con i cambi.</span><span class="dn-all">Vale per tutta la pagina: serie, mappe, M4, linee cambiate e controfattuali. I picchi estivi della serie vengono dagli orari estivi più veloci (nota alla Figura 4).</span> <a href="#" id="dirback">Torna a tutti i viaggi</a></div>
+<div id="retenote"><b>Solo rete.</b> Ogni serie e mappa parte dal valore di gennaio 2015 e cambia solo per la rete: posti di lavoro, residenti e servizi contano come se la città non fosse cambiata (media dei due ordini, valore di Shapley). Le sezioni su M4, linee cambiate, controfattuali, copertura e M6 misurano già solo la rete. <a href="#" id="reteback">Torna al totale</a></div>
 <div id="palp"><b class="sc">Colori dei grafici</b><span id="palmode" style="color:var(--muted)"></span>
   <label><input type="color" id="pc1"> serie 1, cali, resto della rete</label>
   <label><input type="color" id="pc2"> serie 2, aumenti, M4</label>
@@ -161,7 +169,7 @@ body.dark #tip{background:#fff;color:#1b1b1b}
       <div class="note"><b>* Risultati preliminari</b>, ancora in verifica: possono cambiare. Un punto aperto: non sappiamo ancora se il rallentamento della M5 sia reale. Mancano inoltre gli orari tra ottobre 2021 e maggio 2024: la serie ha un buco in quel periodo.</div>
     </div>
     <div class="fig reveal">
-      <div class="ctrl">Minuti di viaggio <button data-min="30">30′</button><button data-min="45" class="on">45′</button><button data-min="60">60′</button>
+      <div class="ctrl"><span class="lmin">Minuti di viaggio <button data-min="30">30′</button><button data-min="45" class="on">45′</button><button data-min="60">60′</button></span>
         <span style="margin-left:auto">Mese <b id="mlab"></b></span></div>
       <input type="range" id="mslider" min="0" max="0" value="0">
       <div style="display:flex;gap:30px;margin:16px 0 4px">
@@ -174,7 +182,9 @@ body.dark #tip{background:#fff;color:#1b1b1b}
           <div style="font-size:11.5px;color:var(--muted);line-height:1.25">Posti di lavoro raggiungibili per quartiere, variazione dal 2015 (<b id="homeMapY"></b>)</div></div>
       </div>
       <button id="play" style="font-family:inherit;margin-top:8px;border:1px solid var(--rule);background:#fff;padding:3px 12px;cursor:pointer">▶ anima 2015 → 2026</button>
-      <div class="cap"><b>Figura 1.</b> Media sugli esagoni pesata per residenti. Posti di lavoro e residenti cambiano ogni anno, quindi le due linee salgono sia perché migliora la rete sia perché la città cresce. Posti di lavoro: addetti 2011 per sezione fatti crescere con l'andamento del loro settore a Milano (ISTAT ASIA, fino al 2024; poi fermi). Residenti: per ogni esagono, in linea retta tra il censimento 2011 e quello 2023 (poi fermi). Con posti di lavoro e residenti fermi al 2011, cioè con la sola rete, le due linee sarebbero quasi piatte: +0,6% e +2% tra gennaio 2015 e dicembre 2026 a 45 minuti. Nel grafico, gennaio 2015 = 100; puntinato dove mancano gli orari, tra gli ultimi due mesi noti (ottobre 2021 – maggio 2024). <i>Note:</i> posti di lavoro stimati per anno (ISTAT 2011 per sezione × ASIA per settore, fino al 2024).</div>
+      <p class="dec" id="decHome"></p>
+      <div class="cap"><b>Figura 1.</b> Media sugli esagoni pesata per residenti; gennaio 2015 = 100. Puntinato dove mancano gli orari (ottobre 2021 – maggio 2024).</div>
+      <details class="why"><summary>Come sono stimati posti di lavoro e residenti (apri)</summary><p>Posti di lavoro e residenti cambiano ogni anno, quindi in "totale" le linee salgono sia perché cambia la rete sia perché cambia la città. <b>Posti di lavoro:</b> addetti 2011 per sezione di censimento, fatti crescere con l'andamento del loro settore a Milano (ISTAT ASIA, fino al 2024; poi fermi). <b>Residenti:</b> per ogni esagono, in linea retta tra il censimento 2011 e quello 2023 (poi fermi). Con "solo rete" in alto, ogni grafico mostra solo la parte dovuta alla rete (vedi "Come lo misuriamo").</p><p><b>Orari estivi.</b> Ad agosto (dal 2021 anche a luglio) bus e tram hanno orari più veloci, circa il 12% in punta, e meno corse; ad aprile 2020 (Covid) lo stesso. Con i cambi i due effetti si compensano quasi; con "solo diretti" la serie fa dei picchi: non sono cambi di rete. Agosto 2018 e aprile 2021: un mercoledì, perché il feed del lunedì è incompleto.</p></details>
     </div>
   </div>
 </section>
@@ -185,7 +195,7 @@ body.dark #tip{background:#fff;color:#1b1b1b}
   <div class="sub reveal">Dicembre 2019 → dicembre 2026, per quintile di reddito</div>
   <div class="grid">
     <div class="fig reveal">
-      <div class="ctrl">Minuti di viaggio <button data-r1="30">30′</button><button data-r1="45" class="on">45′</button><button data-r1="60">60′</button></div>
+      <div class="ctrl"><span class="lmin">Minuti di viaggio <button data-r1="30">30′</button><button data-r1="45" class="on">45′</button><button data-r1="60">60′</button></span></div>
       <svg id="r1" viewBox="0 0 520 300" width="100%"></svg>
       <div class="dl"><button id="r1Csv">Scarica dati (CSV)</button><button id="r1Jpg">Scarica grafico (JPG)</button></div>
       <div class="cap"><b>Figura 2.</b> Variazione % dei posti di lavoro raggiungibili (stima 2024, gli stessi nelle tre reti: cambia solo la rete). <span style="color:var(--c2)">■</span> effetto M4, <span style="color:var(--c1)">■</span> resto della rete.</div>
@@ -231,18 +241,7 @@ body.dark #tip{background:#fff;color:#1b1b1b}
   </div>
 </section>
 
-<section class="frame" id="a2">
-  <div class="fnum"></div>
-  <h2 class="reveal">Dieci anni di rete</h2>
-  <div class="sub reveal">Cosa raggiunge un residente medio, mese per mese</div>
-  <div class="fig reveal">
-    <div class="ctrl">Minuti di viaggio <button data-ts="30">30′</button><button data-ts="45" class="on">45′</button><button data-ts="60">60′</button>
-      <span style="margin-left:14px">Destinazione</span><button data-td="lavoro_stima" class="on">posti di lavoro</button><button data-td="residenti_stima">residenti</button></div>
-    <svg id="ts" viewBox="0 0 900 330" width="100%"></svg>
-    <div class="dl"><button id="tsCsv">Scarica dati (CSV)</button><button id="tsJpg">Scarica grafico (JPG)</button></div>
-    <div class="cap"><b>Figura 4.</b> Serie mensile, lunedì tipo (agosto 2018: mercoledì 1, il feed non ha il servizio feriale dal 6; aprile 2021: mercoledì 7, dal 13 il feed non ha i tram). Linee arancio: aperture della M4. <i>Orari estivi:</i> ad agosto (dal 2021 anche a luglio) bus e tram hanno orari più veloci, circa il 12% in punta, e meno corse; ad aprile 2020 (Covid) lo stesso. Con i cambi i due effetti si compensano quasi; con "solo diretti" conta soprattutto la velocità a bordo e la serie fa dei picchi: non sono cambi di rete.</div>
-  </div>
-</section>
+
 
 
 <!-- mappe lavoro e residenti generate qui -->
@@ -256,6 +255,7 @@ body.dark #tip{background:#fff;color:#1b1b1b}
       <li>Orari ufficiali di ATM dal 2015 (formato GTFS, archivio AMAT e Mobility Database); per ogni mese il lunedì con più corse.</li>
       <li>Tempi porta a porta a piedi e coi mezzi pubblici (metro, tram, bus), partenze 7:30–8:30, mediana; massimo 75 minuti.</li>
       <li>La città è divisa in 1.738 esagoni larghi circa 350 metri; i risultati per quartiere usano gli 88 NIL (Nuclei di identità locale) del Comune.</li>
+      <li><b>Totale e solo rete.</b> Il cambiamento dal gennaio 2015 ha due parti: la rete (orari, linee, fermate) e la città (dove sono posti di lavoro, residenti e servizi). Con "solo rete" mostriamo il valore di gennaio 2015 più la sola parte dovuta alla rete, media dei due ordini possibili (valore di Shapley): ½ × [rete nuova − rete 2015, con la città del 2015] + ½ × [rete nuova − rete 2015, con la città di oggi]. La parte della città è il resto, così le due sommano esattamente il totale.</li>
       <li>Accessibilità: quante destinazioni (posti di lavoro, residenti, servizi) si raggiungono entro 30, 45 o 60 minuti. Per la città e i quartieri, media sugli esagoni pesata per i residenti del 2023.</li>
     </ol>
     <div class="box"><b>Fonti.</b> Orari: ATM, AMAT, Mobility Database. Residenti e posti di lavoro: ISTAT (censimento 2011, ASIA), Comune di Milano. Servizi: Comune di Milano, Regione Lombardia, Ministero dell'Istruzione, OpenStreetMap. Calcolo dei tempi di viaggio con r5py.<br><br><b>Autori.</b> Francesco Moschioni (dati e analisi), Ewan e Giulio, per Tortuga. Contatto: <a href="mailto:francesco.moschioni@tortugaecon.com">francesco.moschioni@tortugaecon.com</a>.<br><br><b>Risultati preliminari</b>, dicembre 2026. I numeri possono cambiare con le verifiche in corso.</div>
@@ -287,7 +287,7 @@ body.dark #tip{background:#fff;color:#1b1b1b}
       <div class="ctrl m6ip"><b>Ipotesi</b> Tracciato <button data-m6r="urb" class="on">anello (Urbanfile)</button><button data-m6r="ing">anello (INGENIO)</button><button data-m6r="lot">primo lotto sud</button></div>
       <div class="ctrl m6ip">Frequenza <button data-m6h="3" class="on">ogni 3′</button><button data-m6h="4">ogni 4′</button></div>
       <div class="ctrl">Mostra <button data-m6k="pct" class="on">lavoro raggiungibile</button><button data-m6k="near_m6">vicino a una stazione M6</button><button data-m6k="new_metro">prima volta vicino a una metro</button></div>
-      <div class="ctrl" id="m6min">Minuti di viaggio <button data-m6m="30">30′</button><button data-m6m="45" class="on">45′</button><button data-m6m="60">60′</button></div>
+      <div class="ctrl lminrow" id="m6min"><span class="lmin">Minuti di viaggio <button data-m6m="30">30′</button><button data-m6m="45" class="on">45′</button><button data-m6m="60">60′</button></span></div>
       <div class="cvh" id="m6MapH"></div>
       <svg id="m6Map" width="100%"></svg>
       <div class="dl"><button id="m6Csv">Scarica dati (CSV)</button><button id="m6Jpg">Scarica mappa (JPG)</button></div>
@@ -333,6 +333,14 @@ const DIRECT=localStorage.getItem('qvm-dir')==='1'&&!!DATA.city_d;
 if(DIRECT){DATA.city=DATA.city_d;DATA.nil=DATA.nil_d;document.body.classList.add('direct');
  if(DATA.m6_d)DATA.m6=DATA.m6_d;
  if(DATA.cf_city_d){for(const k of ['m4_city','m4_quint','cf_city','cf_nil','line_city','line_nil'])DATA[k]=DATA[k+'_d'];document.body.classList.add('directall')}}
+DATA.city_tot=DATA.city;DATA.nil_tot=DATA.nil;
+DATA.city_rete=DIRECT?DATA.city_rd:DATA.city_r;DATA.nil_rete=DIRECT?DATA.nil_rd:DATA.nil_r;
+const RETE=localStorage.getItem('qvm-rete')==='1'&&!!DATA.city_rete;
+if(RETE){DATA.city=DATA.city_rete;DATA.nil=DATA.nil_rete;document.body.classList.add('rete')}
+// one line: change since the first month, network part and city part (percentage points of the first value)
+function decLine(key,mi,unit){const T=DATA.city_tot[key]&&DATA.city_tot[key][mi],R=DATA.city_rete&&DATA.city_rete[key]&&DATA.city_rete[key][mi];if(!T||!R)return '';
+  const a=T[0][1],b=T.at(-1)[1],r=R.at(-1)[1];if(!a)return '';const tot=(b/a-1)*100,rt=(r/a-1)*100,ct=tot-rt,sg=v=>(v>=0?'+':'−')+fmt(Math.abs(v),1);
+  return `<b>${unit}</b>, ${mlab(T[0][0])} → ${mlab(T.at(-1)[0])}, entro ${mi}′: <b>${sg(tot)}%</b>, ${Math.abs(ct)<0.05?'<span class="r">tutta dovuta alla rete</span> (destinazioni ferme)':`di cui <span class="r">${sg(rt)} punti dalla rete</span> e <span class="c">${sg(ct)} dalla città</span>`}.`}
 const PAL_DEF=DARK?{c1:'#8c90ff',c2:'#fb8c23'}:{c1:'#000154',c2:'#fb8c23'};
 const PAL=Object.assign({},PAL_DEF,JSON.parse(localStorage.getItem('qvm-pal-'+(DARK?'d':'l'))||'{}'));
 const NAVY=PAL.c1, ORANGE=PAL.c2, BASE=DARK?'#1a1c3a':'#ffffff', MISS=DARK?'#2a2c48':'#eee', LBASE=DARK?'#1a1c3a':'#eef0f8';
@@ -403,19 +411,14 @@ function homeTS(i){const svg=$('#homeTS');if(!svg)return;
   svg.innerHTML=g}
 sl.oninput=upd1;
 $$('[data-min]').forEach(b=>b.onclick=()=>{thr=+b.dataset.min;toggle('[data-min]',b);upd1()});
-$$('[data-go]').forEach(s=>s.onclick=()=>$(`[data-min="${s.dataset.go}"]`).click());
+$$('[data-go]').forEach(s=>s.onclick=()=>$(`[data-gm="${s.dataset.go}"]`).click());
 $$('[data-frame]').forEach(s=>s.onclick=()=>document.getElementById(s.dataset.frame).scrollIntoView());
 let timer=null; $('#play').onclick=()=>{if(timer){clearInterval(timer);timer=null;return}sl.value=0;timer=setInterval(()=>{if(+sl.value>=sl.max){clearInterval(timer);timer=null;return}sl.value=+sl.value+1;upd1()},110)};
 upd1();
 $('#absJobs').textContent=fmt(C.lavoro_stima[45].at(-1)[1]);
 const r45=DATA.m4_city.find(r=>r.minutes===45); $('#absM4').textContent=fmt(r45.m4_pct,2)+'%'; $('#absResto').textContent=fmt(Math.abs(r45.resto_pct),2)+'%';
 
-let ts=45,td='lavoro_stima'; const M4=[['202211','M4 Linate–Dateo'],['202307','San Babila'],['202410','tratta completa']];
-function drawTS(){lineChart($('#ts'),C[td][ts],{marks:M4,l:84,ylab:td==='lavoro_stima'?'posti di lavoro raggiungibili':'residenti raggiungibili'})}
-$$('[data-ts]').forEach(b=>b.onclick=()=>{ts=+b.dataset.ts;toggle('[data-ts]',b);drawTS()});
-$$('[data-td]').forEach(b=>b.onclick=()=>{td=b.dataset.td;toggle('[data-td]',b);drawTS()});
-$('#tsCsv').onclick=()=>downloadCSV([['mese','destinazione','minuti','valore'],...[30,45,60].flatMap(mi=>['lavoro_stima','residenti_stima'].flatMap(d=>C[d][mi].map(x=>[x[0],d,mi,x[1]])))],'serie_citta.csv');
-$('#tsJpg').onclick=()=>svgToJpg($('#ts'),`serie_${td}_${ts}min.jpg`,td==='lavoro_stima'?'Posti di lavoro raggiungibili':'Residenti raggiungibili',`Residente medio, entro ${ts} minuti coi mezzi pubblici, 2015–2026`,'orari ATM (AMAT, Mobility Database) e ISTAT');
+const M4=[['202211','M4 Linate–Dateo'],['202307','San Babila'],['202410','tratta completa']];
 
 let r1m=45;
 function drawR1(){const q=DATA.m4_quint.filter(r=>r.minutes===r1m),svg=$('#r1'),W=520,H=300,l=110,r=20,t=10,rowH=(H-t-30)/q.length,mx=16,X=v=>l+(W-l-r)*(v+mx)/(2*mx);
@@ -550,9 +553,10 @@ function outcomeFrame(o,id,num){
   return `<section class="frame" id="${id}" data-out="${o.key}"><div class="fnum"></div>
   <h2 class="reveal"><span class="lvl ${o.level}">${o.level}</span>${num}. ${o.label}</h2>
   <div class="sub reveal">${o.unit[0].toUpperCase()+o.unit.slice(1)} raggiungibili coi mezzi pubblici, media del quartiere (NIL)</div>
+  <p class="dec reveal" data-dec></p>
   <div class="grid2">
    <div class="fig reveal">
-    <div class="ctrl">Minuti di viaggio <button data-k="min" data-v="30">30′</button><button data-k="min" data-v="45" class="on">45′</button><button data-k="min" data-v="60">60′</button>
+    <div class="ctrl"><span class="lmin">Minuti di viaggio <button data-k="min" data-v="30">30′</button><button data-k="min" data-v="45" class="on">45′</button><button data-k="min" data-v="60">60′</button></span>
       <span style="margin-left:10px">Mostra</span><button data-k="mode" data-v="chg" class="on">variazione</button><button data-k="mode" data-v="lvl">livello</button></div>
     <div class="ctrl">dal <select data-k="ya"></select> al <select data-k="yb"></select></div>
     <svg class="map" viewBox="0 0 ${MW} ${MH+44}" width="100%"></svg>
@@ -563,7 +567,7 @@ function outcomeFrame(o,id,num){
    <div class="reveal">
     <div class="fig"><svg class="series" id="s_${o.key}" viewBox="0 0 560 210" width="100%"></svg>
      <div class="dl"><button data-dl="scsv">Scarica serie (CSV)</button><button data-dl="sjpg">Scarica grafico (JPG)</button></div>
-     <div class="cap">Città, mese per mese. Tratteggio: destinazioni ferme all'ultimo anno disponibile, cambia solo la rete.</div></div>
+     <div class="cap">Città, mese per mese. Tratteggio: destinazioni ferme all'ultimo anno disponibile.</div></div>
     <div class="gl" style="margin-top:12px"><div><h4 class="gain">Hanno guadagnato di più</h4><table data-gain></table></div><div><h4 class="loss">Hanno perso di più</h4><table data-loss></table></div></div>
     <div class="fig" style="margin-top:12px">
      <h4 style="margin:0 0 6px;font-weight:normal;font-variant:small-caps;font-size:15px;color:var(--c1)">Quali linee hanno pesato</h4>
@@ -573,8 +577,7 @@ function outcomeFrame(o,id,num){
     </div>
    </div>
   </div>
-  <div class="cf reveal">
-   <h3>Cosa sarebbe successo se…?</h3>
+  <details class="cf reveal"><summary><h3>Cosa sarebbe successo se…? <span class="open">apri</span></h3></summary>
    <details class="why"><summary>Che cos'è un controfattuale? (apri)</summary>
 <p>Un controfattuale risponde alla domanda <i>«cosa sarebbe successo se…?»</i>. Partiamo dalla rete reale di lunedì 14 dicembre 2026 e cambiamo <b>un pezzo alla volta</b>, lasciando tutto il resto com'è: togliamo la M4, rimettiamo l'orario di settembre 2021 di M1, M2, M3 e M5, rimettiamo le corse 2021 di bus e tram, oppure rimettiamo le destinazioni del 2021 (dove c'erano ospedali, scuole, negozi, posti di lavoro). Per ogni combinazione ricalcoliamo i tempi porta a porta (partenze 7:30–8:30) e contiamo cosa si raggiunge. La differenza rispetto alla realtà è l'effetto di quel pezzo.</p>
 <p><b>Cosa non è.</b> Non è una previsione di comportamento: residenti, prezzi e scelte restano quelli veri, cambiano solo gli orari (o le destinazioni). Non dice se un taglio fosse giusto: dice quanta accessibilità è costato.</p>
@@ -599,7 +602,7 @@ function outcomeFrame(o,id,num){
       <p style="font-size:13px">Ogni riga: la rete reale 2026 con un solo cambiamento, destinazioni 2026. Scenari costruiti a ottobre 2026 (tag <i>esperimenti-2026-12</i>).</p></details>
     </div>
    </div>
-  </div></section>`;
+  </details></section>`;
 }
 
 // ---------- controfattuali ----------
@@ -760,18 +763,30 @@ $$('.tabs button').forEach(b=>b.onclick=()=>{cur=b.dataset.tab;toggle('.tabs but
 const drawn={};
 const obs=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||e.intersectionRect.height<Math.min(window.innerHeight,e.boundingClientRect.height)*.35)return;const f=e.target,fs=frames(),i=fs.indexOf(f)+1;f.classList.add('seen');
   $('#fc').textContent=$('#fpage').textContent=`${i} / ${fs.length}`;$$('nav [data-f]').forEach(a=>{a.classList.toggle('on',a.dataset.f===f.id);if(a.dataset.f===f.id)a.scrollIntoView({inline:'nearest',block:'nearest'})});
-  if(!drawn[f.id]){drawn[f.id]=1;if(f.id==='a2')drawTS();if(f.id==='a3')drawR1()}}),{threshold:[0,.05,.1,.15,.2,.25,.3,.35,.5,.75,1]});
+  if(!drawn[f.id]){drawn[f.id]=1;if(f.id==='a3')drawR1()}}),{threshold:[0,.05,.1,.15,.2,.25,.3,.35,.5,.75,1]});
 $$('section.frame').forEach(f=>obs.observe(f));
-drawTS();drawR1();drawn.a2=drawn.a3=1;
+drawR1();drawn.a3=1;
 buildNav();
 </script>
 <script>
 (function(){const $=id=>document.getElementById(id),key='qvm-pal-'+(DARK?'d':'l');
+let GM=45;
+function setMin(v){GM=v;$$('[data-gm]').forEach(b=>b.classList.toggle('on',+b.dataset.gm===v));
+  for(const sel of [`[data-min="${v}"]`,`[data-r1="${v}"]`,`[data-m6m="${v}"]`,`[data-k="min"][data-v="${v}"]`])$$(sel).forEach(b=>b.click());
+  $$('[data-out]').forEach(f=>{const d=f.querySelector('[data-dec]'),o=OUT[f.dataset.out];if(d&&o)d.innerHTML=decLine(o.key,v,o.label)});
+  $('decHome').innerHTML=[['lavoro_stima','Posti di lavoro'],['residenti_stima','Residenti']].map(([k,l])=>decLine(k,v,l)).filter(Boolean).join('<br>')}
+$$('[data-gm]').forEach(b=>b.onclick=()=>setMin(+b.dataset.gm));
+$$('.dl').forEach(d=>{const w=document.createElement('details');w.className='dlm';w.innerHTML='<summary>Scarica ▾</summary>';d.replaceWith(w);w.appendChild(d)});
 const go=()=>{const cur=[...document.querySelectorAll('.tab.on section.frame')].filter(x=>x.getBoundingClientRect().top<innerHeight/2).pop();sessionStorage.setItem('qvm-y',cur?cur.id:'');sessionStorage.setItem('qvm-t',document.querySelector('.tab.on').id);location.reload()};
 $('dark').onclick=()=>{localStorage.setItem('qvm-dark',DARK?'0':'1');go()};
 if(!DATA.city_d)$('trip').style.display='none';
 document.querySelectorAll('#trip button').forEach(b=>{b.classList.toggle('on',(b.dataset.d==='1')===DIRECT);b.onclick=()=>{if((b.dataset.d==='1')!==DIRECT){localStorage.setItem('qvm-dir',b.dataset.d);go()}}});
 $('dirback').onclick=e=>{e.preventDefault();localStorage.setItem('qvm-dir','0');go()};
+if(!DATA.city_rete)$('vmode').style.display='none';
+$$('#vmode button').forEach(b=>{b.classList.toggle('on',(b.dataset.vm==='1')===RETE);b.onclick=()=>{if((b.dataset.vm==='1')!==RETE){localStorage.setItem('qvm-rete',b.dataset.vm);go()}}});
+$('reteback').onclick=e=>{e.preventDefault();localStorage.setItem('qvm-rete','0');go()};
+$$('section[data-out]').forEach(f=>{if(!DATA.cf_city[f.dataset.out]){const c=f.querySelector('details.cf');if(c)c.style.display='none'}});
+setMin(45);
 $('pc1').value=NAVY;$('pc2').value=ORANGE;$('palmode').textContent=DARK?' (modalità scura)':' (modalità chiara)';
 $('pal').onclick=()=>$('palp').classList.toggle('on');
 $('palok').onclick=()=>{localStorage.setItem(key,JSON.stringify({c1:$('pc1').value,c2:$('pc2').value}));go()};
