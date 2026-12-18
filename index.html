@@ -193,6 +193,24 @@ body.dark #tip{background:#fff;color:#1b1b1b}
   </div>
 </section>
 
+<section class="frame" id="a0">
+  <div class="fnum"></div>
+  <h2>I risultati solidi</h2>
+  <div class="sub">Gennaio 2015 → dicembre 2026 · posti di lavoro raggiungibili da un residente medio · i punti su cui basare il lavoro</div>
+  <table class="tb" style="width:100%;border-collapse:collapse;font-size:14.5px;margin-top:10px">
+  <tr style="border-bottom:1px solid var(--rule);text-align:left"><th style="padding:6px">Risultato</th><th class="r" style="padding:6px">Valore (45′)</th><th style="padding:6px">Perché è solido</th></tr>
+  <tr><td style="padding:6px">Posti di lavoro raggiungibili, cambiamento reale</td><td class="r" style="padding:6px"><b>+23,8%</b></td><td style="padding:6px">Orari ufficiali e dati ISTAT, mese per mese</td></tr>
+  <tr><td style="padding:6px">… di cui per effetto della rete (città ferma)</td><td class="r" style="padding:6px"><b>+0,3%</b></td><td style="padding:6px">Due metodi indipendenti danno lo stesso numero (scomposizione nel tempo e confronto M4/resto)</td></tr>
+  <tr><td style="padding:6px">… di cui per la città che cambia (dove sono lavoro e residenti)</td><td class="r" style="padding:6px"><b>+23,5%</b></td><td style="padding:6px">Differenza tra totale e rete</td></tr>
+  <tr><td style="padding:6px">La M4 da sola</td><td class="r" style="padding:6px"><b>+7,6%</b></td><td style="padding:6px">Positiva a 30′ (+13,5%), 45′ e 60′ (+2,7%) e con i soli viaggi diretti (+5,4%)</td></tr>
+  <tr><td style="padding:6px">Il resto della rete (tagli e orari)</td><td class="r" style="padding:6px"><b>−7,2%</b></td><td style="padding:6px">Negativo a ogni orizzonte (30′ −12,2%, 60′ −2,7%) e con i soli diretti (−2,2%)</td></tr>
+  <tr><td style="padding:6px">M4 e resto della rete si compensano</td><td class="r" style="padding:6px"><b>saldo ≈ 0</b></td><td style="padding:6px">Vale a 30′, 45′ e 60′</td></tr>
+  <tr><td style="padding:6px">Linee di superficie e metro con oltre il 15% di corse in meno nell'ora di punta (7:30–8:30)</td><td class="r" style="padding:6px"><b>66 su 132</b></td><td style="padding:6px">Conteggio diretto dagli orari; 11 soppresse, 14 cresciute, 17 nuove</td></tr>
+  <tr><td style="padding:6px">Corse nell'ora di punta, tutta la rete (M4 inclusa)</td><td class="r" style="padding:6px"><b>da 2.145 a 1.903 (−11%)</b></td><td style="padding:6px">Conteggio diretto dagli orari</td></tr>
+  </table>
+  <p class="note" style="margin-top:12px"><b>Da usare con cautela:</b> le differenze per reddito (piccole, intorno a ±1–5%), l'ipotesi M6 (sperimentale), i servizi diversi dal lavoro (effetti di rete piccoli) e il rallentamento della M5 (ancora da verificare).</p>
+</section>
+
 <section class="frame" id="a3">
   <div class="fnum"></div>
   <h2 class="reveal">La M4 e il resto della rete</h2>
@@ -776,7 +794,7 @@ $$('section[data-out]').forEach(setupOutcome);
 // ---------- schede e navigazione ----------
 let cur='t1';
 function frames(){return $$(`#${cur} section.frame`)}
-const SHORT={a8:'Approfondimento',a1:'Sommario',a3:'M4 e resto della rete',a4:'Cambi di linea',a2:'Serie',a9:'Metodo',b0:'Indice'};
+const SHORT={a0:'Risultati solidi',a8:'Approfondimento',a1:'Sommario',a3:'M4 e resto della rete',a4:'Cambi di linea',a2:'Serie',a9:'Metodo',b0:'Indice'};
 const shortOf=f=>SHORT[f.id]||(OUT[f.dataset.out]?OUT[f.dataset.out].label.replace(/\s*\(.*$/,''):(f.querySelector('h1,h2')||{}).textContent||f.id);
 function buildNav(){const fs=frames();$('#nav').innerHTML=fs.map((f,i)=>`<a href="#${f.id}" data-f="${f.id}"><span class="n">${i+1}</span>${shortOf(f)}</a>`).join('');fs.forEach((f,i)=>{const e=f.querySelector('.fnum');if(e)e.textContent=`${i+1} / ${fs.length}`})}
 $$('.tabs button').forEach(b=>b.onclick=()=>{cur=b.dataset.tab;toggle('.tabs button',b);$$('.tab').forEach(t=>t.classList.toggle('on',t.id===cur));buildNav();window.scrollTo(0,0)});
