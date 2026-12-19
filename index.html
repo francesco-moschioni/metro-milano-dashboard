@@ -208,6 +208,10 @@ body.dark #tip{background:#fff;color:#1b1b1b}
   <tr><td style="padding:6px">Linee di superficie e metro con oltre il 15% di corse in meno nell'ora di punta (7:30–8:30)</td><td class="r" style="padding:6px"><b>66 su 132</b></td><td style="padding:6px">Conteggio diretto dagli orari; 11 soppresse, 14 cresciute, 17 nuove</td></tr>
   <tr><td style="padding:6px">Corse nell'ora di punta, tutta la rete (M4 inclusa)</td><td class="r" style="padding:6px"><b>da 2.145 a 1.903 (−11%)</b></td><td style="padding:6px">Conteggio diretto dagli orari</td></tr>
   </table>
+  <h3 style="margin-top:22px">La quota della città raggiungibile</h3>
+  <div class="sub">Togliendo la crescita della città: che percentuale di tutti i posti di lavoro (o residenti, servizi…) di Milano si raggiunge entro <b id="qMin">45</b> minuti</div>
+  <table id="quotaTab" style="width:100%;border-collapse:collapse;font-size:14.5px;margin-top:8px"></table>
+  <p class="note" style="margin-top:8px"><b>Formula.</b> A(t) = destinazioni raggiungibili da un residente medio nel mese t; T(t) = totale delle destinazioni in tutta la città nello stesso mese. <b>Quota</b> Q(t) = A(t) / T(t). Variazione della quota: Q(2026)/Q(2015) − 1 = [A(2026)/A(2015)] / [T(2026)/T(2015)] − 1. Si divide in due pezzi: <b>rete</b> = la parte della variazione dovuta alla rete, a destinazioni ferme (scomposizione di Shapley, vedi Metodo); <b>dove sono le destinazioni</b> = variazione della quota − rete, cioè se le destinazioni nuove (o perse) sono in posti più o meno raggiungibili. La crescita complessiva della città, T(2026)/T(2015), esce dal conto.</p>
   <p class="note" style="margin-top:12px"><b>Da usare con cautela:</b> le differenze per reddito (piccole, intorno a ±1–5%), l'ipotesi M6 (sperimentale) e i servizi diversi dal lavoro (effetti di rete piccoli). Il rallentamento della M5 è confermato dagli orari ufficiali (percorso da 23,5 a 27,2 minuti, corse in punta da 40 a 34), ma ATM non lo ha mai comunicato. Nelle serie mese per mese, i mesi estivi (meno corse ma tempi programmati più brevi) e la primavera 2020 (lockdown) non sono confrontabili con il resto: i confronti usano gennaio 2015 e dicembre 2026, due mesi ordinari. Nei quartieri con meno di 3.000 residenti (Stephenson, Ronchetto delle Rane, Quintosole, Assiano…) bastano una linea in più o in meno per variazioni del ±25–85%: vanno letti con prudenza.</p>
 </section>
 
@@ -809,7 +813,15 @@ buildNav();
 <script>
 (function(){const $=id=>document.getElementById(id),key='qvm-pal-'+(DARK?'d':'l');
 let GM=45;
-function setMin(v){GM=v;$$('[data-gm]').forEach(b=>b.classList.toggle('on',+b.dataset.gm===v));
+function quotaTab(mi){const tb=document.getElementById('quotaTab');if(!tb||!DATA.totali)return;
+  const f=v=>(v>0?'+':'')+fmt(v,1)+'%', p=v=>fmt(v,1)+'%';
+  let h='<tr style="border-bottom:1px solid var(--rule);text-align:left"><th style="padding:5px">Destinazione</th><th class="r" style="padding:5px">Quota 2015</th><th class="r" style="padding:5px">Quota 2026</th><th class="r" style="padding:5px">Variazione quota</th><th class="r" style="padding:5px">di cui rete</th><th class="r" style="padding:5px">di cui dove sono</th><th class="r" style="padding:5px">Totale città</th></tr>';
+  Object.keys(TOT).filter(k=>DATA.totali[k]&&!/_2011$/.test(k)&&OUT[k]).sort((x,y)=>(['lavoro_stima','residenti_stima'].indexOf(y)>=0)-(['lavoro_stima','residenti_stima'].indexOf(x)>=0)||(x==='lavoro_stima'?-1:y==='lavoro_stima'?1:0)).forEach(k=>{const T=TOT[k][mi],R=RET[k]&&RET[k][mi];if(!T||!R)return;
+    const a0=T[0],a1=T[T.length-1],r0=R[0],r1=R[R.length-1],t0=DATA.totali[k][a0[0]],t1=DATA.totali[k][a1[0]];if(!t0||!t1)return;
+    const q0=a0[1]/t0*100,q1=a1[1]/t1*100,dq=(q1/q0-1)*100,rt=(r1[1]/r0[1]-1)*100;
+    h+=`<tr><td style="padding:5px">${OUT[k].label}</td><td class="r" style="padding:5px">${p(q0)}</td><td class="r" style="padding:5px">${p(q1)}</td><td class="r" style="padding:5px"><b>${f(dq)}</b></td><td class="r" style="padding:5px">${f(rt)}</td><td class="r" style="padding:5px">${f(dq-rt)}</td><td class="r" style="padding:5px;color:var(--muted)">${f((t1/t0-1)*100)}</td></tr>`});
+  tb.innerHTML=h;const q=document.getElementById('qMin');if(q)q.textContent=mi}
+function setMin(v){GM=v;quotaTab(v);$$('[data-gm]').forEach(b=>b.classList.toggle('on',+b.dataset.gm===v));
   for(const sel of [`[data-min="${v}"]`,`[data-r1="${v}"]`,`[data-m6m="${v}"]`,`[data-k="min"][data-v="${v}"]`])$$(sel).forEach(b=>b.click());
   $$('[data-out]').forEach(f=>{const d=f.querySelector('[data-dec]'),o=OUT[f.dataset.out];if(d&&o)d.innerHTML=decLine(o.key,v,o.label)});
   $('decHome').innerHTML=[['lavoro_stima','Posti di lavoro'],['residenti_stima','Residenti']].map(([k,l])=>decLine(k,v,l)).filter(Boolean).join('<br>')}
