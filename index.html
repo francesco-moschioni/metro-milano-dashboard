@@ -211,7 +211,7 @@ body.dark #tip{background:#fff;color:#1b1b1b}
   <h3 style="margin-top:22px">La quota della città raggiungibile</h3>
   <div class="sub">Togliendo la crescita della città: che percentuale di tutti i posti di lavoro (o residenti, servizi…) di Milano si raggiunge entro <b id="qMin">45</b> minuti</div>
   <table id="quotaTab" style="width:100%;border-collapse:collapse;font-size:14.5px;margin-top:8px"></table>
-  <p class="note" style="margin-top:8px"><b>Formula.</b> A(t) = destinazioni raggiungibili da un residente medio nel mese t; T(t) = totale delle destinazioni in tutta la città nello stesso mese. <b>Quota</b> Q(t) = A(t) / T(t). Variazione della quota: Q(2026)/Q(2015) − 1 = [A(2026)/A(2015)] / [T(2026)/T(2015)] − 1. Si divide in due pezzi: <b>rete</b> = la parte della variazione dovuta alla rete, a destinazioni ferme (scomposizione di Shapley, vedi Metodo); <b>dove sono le destinazioni</b> = variazione della quota − rete, cioè se le destinazioni nuove (o perse) sono in posti più o meno raggiungibili. La crescita complessiva della città, T(2026)/T(2015), esce dal conto.</p>
+  <p class="note" style="margin-top:8px"><b>Formula.</b> <i>Bottone «quota della città» in ogni scheda:</i> per ogni esagono c, a<sub>c</sub>(t) = A<sub>c</sub>(t) / T(t); per un'area (città o quartiere) Q(t) = Σ<sub>c</sub> w<sub>c</sub>(t) a<sub>c</sub>(t) / Σ<sub>c</sub> w<sub>c</sub>(t), con w<sub>c</sub>(t) i residenti dell'esagono nell'anno (censimenti 2011 e 2023 interpolati). La variazione Q(t) − Q(gen 2015) si divide esattamente in tre: <b>rete</b> = Σ w<sub>c</sub>(2015) a<sub>c</sub>(2015) · [R<sub>c</sub>(t)/R<sub>c</sub>(2015) − 1] / Σ w<sub>c</sub>(2015), con R la parte solo rete; <b>dove abitano i residenti</b> = Q(t) − Σ w<sub>c</sub>(2015) a<sub>c</sub>(t) / Σ w<sub>c</sub>(2015); <b>dove sono le destinazioni</b> = il resto. Tutto in % di Q(gen 2015). Nella tabella sopra, stessa formula per la città:  A(t) = destinazioni raggiungibili da un residente medio nel mese t; T(t) = totale delle destinazioni in tutta la città nello stesso mese. <b>Quota</b> Q(t) = A(t) / T(t). Variazione della quota: Q(2026)/Q(2015) − 1 = [A(2026)/A(2015)] / [T(2026)/T(2015)] − 1. Si divide in due pezzi: <b>rete</b> = la parte della variazione dovuta alla rete, a destinazioni ferme (scomposizione di Shapley, vedi Metodo); <b>dove sono le destinazioni</b> = variazione della quota − rete, cioè se le destinazioni nuove (o perse) sono in posti più o meno raggiungibili. La crescita complessiva della città, T(2026)/T(2015), esce dal conto.</p>
   <p class="note" style="margin-top:12px"><b>Da usare con cautela:</b> le differenze per reddito (piccole, intorno a ±1–5%), l'ipotesi M6 (sperimentale) e i servizi diversi dal lavoro (effetti di rete piccoli). Il rallentamento della M5 è confermato dagli orari ufficiali (percorso da 23,5 a 27,2 minuti, corse in punta da 40 a 34), ma ATM non lo ha mai comunicato. Nelle serie mese per mese, i mesi estivi (meno corse ma tempi programmati più brevi) e la primavera 2020 (lockdown) non sono confrontabili con il resto: i confronti usano gennaio 2015 e dicembre 2026, due mesi ordinari. Nei quartieri con meno di 3.000 residenti (Stephenson, Ronchetto delle Rane, Quintosole, Assiano…) bastano una linea in più o in meno per variazioni del ±25–85%: vanno letti con prudenza.</p>
 </section>
 
@@ -597,7 +597,7 @@ function outcomeFrame(o,id,num){
   <div class="grid2">
    <div class="fig reveal">
     <div class="ctrl"><span class="lmin">Minuti di viaggio <button data-k="min" data-v="30">30′</button><button data-k="min" data-v="45" class="on">45′</button><button data-k="min" data-v="60">60′</button></span>
-      <span class="hide1"><button data-k="mode" data-v="chg" class="on">variazione</button><button data-k="mode" data-v="lvl">livello</button></span></div>
+      <span class="qv"><button data-k="view" data-v="val" class="on">valore</button><button data-k="view" data-v="quota" title="Togli la crescita della città: percentuale di tutte le destinazioni di Milano raggiungibile">quota della città</button></span><span class="hide1"><button data-k="mode" data-v="chg" class="on">variazione</button><button data-k="mode" data-v="lvl">livello</button></span></div>
     <div class="ctrl hide1">dal <select data-k="ya"></select> al <select data-k="yb"></select></div>
     <svg class="map" viewBox="0 0 ${MW} ${MH+44}" width="100%"></svg>
     <div class="dl"><button data-dl="jpg">Scarica mappa (JPG)</button><button data-dl="csv">Scarica dati per quartiere (CSV)</button></div>
@@ -607,8 +607,8 @@ function outcomeFrame(o,id,num){
    <div class="reveal">
     <div class="fig"><svg class="series" id="s_${o.key}" viewBox="0 0 560 210" width="100%"></svg>
      <div class="dl"><button data-dl="scsv">Scarica serie (CSV)</button><button data-dl="sjpg">Scarica grafico (JPG)</button></div>
-     <div class="cap">Città, mese per mese. <b style="color:var(--c1)">Blu: solo rete</b> (destinazioni come nel 2015). <b style="color:#8a8a8a">Grigio: totale</b>. La distanza tra le due è la città.</div></div>
-    <div class="gl" style="margin-top:12px"><div><h4 class="gain">La rete ha aggiunto di più</h4><table data-gain></table></div><div><h4 class="loss">La rete ha tolto di più</h4><table data-loss></table></div></div>
+     <div class="cap" data-scap>Città, mese per mese. <b style="color:var(--c1)">Blu: solo rete</b> (destinazioni come nel 2015). <b style="color:#8a8a8a">Grigio: totale</b>. La distanza tra le due è la città.</div></div>
+    <div class="gl" style="margin-top:12px"><div><h4 class="gain" data-gh>La rete ha aggiunto di più</h4><table data-gain></table></div><div><h4 class="loss" data-lh>La rete ha tolto di più</h4><table data-loss></table></div></div>
     <div class="fig" style="margin-top:12px">
      <h4 style="margin:0 0 6px;font-weight:normal;font-variant:small-caps;font-size:15px;color:var(--c1)">Quali linee hanno pesato</h4>
      <div class="ctrl">Quartiere <select data-nilsel></select></div>
@@ -725,8 +725,26 @@ function setupLines(sec,o,st){
   sel.onchange=draw;
   return {draw, pick:i=>{sel.value=i;draw()}};
 }
+// ---------- quota della città: tre effetti ----------
+const QCOL={var:'#222',rete:NAVY,destinazioni:ORANGE,abitanti:'#3a8f5c'};
+const QLAB={var:'Totale (quota)',rete:'Rete',abitanti:'Dove abitano i residenti',destinazioni:'Dove sono le destinazioni'};
+function qChart(svg,rows,dlab){ // rows: [[month,var,rete,ab,dest,q]]
+  const W=svg.viewBox.baseVal.width,H=svg.viewBox.baseVal.height,l=56,r=14,t=16,b=28,K=[['var',1],['rete',2],['abitanti',3],['destinazioni',4]];
+  const vs=rows.flatMap(p=>K.map(([,j])=>p[j]).filter(v=>v!=null));let lo=Math.min(0,...vs),hi=Math.max(0,...vs);const pad=(hi-lo)*.1||1;lo-=pad;hi+=pad;
+  const m0=rows[0][0],idx=m=>(+m.slice(0,4)-+m0.slice(0,4))*12+(+m.slice(4)-+m0.slice(4)),N=idx(rows.at(-1)[0]);
+  const X=m=>l+(W-l-r)*idx(m)/N,Y=v=>t+(H-t-b)*(1-(v-lo)/(hi-lo));
+  let g=`<text transform="translate(12 ${(t+H-b)/2}) rotate(-90)" font-size="11.5" text-anchor="middle" fill="#6b6b6b">% della quota di gennaio 2015</text>`;
+  for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eee"/><text x="${l-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="#6b6b6b">${(v>0?'+':'')+fmt(v,1)}</text>`}
+  g+=`<line x1="${l}" x2="${W-r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#999" stroke-width=".8"/>`;
+  for(let y=+m0.slice(0,4);y<=+rows.at(-1)[0].slice(0,4);y++){const m=y+'01';if(idx(m)>=0)g+=`<text x="${X(m)}" y="${H-8}" font-size="11" text-anchor="middle" fill="#6b6b6b">${y}</text>`}
+  K.forEach(([k,j])=>{let d='',pv=null;rows.forEach(p=>{if(p[j]==null)return;const gap=pv&&idx(p[0])-idx(pv)>2;d+=(d&&!gap?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[j]).toFixed(1);pv=p[0]});
+    g+=`<path d="${d}" fill="none" stroke="${QCOL[k]}" stroke-width="${k==='var'?2.4:1.7}"/>`});
+  svg.innerHTML=g}
+function qHTML(v,unit){if(!v)return '';const f=x=>x==null?'—':(x>0?'+':'')+fmt(x,1)+'%';
+  return `quota della città ${fmt(v[4],1)}% → ${fmt(v[5],1)}% (<b>${f(v[0])}</b>): <span style="color:${QCOL.rete}">rete ${f(v[1])}</span> · <span style="color:${QCOL.abitanti}">dove abitano ${f(v[2])}</span> · <span style="color:${QCOL.destinazioni}">dove sono ${unit} ${f(v[3])}</span>`}
 function setupOutcome(sec){
-  const o=OUT[sec.dataset.out], st={min:45,mode:'chg'};
+  const o=OUT[sec.dataset.out], st={min:45,mode:'chg',view:'val'};
+  const hasQ=!!(DATA.qcity&&DATA.qcity[o.key]); if(!hasQ){const q=sec.querySelector('.qv');if(q)q.style.display='none'}
   const nonCl=YEARS.filter(y=>o.clamped[y]===0); st.ya=nonCl.length?nonCl[0]:YEARS[0]; st.yb=nonCl.length?nonCl.at(-1):YEARS.at(-1);
   if(st.ya===st.yb){st.ya=YEARS[0];st.yb=YEARS.at(-1)}
   const sa=sec.querySelector('[data-k=ya]'),sb=sec.querySelector('[data-k=yb]');
@@ -736,7 +754,30 @@ function setupOutcome(sec){
   const Y0=YEARS[0], Y1=YEARS.at(-1);
   const dN=i=>{const T=NTOT[o.key][st.min],R=NRET[o.key][st.min];return dec3(T[Y0][i],T[Y1][i],R[Y1][i])};
   function values(){return NILS.map((n,i)=>dN(i)[0])}
+  function drawQ(){
+    sec.dataset.view='quota';
+    const QN=DATA.qnil[o.key][st.min], QC=DATA.qcity[o.key][st.min], last=QC.at(-1);
+    const cv=[last[1],last[2],last[3],last[4],null,last[5]]; cv[4]=last[5]/(1+last[1]/100);
+    const dd=sec.querySelector('[data-dec]'); if(dd)dd.innerHTML=`<b>Città, gennaio 2015 → dicembre 2026, ${st.min}′:</b> `+qHTML(cv,o.unit);
+    const v=QN.map(x=>x?x[0]:null);
+    divMap(map,v,`quota della città raggiungibile, 2015→2026, ${st.min}′`);
+    map.querySelectorAll('path').forEach(p=>{const i=+p.dataset.i;p.onmousemove=e=>{showTip(e,`<b>${NILS[i][1]}</b>, gennaio 2015 → dicembre 2026<br>${qHTML(QN[i],o.unit)}`)};p.onmouseleave=hideTip});
+    const ch=NILS.map((n,i)=>[n[1],QN[i]]).filter(r=>r[1]&&r[1][0]!=null).sort((a,b)=>b[1][0]-a[1][0]);
+    const f=x=>(x>0?'+':'')+fmt(x,1)+'%';
+    const rows=a=>'<tr><th>Quartiere</th><th class="r">totale</th><th class="r">rete</th><th class="r">abitanti</th><th class="r">dest.</th></tr>'+a.map(r=>`<tr><td>${r[0]}</td><td class="r"><b>${f(r[1][0])}</b></td><td class="r">${f(r[1][1])}</td><td class="r">${f(r[1][2])}</td><td class="r">${f(r[1][3])}</td></tr>`).join('');
+    sec.querySelector('[data-gain]').innerHTML=rows(ch.slice(0,6)); sec.querySelector('[data-loss]').innerHTML=rows(ch.slice(-6).reverse());
+    sec.querySelector('[data-gh]').textContent='Quota salita di più'; sec.querySelector('[data-lh]').textContent='Quota scesa di più';
+    qChart(sec.querySelector('.series'),QC);
+    sec.querySelector('[data-scap]').innerHTML=`Città, mese per mese: variazione della quota della città raggiungibile rispetto a gennaio 2015 (in % della quota di partenza). <b style="color:#222">Nero: totale</b> = <b style="color:${QCOL.rete}">blu: rete</b> + <b style="color:${QCOL.abitanti}">verde: dove abitano i residenti</b> + <b style="color:${QCOL.destinazioni}">arancio: dove sono ${o.unit}</b>. Formula nel Metodo.`;
+    drawCF(); if(LN)LN.draw();
+    map.querySelectorAll('path').forEach(q=>{q.style.cursor='pointer';q.onclick=()=>{LN.pick(+q.dataset.i)}});
+  }
   function draw(){
+    if(st.view==='quota'&&hasQ)return drawQ();
+    sec.dataset.view='val';
+    sec.querySelector('[data-gh]').textContent='La rete ha aggiunto di più'; sec.querySelector('[data-lh]').textContent='La rete ha tolto di più';
+    sec.querySelector('[data-scap]').innerHTML='Città, mese per mese. <b style="color:var(--c1)">Blu: solo rete</b> (destinazioni come nel 2015). <b style="color:#8a8a8a">Grigio: totale</b>. La distanza tra le due è la città.';
+    {const dd=sec.querySelector('[data-dec]'); if(dd)dd.innerHTML=decLine(o.key,st.min,o.label)}
     const v=values(), ok=v.filter(x=>x!=null);
     let col, legend;
     if(st.mode==='lvl'){const mx=Math.max(...ok); col=x=>x==null?MISS:mix(LBASE,NAVY,Math.sqrt(x/mx));
@@ -813,17 +854,17 @@ buildNav();
 <script>
 (function(){const $=id=>document.getElementById(id),key='qvm-pal-'+(DARK?'d':'l');
 let GM=45;
-function quotaTab(mi){const tb=document.getElementById('quotaTab');if(!tb||!DATA.totali)return;
-  const f=v=>(v>0?'+':'')+fmt(v,1)+'%', p=v=>fmt(v,1)+'%';
-  let h='<tr style="border-bottom:1px solid var(--rule);text-align:left"><th style="padding:5px">Destinazione</th><th class="r" style="padding:5px">Quota 2015</th><th class="r" style="padding:5px">Quota 2026</th><th class="r" style="padding:5px">Variazione quota</th><th class="r" style="padding:5px">di cui rete</th><th class="r" style="padding:5px">di cui dove sono</th><th class="r" style="padding:5px">Totale città</th></tr>';
-  Object.keys(TOT).filter(k=>DATA.totali[k]&&!/_2011$/.test(k)&&OUT[k]).sort((x,y)=>(['lavoro_stima','residenti_stima'].indexOf(y)>=0)-(['lavoro_stima','residenti_stima'].indexOf(x)>=0)||(x==='lavoro_stima'?-1:y==='lavoro_stima'?1:0)).forEach(k=>{const T=TOT[k][mi],R=RET[k]&&RET[k][mi];if(!T||!R)return;
-    const a0=T[0],a1=T[T.length-1],r0=R[0],r1=R[R.length-1],t0=DATA.totali[k][a0[0]],t1=DATA.totali[k][a1[0]];if(!t0||!t1)return;
-    const q0=a0[1]/t0*100,q1=a1[1]/t1*100,dq=(q1/q0-1)*100,rt=(r1[1]/r0[1]-1)*100;
-    h+=`<tr><td style="padding:5px">${OUT[k].label}</td><td class="r" style="padding:5px">${p(q0)}</td><td class="r" style="padding:5px">${p(q1)}</td><td class="r" style="padding:5px"><b>${f(dq)}</b></td><td class="r" style="padding:5px">${f(rt)}</td><td class="r" style="padding:5px">${f(dq-rt)}</td><td class="r" style="padding:5px;color:var(--muted)">${f((t1/t0-1)*100)}</td></tr>`});
+function quotaTab(mi){const tb=document.getElementById('quotaTab');if(!tb||!DATA.qcity)return;
+  const f=v=>v==null?'—':(v>0?'+':'')+fmt(v,1)+'%', p=v=>fmt(v,1)+'%', th=x=>`<th class="r" style="padding:5px">${x}</th>`, td=(x,b)=>`<td class="r" style="padding:5px">${b?'<b>'+x+'</b>':x}</td>`;
+  let h='<tr style="border-bottom:1px solid var(--rule);text-align:left"><th style="padding:5px">Destinazione</th>'+th('Quota 2015')+th('Quota 2026')+th('Variazione quota')+th('di cui rete')+th('di cui dove abitano i residenti')+th('di cui dove sono le destinazioni')+th('Totale città')+'</tr>';
+  const ks=Object.keys(DATA.qcity).filter(k=>OUT[k]).sort((x,y)=>(x==='lavoro_stima'?-2:x==='residenti_stima'?-1:0)-(y==='lavoro_stima'?-2:y==='residenti_stima'?-1:0));
+  ks.forEach(k=>{const Q=DATA.qcity[k][mi];if(!Q)return;const z=Q.at(-1),q0=z[5]/(1+z[1]/100),T=DATA.totali&&DATA.totali[k],m0=Q[0][0],m1=z[0];
+    const tc=T&&T[m0]&&T[m1]?(T[m1]/T[m0]-1)*100:null;
+    h+=`<tr><td style="padding:5px">${OUT[k].label}</td>${td(p(q0))}${td(p(z[5]))}${td(f(z[1]),1)}${td(f(z[2]))}${td(f(z[3]))}${td(f(z[4]))}<td class="r" style="padding:5px;color:var(--muted)">${f(tc)}</td></tr>`});
   tb.innerHTML=h;const q=document.getElementById('qMin');if(q)q.textContent=mi}
 function setMin(v){GM=v;quotaTab(v);$$('[data-gm]').forEach(b=>b.classList.toggle('on',+b.dataset.gm===v));
   for(const sel of [`[data-min="${v}"]`,`[data-r1="${v}"]`,`[data-m6m="${v}"]`,`[data-k="min"][data-v="${v}"]`])$$(sel).forEach(b=>b.click());
-  $$('[data-out]').forEach(f=>{const d=f.querySelector('[data-dec]'),o=OUT[f.dataset.out];if(d&&o)d.innerHTML=decLine(o.key,v,o.label)});
+  $$('[data-out]').forEach(f=>{const d=f.querySelector('[data-dec]'),o=OUT[f.dataset.out];if(d&&o&&f.dataset.view!=='quota')d.innerHTML=decLine(o.key,v,o.label)});
   $('decHome').innerHTML=[['lavoro_stima','Posti di lavoro'],['residenti_stima','Residenti']].map(([k,l])=>decLine(k,v,l)).filter(Boolean).join('<br>')}
 $$('[data-gm]').forEach(b=>b.onclick=()=>setMin(+b.dataset.gm));
 $$('.dl').forEach(d=>{const w=document.createElement('details');w.className='dlm';w.innerHTML='<summary>Scarica ▾</summary>';d.replaceWith(w);w.appendChild(d)});
